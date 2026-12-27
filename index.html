@@ -635,6 +635,10 @@ video {
   position: relative;
 }
 
+.sticky {
+  position: sticky;
+}
+
 .inset-0 {
   inset: 0px;
 }
@@ -668,12 +672,20 @@ video {
   right: 0.5rem;
 }
 
+.top-0 {
+  top: 0px;
+}
+
 .top-2 {
   top: 0.5rem;
 }
 
 .top-4 {
   top: 1rem;
+}
+
+.z-10 {
+  z-index: 10;
 }
 
 .z-40 {
@@ -688,6 +700,11 @@ video {
   grid-column: span 2 / span 2;
 }
 
+.-mx-3 {
+  margin-left: -0.75rem;
+  margin-right: -0.75rem;
+}
+
 .mx-auto {
   margin-left: auto;
   margin-right: auto;
@@ -696,6 +713,10 @@ video {
 .my-auto {
   margin-top: auto;
   margin-bottom: auto;
+}
+
+.-ml-2 {
+  margin-left: -0.5rem;
 }
 
 .mb-1 {
@@ -774,6 +795,10 @@ video {
   display: none;
 }
 
+.\!h-auto {
+  height: auto !important;
+}
+
 .h-1\.5 {
   height: 0.375rem;
 }
@@ -836,6 +861,10 @@ video {
 
 .min-h-\[2\.75rem\] {
   min-height: 2.75rem;
+}
+
+.min-h-\[3\.5rem\] {
+  min-height: 3.5rem;
 }
 
 .min-h-\[3rem\] {
@@ -906,6 +935,10 @@ video {
   max-width: 72rem;
 }
 
+.max-w-full {
+  max-width: 100%;
+}
+
 .max-w-lg {
   max-width: 32rem;
 }
@@ -946,6 +979,10 @@ video {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+.cursor-pointer {
+  cursor: pointer;
+}
+
 .scroll-mt-2 {
   scroll-margin-top: 0.5rem;
 }
@@ -978,6 +1015,10 @@ video {
 
 .grid-cols-\[1\.4rem_4\.6rem_minmax\(0\2c 1fr\)_minmax\(0\2c 1fr\)_3rem\] {
   grid-template-columns: 1.4rem 4.6rem minmax(0,1fr) minmax(0,1fr) 3rem;
+}
+
+.grid-cols-\[1fr_auto_1fr\] {
+  grid-template-columns: 1fr auto 1fr;
 }
 
 .grid-cols-\[4\.75rem_minmax\(0\2c 1fr\)_3rem\] {
@@ -1098,6 +1139,10 @@ video {
   overflow-y: auto;
 }
 
+.overscroll-contain {
+  overscroll-behavior: contain;
+}
+
 .truncate {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1142,6 +1187,10 @@ video {
 
 .border-t {
   border-top-width: 1px;
+}
+
+.border-dashed {
+  border-style: dashed;
 }
 
 .border-cyanAccent\/30 {
@@ -1376,6 +1425,16 @@ video {
   padding-bottom: 0.625rem;
 }
 
+.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
 .pb-3 {
   padding-bottom: 0.75rem;
 }
@@ -1418,6 +1477,10 @@ video {
 
 .text-center {
   text-align: center;
+}
+
+.text-right {
+  text-align: right;
 }
 
 .text-2xl {
@@ -1593,6 +1656,11 @@ video {
 .shadow-limeAccent\/20 {
   --tw-shadow-color: rgb(163 230 53 / 0.2);
   --tw-shadow: var(--tw-shadow-colored);
+}
+
+.blur {
+  --tw-blur: blur(8px);
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 
 .filter {
@@ -2064,7 +2132,7 @@ video {
         </div>
 
         <!-- Biomechanical Wireframe Animation directly below description -->
-        <div class="bg-bg border border-white/10 rounded-xl p-3">
+        <div id="wf-panel" class="bg-bg border border-white/10 rounded-xl p-3">
           <div class="flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-cyanAccent animate-pulse"></span>
@@ -2102,6 +2170,9 @@ video {
       </div>
     </div>
   </div>
+
+  <!-- Editor de programaciones -->
+  <div id="builder" class="hidden fixed inset-0 z-50 bg-bg overflow-y-auto overscroll-contain" role="dialog" aria-modal="true" aria-label="Editor de programaciones"></div>
 
   <!-- Toast Notification -->
   <div id="toast" style="margin-top:env(safe-area-inset-top)" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-gray-900 border border-limeAccent/50 text-white text-[13px] font-semibold shadow-2xl items-center gap-2 whitespace-nowrap">
@@ -2560,14 +2631,17 @@ video {
     };
 
     // Acceso común a los tres programas
-    const sessionCodes = meso => PROGRAMS[meso].open ? ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'] : ['S1', 'S2', 'S3', 'S4', 'S5'];
-    const lastWeek = meso => PROGRAMS[meso].open ? 99 : 4;
-    const getSession = (meso, week, session) => (PROGRAMS[meso].weeks[week] || PROGRAMS[meso].weeks[1])[session];
+    const sessionCodes = meso => PROGRAMS[meso].days ? Object.keys(PROGRAMS[meso].days) : ['S1', 'S2', 'S3', 'S4', 'S5'];
+    const lastWeek = meso => PROGRAMS[meso].max || (PROGRAMS[meso].open ? 99 : 4);
+    const getSession = (meso, week, session) => (PROGRAMS[meso].weeks[week] || PROGRAMS[meso].weeks[1])[session] || [];
     function getMeta(meso, session) {
       const day = PROGRAMS[meso].days && PROGRAMS[meso].days[session];
-      return day ? Object.assign({}, SESSION_META[day.type === 'conditioning' ? 'S2' : 'S1'], day) : SESSION_META[session];
+      if (day) return Object.assign({}, SESSION_META[{ conditioning: 'S2', power: 'S4' }[day.type] || 'S1'], day);
+      // Un día que ya no está en una programación propia, pero sigue en el historial
+      return PROGRAMS[meso].days ? Object.assign({}, SESSION_META.S1, { code: `D${session.slice(1)}`, name: `Día ${session.slice(1)}` }) : SESSION_META[session];
     }
-    const tagOf = (meso, session) => `${meso === 'HY' ? 'Hybrid' : meso} · ${getMeta(meso, session).code}`;
+    const shortName = meso => PROGRAMS[meso].days ? PROGRAMS[meso].label : meso;
+    const tagOf = (meso, session) => `${shortName(meso)} · ${getMeta(meso, session).code}`; // texto sin escapar
     const hasSets = ex => ex.mode === 'bodybuilding' || !!ex.laps;
 
     // =========================================================================
@@ -2575,7 +2649,9 @@ video {
     // =========================================================================
     const STORAGE_KEY = 'vivagym_s2p_m4_m5_v2';
     let touched = false; // ya has tocado algo en esta visita
+    const MAX_DAYS = 7; // sesiones por semana en una programación propia
     let appState = loadState();
+    installPrograms();
     let { meso: currentMeso, week: currentWeek, session: currentSession } = startingPoint();
     let openIdx = null; // ejercicio desplegado
     let calYear = new Date().getFullYear();
@@ -2591,11 +2667,19 @@ video {
       return { logs: {}, completed: [] };
     }
 
+    // Semana y sesión que existan de verdad en ese programa
+    function validPlace(meso, place) {
+      const { week, session } = place || {};
+      return { week: Math.min(lastWeek(meso), Math.max(1, week | 0)), session: sessionCodes(meso).includes(session) ? session : 'S1' };
+    }
+
     // Abre donde lo dejaste; si esa sesión ya se guardó otro día, pasa a la siguiente
     function startingPoint() {
       const last = [...appState.completed].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts).pop();
       const at = appState.ui || (last ? { meso: last.meso || 'M5', week: last.week, session: last.session } : { meso: 'M5', week: 1, session: 'S1' });
-      let { meso, week, session } = at;
+      let { meso } = at;
+      if (!PROGRAMS[meso] || PROGRAMS[meso].archived) return { meso: 'M5', ...validPlace('M5', (appState.places || {}).M5) };
+      let { week, session } = validPlace(meso, at);
       const saved = appState.completed.filter(c => (c.meso || 'M5') === meso && c.week === week && c.session === session);
       if (saved.length && saved.every(c => c.date < localDate())) {
         const codes = sessionCodes(meso);
@@ -2636,16 +2720,23 @@ video {
     }
     // Suma la copia a lo que ya hay: en cada ejercicio se queda el registro más reciente
     function mergeBackup(data) {
-      const codes = s => /^S[1-6]$/.test(s);
+      const codes = s => /^S[1-7]$/.test(s);
       if (!data || typeof data.logs !== 'object' || !data.logs || !Array.isArray(data.completed)) throw new Error('formato');
+      (Array.isArray(data.programs) ? data.programs : []).map(cleanProgram).filter(Boolean).forEach(p => {
+        const i = appState.programs.findIndex(x => x.id === p.id);
+        if (i < 0) appState.programs.push(p);
+        else if (p.at > appState.programs[i].at) appState.programs[i] = p;
+      });
+      (Array.isArray(data.library) ? data.library : []).map(cleanDef).forEach(d => { if (!appState.library.some(x => x.name.toLowerCase() === d.name.toLowerCase())) appState.library.push(d); });
+      installPrograms();
       Object.entries(data.logs).forEach(([key, log]) => {
-        if (!/^(M4|M5|HY)_W\d+_S[1-6]_[A-I]$/.test(key) || !log || typeof log !== 'object') return;
+        if (!/^((M4|M5|HY)_W\d+_S[1-6]_[A-I]|P[a-z0-9]+_W\d+_x[a-z0-9]+)$/.test(key) || !log || typeof log !== 'object') return;
         const mine = appState.logs[key];
         if (!mine || (log.at || 0) > (mine.at || 0)) appState.logs[key] = log;
       });
       data.completed.forEach(c => {
         const meso = c && (c.meso || 'M5');
-        if (!c || !PROGRAMS[meso] || !codes(c.session) || !getSession(meso, c.week, c.session) || !/^\d{4}-\d\d-\d\d$/.test(c.date) || typeof c.ts !== 'number' || !Number.isInteger(c.week)) return;
+        if (!c || !PROGRAMS[meso] || !codes(c.session) || (!PROGRAMS[meso].custom && !sessionCodes(meso).includes(c.session)) || !/^\d{4}-\d\d-\d\d$/.test(c.date) || typeof c.ts !== 'number' || !Number.isInteger(c.week)) return;
         const clean = Object.assign({}, c, { type: getMeta(meso, c.session).type });
         const i = appState.completed.findIndex(x => x.ts === c.ts);
         if (i < 0) appState.completed.push(clean);
@@ -2681,6 +2772,7 @@ video {
     // ----- Registro por serie: log.parts[parte][fila] = { w: kg, r: reps } -----
     // Lee la prescripción (p. ej. "4x8+max", "1 x RIR 0 + 3DS") y devuelve las filas a rellenar
     function getSetPlan(ex) {
+      if (ex.plan) return ex.plan;
       if (ex.laps) return [{ name: '', rows: ex.laps.map((l, i) => ({ label: `${i + 1} · ${l.d}`, target: '' })) }];
       if (ex.parts) return ex.parts.map(([name, reps]) => ({ name, rows: [1, 2, 3, 4].map(n => ({ label: `${n}`, target: reps, tag: 'RIR 1' })) }));
       if (ex.sets) {
@@ -2747,26 +2839,28 @@ video {
     const pickClass = on => on ? 'bg-white/15 text-white border-white/40' : 'bg-bg text-gray-300 border-white/10';
 
     function renderPlanSelector() {
-      const btn = (fn, label, name, on) => `<button onclick="${fn}" aria-label="${name}" aria-pressed="${on}" class="h-11 rounded-xl text-sm font-bold border transition-colors ${pickClass(on)}">${label}</button>`;
-      document.getElementById('plan-selector').innerHTML = ['M4', 'M5', 'HY'].map(m => btn(`selectMeso('${m}')`, m === 'HY' ? 'Hybrid' : `Meso ${m[1]}`, PROGRAMS[m].label, m === currentMeso)).join('');
+      const btn = (fn, label, name, on) => `<button onclick="${fn}" aria-label="${name}" aria-pressed="${on}" class="h-11 px-2 truncate rounded-xl text-sm font-bold border transition-colors ${pickClass(on)}">${label}</button>`;
+      document.getElementById('plan-selector').innerHTML = visiblePrograms().map(m => btn(`selectMeso('${m}')`, PROGRAMS[m].days ? esc(PROGRAMS[m].label) : `Meso ${m[1]}`, esc(PROGRAMS[m].label), m === currentMeso)).join('') +
+        '<button onclick="openBuilder()" class="h-11 rounded-xl text-sm font-bold border border-dashed border-white/40 text-white">+ Nueva</button>';
       const step = (d, label, path, off) => `<button onclick="selectWeek(${currentWeek + d})" aria-label="${label}" ${off ? 'disabled' : ''} class="w-14 h-11 rounded-xl border bg-bg border-white/10 text-gray-200 flex items-center justify-center disabled:opacity-30"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
       const max = lastWeek(currentMeso);
       document.getElementById('week-selector').innerHTML = step(-1, 'Semana anterior', 'M15 19l-7-7 7-7', currentWeek === 1) +
         `<span class="flex-1 text-center text-base font-bold text-white" aria-live="polite">Semana ${currentWeek}${max < 99 ? `<span class="text-gray-400 font-medium"> de ${max}</span>` : ''}</span>` +
-        step(1, 'Semana siguiente', 'M9 5l7 7-7 7', currentWeek === max);
+        step(1, 'Semana siguiente', 'M9 5l7 7-7 7', currentWeek === max) +
+        (PROGRAMS[currentMeso].custom ? `<button onclick="openBuilder('${currentMeso}')" class="h-11 px-3 rounded-xl border bg-bg border-white/10 text-sm font-semibold text-gray-200">Editar</button>` : '');
     }
 
     const SHORT_NAME = { bodybuilding: 'Fuerza', conditioning: 'Cond.', power: 'Power' };
     function renderSessionSelector() {
       const hybrid = !!PROGRAMS[currentMeso].days;
       const box = document.getElementById('session-selector');
-      box.style.gridTemplateColumns = `repeat(${hybrid ? 3 : 5}, minmax(0, 1fr))`;
+      box.style.gridTemplateColumns = `repeat(${hybrid ? Math.min(sessionCodes(currentMeso).length, sessionCodes(currentMeso).length === 4 ? 2 : 3) : 5}, minmax(0, 1fr))`;
       box.innerHTML = sessionCodes(currentMeso).map(code => {
         const meta = getMeta(currentMeso, code), on = code === currentSession;
         const saved = appState.completed.some(c => (c.meso || 'M5') === currentMeso && c.week === currentWeek && c.session === code);
-        return `<button onclick="selectSession('${code}')" aria-pressed="${on}" aria-label="Sesión ${code[1]}, ${meta.name}${saved ? ', guardada' : ''}" class="h-14 rounded-xl border transition-colors flex flex-col items-center justify-center ${pickClass(on)}">
+        return `<button onclick="selectSession('${code}')" aria-pressed="${on}" aria-label="Sesión ${code[1]}, ${esc(meta.name)}${saved ? ', guardada' : ''}" class="h-14 rounded-xl border transition-colors flex flex-col items-center justify-center ${pickClass(on)}">
             <span class="flex items-center gap-1.5 text-sm font-black">${saved ? '<span class="text-limeAccent">✓</span>' : `<span class="w-2 h-2 rounded-full ${meta.dotClass}"></span>`}${meta.code}</span>
-            <span class="text-[13px] leading-tight">${hybrid ? meta.name : SHORT_NAME[meta.type]}</span>
+            <span class="text-[13px] leading-tight max-w-full truncate px-1">${hybrid ? esc(meta.name) : SHORT_NAME[meta.type]}</span>
           </button>`;
       }).join('');
     }
@@ -2779,10 +2873,10 @@ video {
       const done = exercises.filter(ex => logOf(ex).done).length;
       document.getElementById('session-header').innerHTML = `
         <div class="flex items-baseline justify-between gap-3 pt-1">
-          <h2 class="text-lg font-black text-white">${getMeta(currentMeso, currentSession).name}</h2>
+          <h2 class="text-lg font-black text-white">${esc(getMeta(currentMeso, currentSession).name)}</h2>
           <span class="text-[13px] text-gray-300 whitespace-nowrap">${done} de ${exercises.length} hechos</span>
         </div>
-        <div class="w-full h-1.5 mt-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full rounded-full bg-limeAccent transition-all duration-300" style="width:${done / exercises.length * 100}%"></div></div>`;
+        <div class="w-full h-1.5 mt-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full rounded-full bg-limeAccent transition-all duration-300" style="width:${done / (exercises.length || 1) * 100}%"></div></div>`;
     }
 
     // Mismo ejercicio la semana anterior
@@ -2818,12 +2912,13 @@ video {
     }
 
     function restSeconds(ex) {
+      if (ex.plan) return ex.rest;
       if (ex.sets || ex.parts) return (appState.rest || {})[currentMeso] || 0; // el PDF de Hybrid no fija descansos: los eliges tú
       if (ex.laps) return 0; // cada intervalo lleva el suyo
       const m = ex.rx.match(/(\d+)(['"]) Rest/);
       return m ? +m[1] * (m[2] === "'" ? 60 : 1) : 0;
     }
-    const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    function clock(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
     const shortSet = s => num(s.w) === null ? (num(s.r) === null ? '' : `${num(s.r)} reps`) : `${num(s.w).toLocaleString('es-ES')}${num(s.r) === null ? ' kg' : `×${num(s.r)}`}`;
 
     // Resumen de una línea para los ejercicios plegados
@@ -2852,7 +2947,7 @@ video {
     // "138" pasa a "1:38", para poder escribir con el teclado numérico
     function tidyTime(v) {
       const t = String(v || '').trim().replace(/[.,']/g, ':');
-      return /^\d{3,4}$/.test(t) ? `${+t.slice(0, -2)}:${t.slice(-2)}` : /^\d{1,2}$/.test(t) ? `0:${t.padStart(2, '0')}` : t;
+      return /^\d{3,4}$/.test(t) ? `${+t.slice(0, -2)}:${t.slice(-2)}` : /^\d{1,2}$/.test(t) ? clock(+t) : t;
     }
     function lapInputs(ex, idx, key) {
       const saved = getParts(logOf(ex))[0] || [], prev = previousParts(ex);
@@ -2861,8 +2956,8 @@ video {
         ${ex.laps.map((l, i) => {
           const s = saved[i] || {}, before = ((prev && prev.parts[0]) || [])[i];
           const rest = l.rest === 'same' ? 'desc. 1:1' : `desc. ${clock(l.rest)}`;
-          return `<span class="text-base font-black text-white leading-tight">${l.d}<br><span class="text-[13px] font-normal text-gray-300">${rest}</span></span>
-            <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before && before.t ? `Sem ${currentWeek - 1}: ${esc(before.t)}` : '138 = 1:38'}" aria-label="Intervalo ${i + 1}, ${l.d}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value)" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value)" class="${FIELD} px-3" />
+          return `<span class="text-base font-black text-white leading-tight">${esc(l.d)}<br><span class="text-[13px] font-normal text-gray-300">${rest}</span></span>
+            <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before && before.t ? `Sem ${currentWeek - 1}: ${esc(before.t)}` : '138 = 1:38'}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value)" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value)" class="${FIELD} px-3" />
             <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar intervalo ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
         }).join('')}
       </div>
@@ -2891,7 +2986,7 @@ video {
               const name = `${partName || ex.name}, serie ${s.label}`, ok = !!s.set.ok, before = shortSet(s.before);
               const input = (f, mode) => `<input type="number" inputmode="${mode}" step="any" min="0" data-set="${pi}-${i}-${f}" placeholder="${esc(s[f])}" value="${esc(s.set[f])}" aria-label="${esc(name)}, ${f === 'w' ? 'peso en kg' : 'repeticiones'}" oninput="updateSet('${key}', ${pi}, ${i}, '${f}', this.value); refreshSuggestions(${idx})" class="${FIELD} px-2" />`;
               return `<span class="text-base font-black text-white">${head || s.label}</span>
-                <span class="text-[13px] leading-snug text-gray-200 whitespace-nowrap">${title ? `${esc(title)}<br>` : ''}${esc(/^[\dm]/.test(s.target) ? s.target + ' reps' : s.target)}${s.tag && !title ? `<br>${s.tag}` : ''}${before ? `<br><span class="text-gray-400" title="Semana ${currentWeek - 1}">${before}</span>` : ''}</span>
+                <span class="text-[13px] leading-snug text-gray-200 whitespace-nowrap">${title ? `${esc(title)}<br>` : ''}${esc(/^(\d[\d\/-]*|m[áa]x)$/i.test(s.target) ? s.target + ' reps' : s.target)}${s.tag && !title ? `<br>${s.tag}` : ''}${before ? `<br><span class="text-gray-400" title="Semana ${currentWeek - 1}">${before}</span>` : ''}</span>
                 ${input('w', 'decimal')}${input('r', 'numeric')}
                 <button onclick="confirmSet(${idx}, ${pi}, ${i})" aria-pressed="${ok}" aria-label="Confirmar ${esc(name)}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
     }
@@ -2957,7 +3052,7 @@ video {
               ${ex.laps ? lapInputs(ex, idx, key) : ex.mode === 'bodybuilding' ? strengthInputs(ex, idx, key) : wodInputs(ex, key)}
             </div>` : ''}
           </article>`;
-      }).join('');
+      }).join('') || `<p class="text-base text-gray-300 px-1 py-3">Este día no tiene ejercicios. Pulsa «Editar» para añadirlos.</p>`;
     }
 
     // Actualiza las propuestas mientras escribes, sin perder el foco
@@ -3019,9 +3114,7 @@ video {
       appState.places = Object.assign({}, appState.places, { [currentMeso]: { week: currentWeek, session: currentSession } });
       currentMeso = m;
       // Cada programa recuerda su semana y sesión
-      const place = (appState.places || {})[m] || { week: 1, session: 'S1' };
-      currentWeek = place.week;
-      currentSession = place.session;
+      ({ week: currentWeek, session: currentSession } = validPlace(m, (appState.places || {})[m]));
       changeView();
     }
     function selectWeek(w) { currentWeek = Math.min(lastWeek(currentMeso), Math.max(1, w)); changeView(); }
@@ -3108,7 +3201,7 @@ video {
     function snapshotSession(meso, week, session) {
       return getSession(meso, week, session).map(ex => {
         const log = appState.logs[getLogKey(meso, week, ex.id)] || {};
-        return { id: ex.id, parts: JSON.parse(JSON.stringify(getParts(log))), time: log.time || '', score: log.score || '', notes: log.notes || '' };
+        return { id: ex.id, parts: JSON.parse(JSON.stringify(getParts(log))), time: log.time || '', score: log.score || '', notes: log.notes || '', ...(ex.def ? { ex: Object.assign({ letter: ex.letter }, ex.def) } : {}) };
       });
     }
     // Si corriges un dato el mismo día en que marcaste la sesión, el historial también se actualiza
@@ -3695,7 +3788,7 @@ video {
       badge.textContent = `${tagOf(currentMeso, currentSession)} · ${meta.name}`;
       document.getElementById('modal-prescription').textContent = ex.rx;
       document.getElementById('modal-title').textContent = `${ex.letter}) ${ex.name}`;
-      document.getElementById('modal-description').textContent = ex.info;
+      document.getElementById('modal-description').textContent = ex.info || 'Sin notas de técnica.';
       document.getElementById('modal-notation').textContent = NOTATION_DICT[ex.noteKey] || NOTATION_DICT.RIR;
       document.getElementById('modal-yt-link').href = videoLink(ex);
 
@@ -3704,8 +3797,9 @@ video {
       modal.classList.add('flex');
 
       // Start wireframe animation right after modal is visible
-      modalMoves = ex.mv || detectMoves(ex.name);
-      selectModalMove(0);
+      modalMoves = (ex.mv || detectMoves(ex.name)).filter(m => MOVES[m]);
+      document.getElementById('wf-panel').classList.toggle('hidden', !modalMoves.length);
+      if (modalMoves.length) selectModalMove(0);
     }
 
     function closeInfoModal() {
@@ -3746,7 +3840,7 @@ video {
 
         const tags = dayWorkouts.slice(0, 3).map(w => {
           const dotColor = w.type === 'bodybuilding' ? 'bg-limeAccent' : w.type === 'conditioning' ? 'bg-cyanAccent' : 'bg-orangeAccent';
-          return `<span class="inline-flex items-center gap-0.5 text-[9px] font-bold text-gray-200"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span><span class="hidden sm:inline">${w.meso === 'HY' ? 'Hybrid' : w.meso || 'M5'}</span></span>`;
+          return `<span class="inline-flex items-center gap-0.5 text-[9px] font-bold text-gray-200"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span><span class="hidden sm:inline">${esc(shortName(w.meso || 'M5'))}</span></span>`;
         }).join('');
 
         cells += `
@@ -3770,16 +3864,17 @@ video {
       const list = getSession(meso, item.week, item.session);
       const data = item.data || snapshotSession(meso, item.week, item.session);
       const blocks = data.map(d => {
-        const ex = list.find(e => e.id === d.id);
+        // En las programaciones propias se guarda cómo era el ejercicio ese día, por si luego lo cambias o lo quitas
+        const ex = d.ex ? toExercise(cleanDef(d.ex), String(d.ex.letter || '').slice(0, 3)) : list.find(e => e.id === d.id);
         if (!ex) return '';
         const plan = hasSets(ex) ? getSetPlan(ex) : [];
         const lines = (d.parts || []).map((rows, pi) => {
-          const chips = rows.map((s, i) => setText(s) === '—' ? '' : `<span class="inline-flex gap-1.5 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[13px] text-white font-semibold whitespace-nowrap"><span class="text-gray-400">${rowLabel(plan[pi], i)}</span>${setText(s)}</span>`).join('');
+          const chips = rows.map((s, i) => setText(s) === '—' ? '' : `<span class="inline-flex gap-1.5 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[13px] text-white font-semibold whitespace-nowrap"><span class="text-gray-400">${esc(rowLabel(plan[pi], i))}</span>${setText(s)}</span>`).join('');
           return chips && `${plan[pi] && plan[pi].name ? `<p class="text-[13px] text-gray-400 mt-1.5">${esc(plan[pi].name)}</p>` : ''}<div class="flex flex-wrap gap-1.5 mt-1">${chips}</div>`;
         }).join('');
         const other = [d.time && `Tiempo ${esc(d.time)}`, d.score && `Score ${esc(d.score)}`, esc(d.notes)].filter(Boolean).join(' · ');
         if (!lines && !other) return '';
-        return `<div class="pt-2.5"><p class="text-[13px] font-bold text-gray-200">${ex.letter}) ${esc(ex.name)}</p>${lines}${other ? `<p class="text-[13px] text-gray-300 mt-1">${other}</p>` : ''}</div>`;
+        return `<div class="pt-2.5"><p class="text-[13px] font-bold text-gray-200">${esc(ex.letter)}) ${esc(ex.name)}</p>${lines}${other ? `<p class="text-[13px] text-gray-300 mt-1">${other}</p>` : ''}</div>`;
       }).join('');
       return blocks ? `<div class="mt-3 border-t border-white/10 space-y-0.5">${blocks}</div>` : '<p class="text-[13px] text-gray-400 mt-2">Sin pesos ni tiempos anotados en esta sesión.</p>';
     }
@@ -3803,9 +3898,9 @@ video {
               <div class="bg-bg border border-white/10 rounded-xl p-3">
                 <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                  <span class="text-[13px] font-bold uppercase px-2 py-0.5 rounded-md border ${meta.badgeClass}">${tagOf(item.meso || 'M5', item.session)}</span>
+                  <span class="text-[13px] font-bold uppercase px-2 py-0.5 rounded-md border ${meta.badgeClass}">${esc(tagOf(item.meso || 'M5', item.session))}</span>
                   <div>
-                    <div class="text-sm font-bold text-white">${meta.name}</div>
+                    <div class="text-sm font-bold text-white">${esc(meta.name)}</div>
                     <div class="text-[13px] text-gray-400">Semana ${item.week}</div>
                   </div>
                 </div>
@@ -3842,9 +3937,12 @@ video {
     // =========================================================================
     // STATISTICS & CHARTS
     // =========================================================================
+    function populateMesoFilter() {
+      document.getElementById('stats-meso-filter').innerHTML = visiblePrograms().map(m => `<option value="${m}">${esc(PROGRAMS[m].label)}</option>`).join('');
+    }
     function populateSessionFilter() {
       const meso = document.getElementById('stats-meso-filter').value, select = document.getElementById('stats-session-filter'), old = select.value;
-      select.innerHTML = sessionCodes(meso).map(c => `<option value="${c}">${getMeta(meso, c).code} · ${getMeta(meso, c).name}</option>`).join('');
+      select.innerHTML = sessionCodes(meso).map(c => `<option value="${c}">${getMeta(meso, c).code} · ${esc(getMeta(meso, c).name)}</option>`).join('');
       if (sessionCodes(meso).includes(old)) select.value = old;
     }
     // En Hybrid, las semanas que lleves anotadas (mínimo 4)
@@ -3858,7 +3956,7 @@ video {
       const session = document.getElementById('stats-session-filter').value;
       const select = document.getElementById('stats-exercise-filter');
       const exercises = getSession(meso, 1, session);
-      select.innerHTML = exercises.map(ex => `<option value="${ex.id}">${ex.letter}) ${ex.name}</option>`).join('');
+      select.innerHTML = exercises.map(ex => `<option value="${ex.id}">${ex.letter}) ${esc(ex.name)}</option>`).join('');
     }
 
     function parseTimeToMinutes(str) {
@@ -3871,7 +3969,8 @@ video {
     // Tabla semana a semana con todas las series del ejercicio elegido
     function renderSetHistory(meso, session, exId) {
       const box = document.getElementById('set-history');
-      if (!hasSets(getSession(meso, 1, session).find(e => e.id === exId))) { box.innerHTML = ''; return; }
+      const first = getSession(meso, 1, session).find(e => e.id === exId);
+      if (!first || !hasSets(first)) { box.innerHTML = ''; return; }
       const weeks = statWeeks(meso).map(w => ({
         w, plan: getSetPlan(getSession(meso, w, session).find(e => e.id === exId)), parts: getParts(appState.logs[getLogKey(meso, w, exId)])
       }));
@@ -3883,9 +3982,9 @@ video {
           const n = Math.max(k.plan[pi].rows.length, (k.parts[pi] || []).length);
           for (let i = 0; i < n; i++) { const l = rowLabel(k.plan[pi], i); if (!labels.includes(l)) labels.push(l); }
         });
-        const rank = l => (({ D: 1, R: 2, '+': 3 }[l[0]] || 0) * 100 + parseInt(l.replace(/\D/g, ''), 10));
+        const rank = l => (({ D: 1, R: 2, '+': 3 }[l[0]] || 0) * 100 + parseInt(l.match(/\d+/)[0], 10));
         labels.sort((a, b) => rank(a) - rank(b));
-        const body = labels.map(l => `<tr class="border-t border-white/5"><th class="py-2 pr-2 text-left font-bold text-gray-300">${l}</th>${weeks.map(k => {
+        const body = labels.map(l => `<tr class="border-t border-white/5"><th class="py-2 pr-2 text-left font-bold text-gray-300">${esc(l)}</th>${weeks.map(k => {
           const rows = k.parts[pi] || [];
           const i = Array.from({ length: Math.max(k.plan[pi].rows.length, rows.length) }, (_, j) => rowLabel(k.plan[pi], j)).indexOf(l);
           const txt = i < 0 ? '' : setText(rows[i]);
@@ -3916,7 +4015,7 @@ video {
       const session = document.getElementById('stats-session-filter').value;
       const exId = document.getElementById('stats-exercise-filter').value;
       const meta = getMeta(meso, session);
-      const chosen = getSession(meso, 1, session).find(e => e.id === exId);
+      const chosen = getSession(meso, 1, session).find(e => e.id === exId) || { mode: 'bodybuilding' };
       const isBB = chosen.mode === 'bodybuilding';
       const mesoName = PROGRAMS[meso].label;
 
@@ -4033,6 +4132,7 @@ video {
 
         if (target === 'calendar') renderCalendar();
         if (target === 'stats') {
+          populateMesoFilter();
           document.getElementById('stats-meso-filter').value = currentMeso;
           populateSessionFilter();
           document.getElementById('stats-session-filter').value = currentSession;
@@ -4043,6 +4143,352 @@ video {
     });
 
     // =========================================================================
+    // PROGRAMACIONES PROPIAS
+    // appState.programs: [{ id, name, weeks (0 = sin límite), archived, at, days: [{ name, type, ex: [def] }] }]
+    // appState.library: ejercicios creados por la persona, para reutilizarlos
+    // def: { id, name, kind: 'sets' | 'laps' | 'wod', sets, reps, rir, rest, drops, parts, dist, lapRest, text, mv, yt, info }
+    // =========================================================================
+    function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    // Todo lo que se guarda o se importa pasa por aquí
+    function cleanDef(d) {
+      d = d && typeof d === 'object' ? d : {};
+      const text = (v, max) => String(v ?? '').trim().slice(0, max);
+      const int = (v, lo, hi, def) => { const n = parseInt(v, 10); return isNaN(n) ? def : Math.min(hi, Math.max(lo, n)); };
+      return {
+        id: /^x[a-z0-9]+$/.test(d.id) ? d.id : newId('x'),
+        name: text(d.name, 90) || 'Ejercicio',
+        kind: ['sets', 'laps', 'wod'].includes(d.kind) ? d.kind : 'sets',
+        sets: int(d.sets, 1, 20, 3), reps: text(d.reps, 12), rir: d.rir === null || d.rir === '' || d.rir === undefined ? null : int(d.rir, 0, 5, null),
+        rest: int(d.rest, 0, 900, 90), drops: int(d.drops, 0, 5, 0),
+        parts: Array.isArray(d.parts) && d.parts.length > 1 ? d.parts.slice(0, 4).map(p => text(p, 60)) : null,
+        dist: text(d.dist, 20) || '400 m', lapRest: d.lapRest === 'same' ? 'same' : int(d.lapRest, 0, 900, 60),
+        text: text(d.text, 300), mv: (Array.isArray(d.mv) ? d.mv : []).filter(m => typeof m === 'string' && /^[a-zA-Z0-9]+$/.test(m)).slice(0, 8),
+        yt: /^https:\/\/[^\s"'<>]+$/.test(d.yt || '') ? d.yt.slice(0, 300) : '', info: text(d.info, 500)
+      };
+    }
+    function cleanProgram(p) {
+      if (!p || !/^P[a-z0-9]+$/.test(p.id) || !Array.isArray(p.days) || !p.days.length) return null;
+      return {
+        id: p.id, name: String(p.name || 'Mi programación').trim().slice(0, 40), weeks: Math.min(52, Math.max(0, parseInt(p.weeks, 10) || 0)), archived: !!p.archived, at: +p.at || 0,
+        days: p.days.slice(0, MAX_DAYS).map((d, i) => ({
+          name: String((d && d.name) || `Día ${i + 1}`).trim().slice(0, 24), type: d && ['bodybuilding', 'conditioning', 'power'].includes(d.type) ? d.type : 'bodybuilding',
+          ex: (d && Array.isArray(d.ex) ? d.ex : []).slice(0, 40).map(cleanDef)
+        }))
+      };
+    }
+
+    function restText(s) { return s ? `desc. ${clock(s)}` : 'sin descanso'; }
+    function defSummary(d) {
+      if (d.kind === 'wod') return d.text || 'WOD';
+      if (d.kind === 'laps') return `${d.sets} x ${d.dist} · ${d.lapRest === 'same' ? 'desc. 1:1' : restText(d.lapRest)}`;
+      return [`${d.sets} x ${d.reps || 'reps libres'}`, d.rir !== null && `RIR ${d.rir}`, d.drops && `+${d.drops} drop set${d.drops > 1 ? 's' : ''}`, restText(d.rest)].filter(Boolean).join(' · ');
+    }
+    function letterOf(i) { return i < 26 ? String.fromCharCode(65 + i) : String(i + 1); }
+
+    // Convierte una definición propia en un ejercicio como los de los demás programas
+    function toExercise(d, letter) {
+      const ex = { id: d.id, letter, name: d.name, rx: defSummary(d), info: d.info, mv: d.mv, yt: d.yt, def: d, noteKey: d.kind === 'laps' ? 'LAP' : d.kind === 'wod' ? 'TC' : d.drops ? 'DS' : 'RIR' };
+      if (d.kind === 'wod') return Object.assign(ex, { mode: 'conditioning' });
+      if (d.kind === 'laps') return Object.assign(ex, { mode: 'conditioning', laps: Array.from({ length: d.sets }, () => ({ d: d.dist, rest: d.lapRest })) });
+      const rows = Array.from({ length: d.sets }, (_, i) => ({ label: `${i + 1}`, target: d.reps, tag: d.rir === null ? '' : `RIR ${d.rir}` }));
+      const drops = Array.from({ length: d.drops }, (_, i) => ({ label: `DS${i + 1}`, target: '' }));
+      const plan = d.parts ? d.parts.map((name, i) => ({ name, rows: i ? rows : [...rows, ...drops] })) : [{ name: '', rows: [...rows, ...drops] }];
+      return Object.assign(ex, { mode: 'bodybuilding', plan, rest: d.rest });
+    }
+
+    function installPrograms() {
+      appState.programs = (Array.isArray(appState.programs) ? appState.programs : []).map(cleanProgram).filter(Boolean);
+      appState.library = (Array.isArray(appState.library) ? appState.library : []).map(cleanDef);
+      appState.programs.forEach(p => {
+        const days = {}, sessions = {};
+        p.days.forEach((d, i) => {
+          days[`S${i + 1}`] = { code: `D${i + 1}`, name: d.name, type: d.type };
+          sessions[`S${i + 1}`] = d.ex.map((e, k) => toExercise(e, letterOf(k)));
+        });
+        PROGRAMS[p.id] = { label: p.name, open: true, custom: true, archived: p.archived, max: p.weeks || 99, days, weeks: { 1: sessions } };
+      });
+    }
+    const visiblePrograms = () => ['M4', 'M5', 'HY', ...appState.programs.filter(p => !p.archived).map(p => p.id)];
+
+    // ---------- Biblioteca: lo que ya existe en la app ----------
+    const MOVE_GROUPS = {
+      Pierna: 'backSquat gobletSquat dbSquat hackSquat bulgarian bulgarianPause boxSingle pistol sissy lungeBarbell lungeDeficit lungeOverhead goodmorning deadlift rackPull dbRdl assistedRdl legExt legExtIso legCurl lyingCurl',
+      Empuje: 'benchPress dbBench dbBenchPause smithBench inclineBar inclineDb chestPress chestPressNeutral chestFly crossover dips pushup dbPushup pikePushup seatedPressBar seatedPressDb militarBar militarDb standPressDb strictPress pushPress pushPressDb lateralRaise',
+      Tirón: 'pendlay barbellRow cableRow proneCableRow rowMachine sealRow facePull pullover latPulldown pullup kipPullup chinup neutralPullup',
+      Brazos: 'cableCurl bayesianCurl barbellCurl hammerCurl spiderCurl cableHammer katana pushdown skullDb overheadTri uniTri triIso',
+      Core: 't2b k2e rollout backExt oneLegHyper hollowRock vup weightedVup crunch weightedCrunch kneelingCrunch cableCrunch farmerHold',
+      Potencia: 'swing kbSnatch dbSnatch powerClean hangClean hangCleanJerk dbCleanJerk thruster cluster burpee burpeeTarget burpeeBar burpeePullup burpeeC2B devilPress manMaker',
+      Cardio: 'run rowErg skiErg assaultBike'
+    };
+    const GROUP_OF = {};
+    Object.entries(MOVE_GROUPS).forEach(([g, ids]) => ids.split(' ').forEach(id => { GROUP_OF[id] = g; }));
+
+    let libraryCache = null;
+    function baseLibrary() {
+      if (libraryCache) return libraryCache;
+      const out = new Map(), covered = new Set();
+      const add = (d, group) => { const k = d.name.toLowerCase(); if (!out.has(k)) { out.set(k, Object.assign(cleanDef(d), { group })); if (d.kind !== 'wod' && d.mv.length === 1) covered.add(d.mv[0]); } };
+      [['Carrera por intervalos', '400 m', 'run'], ['Remo por intervalos', '500 m', 'rowErg'], ['Ski erg por intervalos', '500 m', 'skiErg'], ['Assault bike por intervalos', '20 cal', 'assaultBike']]
+        .forEach(([name, dist, mv]) => add({ name, kind: 'laps', sets: 4, dist, lapRest: 90, mv: [mv], info: 'Anota el tiempo de cada intervalo e intenta que sean parecidos.' }, 'Cardio'));
+      ['HY', 'M5', 'M4'].forEach(m => Object.entries(PROGRAMS[m].weeks).forEach(([w, days]) => Object.values(days).forEach(list => list.forEach(ex => {
+        if (ex.laps || ex.parts) return;
+        const mv = ex.mv || detectMoves(ex.name), info = /\d+ ?(reps|series|x\d)|\d%|drop set|semana|mesociclo|PDF/i.test(ex.info) ? '' : ex.info;
+        if (ex.mode !== 'bodybuilding') { add({ name: ex.name, kind: 'wod', text: ex.rx, mv, info }, 'WOD'); return; }
+        if (w !== '1') return;
+        const plan = getSetPlan(ex), main = plan[0].rows.filter(r => /^\d+$/.test(r.label)), rir = ex.rx.match(/RIR (\d)/);
+        const targets = [...new Set(main.map(r => r.target))];
+        add({
+          name: ex.name, kind: 'sets', sets: main.length, reps: ex.sets ? main[main.length - 1].target : targets.length > 1 ? `${targets[0]}-${targets[targets.length - 1]}` : targets[0], rir: ex.sets ? 1 : rir ? rir[1] : null,
+          rest: ex.sets ? 90 : restSeconds(ex) || 90, drops: plan[0].rows.filter(r => r.label.startsWith('DS')).length, parts: plan.length > 1 ? plan.map(p => p.name) : null, mv, yt: ex.yt, info
+        }, GROUP_OF[mv[0]]);
+      }))));
+      // Movimientos que solo aparecían dentro de un WOD
+      Object.keys(MOVES).filter(id => !covered.has(id) && GROUP_OF[id] !== 'Cardio').forEach(id => add({ name: MOVES[id].n, kind: 'sets', sets: 3, reps: id === 'farmerHold' ? '40 s' : '10', rir: null, rest: 90, mv: [id] }, GROUP_OF[id]));
+      return (libraryCache = [...out.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')));
+    }
+
+    // ---------- Editor ----------
+    const DRAFT_KEY = 'vivagym_borrador';
+    let draft = null, bView = 'program', bDay = 0, bItem = null, bAdded = 0, bFilter = 'Todos', bSearch = '', bAsk = '', bScroll = 0;
+    const builderEl = document.getElementById('builder');
+    const blankDay = i => ({ name: `Día ${i + 1}`, type: 'bodybuilding', ex: [] });
+    const saveDraft = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, n: draft.n })); } catch (e) {} };
+    function readDraft() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DRAFT_KEY)), clean = raw && cleanProgram(raw.draft);
+        return clean ? Object.assign(clean, { name: String(raw.draft.name || '').slice(0, 40), n: Math.min(clean.days.length, Math.max(1, raw.n | 0)) }) : null;
+      } catch (e) { return null; }
+    }
+    function dropDraft() { draft = null; try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+    function openBuilder(id) {
+      const saved = readDraft(), existing = id && appState.programs.find(p => p.id === id);
+      const resume = saved && (id ? saved.id === id : !appState.programs.some(p => p.id === saved.id));
+      if (resume) { draft = saved; showToast('Sigues donde lo dejaste'); }
+      else if (existing) draft = Object.assign(JSON.parse(JSON.stringify(existing)), { n: existing.days.length });
+      else draft = { id: newId('P'), name: '', weeks: 0, archived: false, days: [0, 1, 2].map(blankDay), n: 3 };
+      bView = 'program'; bDay = 0; bAsk = '';
+      builderEl.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderBuilder(true);
+    }
+    function closeBuilder() {
+      stopPreview();
+      builderEl.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function cancelBuilder() { bAsk = 'cancel'; renderBuilder(); builderEl.scrollTop = 0; }
+    function discardDraft() { dropDraft(); closeBuilder(); }
+    function keepDraft() { saveDraft(); closeBuilder(); showToast('Borrador guardado'); }
+
+    function saveProgram() {
+      const name = draft.name.trim();
+      if (!name) { document.getElementById('b-name').focus(); showToast('Ponle un nombre'); return; }
+      const days = draft.days.slice(0, draft.n);
+      if (!days.some(d => d.ex.length)) { showToast('Añade al menos un ejercicio'); return; }
+      const clean = cleanProgram(Object.assign({}, draft, { name, days, at: Date.now() }));
+      const i = appState.programs.findIndex(p => p.id === clean.id);
+      if (i < 0) appState.programs.push(clean); else appState.programs[i] = clean;
+      installPrograms();
+      dropDraft();
+      closeBuilder();
+      const place = currentMeso === clean.id ? { week: currentWeek, session: currentSession } : (appState.places || {})[clean.id];
+      currentMeso = clean.id;
+      ({ week: currentWeek, session: currentSession } = validPlace(clean.id, place));
+      changeView();
+      window.scrollTo(0, 0);
+      showToast('Programación guardada');
+    }
+    function deleteProgram() {
+      const p = appState.programs.find(x => x.id === draft.id);
+      Object.assign(p, { archived: true, at: Date.now() });
+      installPrograms();
+      dropDraft();
+      closeBuilder();
+      if (currentMeso === p.id) { currentMeso = 'M5'; ({ week: currentWeek, session: currentSession } = validPlace('M5', (appState.places || {}).M5)); }
+      changeView();
+      showToast('Programación eliminada');
+    }
+
+    const B_INPUT = 'h-12 w-full min-w-0 bg-card border border-white/20 rounded-xl px-3 text-base text-white placeholder:text-gray-400 focus:outline-none focus:border-white/70';
+    const bLabel = (text, control) => `<label class="block text-sm text-gray-300">${text}<span class="block mt-1">${control}</span></label>`;
+    const bIcon = (fn, label, path, off) => `<button onclick="${fn}" aria-label="${label}" ${off ? 'disabled' : ''} class="w-11 h-11 rounded-xl bg-white/5 text-gray-200 flex items-center justify-center disabled:opacity-30"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
+    const bSelect = (attrs, options, value) => `<select ${attrs} class="${B_INPUT}">${options.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+    const bHead = (left, title, right) => `<div class="sticky top-0 z-10 bg-bg border-b border-white/10" style="padding-top:env(safe-area-inset-top)"><div class="max-w-2xl mx-auto px-3 h-14 grid grid-cols-[1fr_auto_1fr] items-center gap-2"><div>${left}</div><h2 class="text-base font-black text-white">${title}</h2><div class="text-right">${right}</div></div></div>`;
+    const B_LINK = 'h-11 px-2 text-sm font-semibold text-gray-200';
+    const B_MAIN = 'h-11 px-4 rounded-xl bg-limeAccent text-gray-950 text-sm font-bold';
+    const RESTS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300].map(s => [s, s ? clock(s) : 'Sin descanso']);
+
+    function renderBuilder(top) {
+      stopPreview();
+      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : programHtml();
+      if (bView === 'picker') renderPickerList();
+      if (bView === 'exercise') startPreview();
+      if (top) builderEl.scrollTop = 0;
+      if (bView === 'program') saveDraft();
+    }
+
+    function programHtml() {
+      const existing = appState.programs.some(p => p.id === draft.id), day = draft.days[bDay];
+      const lost = draft.days.slice(draft.n).filter(d => d.ex.length).length;
+      const ask = bAsk === 'cancel' ? `<div class="bg-card border border-white/30 rounded-2xl p-4 space-y-3"><p class="text-base font-bold text-white">¿Qué hago con los cambios?</p><div class="grid grid-cols-2 gap-2"><button onclick="keepDraft()" class="${ACTION}">Guardar borrador</button><button onclick="discardDraft()" class="${ACTION} text-red-400">Descartar</button></div><button onclick="bAsk = ''; renderBuilder()" class="${ACTION} w-full">Seguir editando</button></div>` : '';
+      return bHead(`<button onclick="cancelBuilder()" class="${B_LINK} -ml-2">Cancelar</button>`, existing ? 'Editar programación' : 'Nueva programación', `<button onclick="saveProgram()" class="${B_MAIN}">Guardar</button>`) + `
+        <div class="max-w-2xl mx-auto px-3 py-4 space-y-5" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
+          ${ask}
+          ${bLabel('Nombre', `<input id="b-name" type="text" maxlength="40" value="${esc(draft.name)}" placeholder="Por ejemplo, Fuerza enero" oninput="draft.name = this.value; saveDraft()" class="${B_INPUT}" />`)}
+          <div class="grid grid-cols-2 gap-3">
+            <div><p class="text-sm text-gray-300">Sesiones/semana</p>
+              <div class="mt-1 flex items-center justify-between h-12 bg-card border border-white/20 rounded-xl">
+                ${bIcon('setDays(-1)', 'Quitar una sesión', 'M5 12h14', draft.n === 1)}<span class="text-lg font-black text-white" aria-live="polite">${draft.n}</span>${bIcon('setDays(1)', 'Añadir una sesión', 'M12 5v14M5 12h14', draft.n === MAX_DAYS)}
+              </div></div>
+            ${bLabel('Duración', bSelect('onchange="draft.weeks = +this.value; saveDraft()"', [[0, 'Sin límite'], ...Array.from({ length: 16 }, (_, i) => [i + 1, `${i + 1} semana${i ? 's' : ''}`])], draft.weeks))}
+          </div>
+          ${lost ? `<p class="text-sm text-orangeAccent">Al guardar se quitará${lost > 1 ? 'n' : ''} ${lost} ${lost > 1 ? 'sesiones' : 'sesión'} con ejercicios. Sube el número para recuperarla${lost > 1 ? 's' : ''}.</p>` : ''}
+          <div class="grid gap-1.5" style="grid-template-columns:repeat(${draft.n}, minmax(0, 1fr))">
+            ${draft.days.slice(0, draft.n).map((d, i) => `<button onclick="bDay = ${i}; renderBuilder()" aria-pressed="${i === bDay}" class="h-14 rounded-xl border flex flex-col items-center justify-center ${pickClass(i === bDay)}"><span class="text-sm font-black">D${i + 1}</span><span class="text-[13px] leading-tight">${d.ex.length} ej.</span></button>`).join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            ${bLabel(`Nombre de D${bDay + 1}`, `<input type="text" maxlength="24" value="${esc(day.name)}" oninput="draft.days[bDay].name = this.value; saveDraft()" class="${B_INPUT}" />`)}
+            ${bLabel('Tipo', bSelect('onchange="draft.days[bDay].type = this.value; saveDraft()"', [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power Aerobic']], day.type))}
+          </div>
+          <div class="space-y-2">
+            ${day.ex.map((e, i) => `<div class="bg-card border border-white/10 rounded-2xl p-2">
+              <button onclick="editItem(${i})" class="w-full min-h-[2.75rem] text-left px-1"><span class="block text-base font-bold text-white leading-snug">${letterOf(i)}) ${esc(e.name)}</span><span class="block text-[13px] text-gray-300">${esc(defSummary(e))}</span></button>
+              <div class="flex gap-1.5 mt-1.5">
+                <button onclick="editItem(${i})" class="${ACTION} flex-1">Ajustar</button>
+                ${bIcon(`moveItem(${i}, -1)`, `Subir ${esc(e.name)}`, 'M12 19V5M5 12l7-7 7 7', i === 0)}${bIcon(`moveItem(${i}, 1)`, `Bajar ${esc(e.name)}`, 'M12 5v14M5 12l7 7 7-7', i === day.ex.length - 1)}${bIcon(`removeItem(${i})`, `Quitar ${esc(e.name)}`, 'M6 6l12 12M18 6L6 18')}
+              </div></div>`).join('') || `<p class="text-sm text-gray-300 py-2">D${bDay + 1} todavía no tiene ejercicios.</p>`}
+            <button onclick="openPicker()" class="w-full h-12 rounded-xl bg-white/15 border border-white/30 text-base font-bold text-white">Añadir ejercicios</button>
+          </div>
+          ${existing ? (bAsk === 'delete' ? `<div class="bg-card border border-white/30 rounded-2xl p-4 space-y-3"><p class="text-base text-white">Desaparecerá del menú. Los entrenos que ya guardaste seguirán en el calendario.</p><div class="grid grid-cols-2 gap-2"><button onclick="bAsk = ''; renderBuilder()" class="${ACTION}">Conservar</button><button onclick="deleteProgram()" class="${ACTION} text-red-400">Eliminar</button></div></div>` : `<button onclick="bAsk = 'delete'; renderBuilder()" class="${ACTION} w-full text-red-400">Eliminar programación</button>`) : ''}
+        </div>`;
+    }
+    function setDays(step) {
+      draft.n = Math.min(MAX_DAYS, Math.max(1, draft.n + step));
+      while (draft.days.length < draft.n) draft.days.push(blankDay(draft.days.length));
+      bDay = Math.min(bDay, draft.n - 1);
+      renderBuilder();
+    }
+    function moveItem(i, step) {
+      const list = draft.days[bDay].ex;
+      list.splice(i + step, 0, list.splice(i, 1)[0]);
+      renderBuilder();
+    }
+    function removeItem(i) { draft.days[bDay].ex.splice(i, 1); renderBuilder(); }
+
+    // ---------- Elegir ejercicios ----------
+    const plainText = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const pickerItems = () => [...appState.library.map(d => Object.assign({}, d, { group: GROUP_OF[d.mv[0]] || '', mine: true })), ...baseLibrary()];
+    function openPicker() { bView = 'picker'; bAdded = 0; bSearch = ''; renderBuilder(true); }
+    function pickerHtml() {
+      const tabs = ['Todos', ...(appState.library.length ? ['Míos'] : []), ...Object.keys(MOVE_GROUPS), 'WOD'];
+      if (!tabs.includes(bFilter)) bFilter = 'Todos';
+      return bHead('', `Añadir a D${bDay + 1}`, `<button id="b-done" onclick="bView = 'program'; renderBuilder()" class="${B_MAIN}">Hecho</button>`) + `
+        <div class="max-w-2xl mx-auto px-3 py-4 space-y-3" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
+          <input type="search" value="${esc(bSearch)}" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio" oninput="bSearch = this.value; renderPickerList()" class="${B_INPUT}" />
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-3 px-3">${tabs.map(t => `<button onclick="bFilter = '${t}'; renderBuilder()" aria-pressed="${t === bFilter}" class="h-11 px-4 shrink-0 rounded-xl border text-sm font-semibold ${pickClass(t === bFilter)}">${t}</button>`).join('')}</div>
+          <button onclick="createItem()" class="w-full h-12 rounded-xl bg-white/15 border border-white/30 text-base font-bold text-white">Crear ejercicio nuevo</button>
+          <div id="b-list" class="space-y-1.5"></div>
+        </div>`;
+    }
+    let shown = [];
+    function renderPickerList() {
+      const words = plainText(bSearch).split(/\s+/).filter(Boolean);
+      shown = pickerItems().filter(d => (bFilter === 'Todos' || (bFilter === 'Míos' ? d.mine : d.group === bFilter)) &&
+        words.every(w => plainText(`${d.name} ${d.group || ''} ${d.mv.map(m => MOVES[m] ? MOVES[m].n : '').join(' ')}`).includes(w)));
+      const inDay = new Set(draft.days[bDay].ex.map(e => e.name));
+      document.getElementById('b-list').innerHTML = shown.map((d, i) => {
+        const sub = d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : defSummary(d);
+        return `<div class="flex items-center gap-1.5"><button onclick="addItem(${i})" class="flex-1 min-w-0 min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
+          <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 truncate">${esc(sub)}</span></span>
+          <span class="shrink-0 text-sm font-bold ${inDay.has(d.name) ? 'text-limeAccent' : 'text-gray-200'}">${inDay.has(d.name) ? '✓ Añadido' : 'Añadir'}</span></button>${d.mine ? bIcon(`forgetItem(${i})`, `Borrar ${esc(d.name)} de mis ejercicios`, 'M6 6l12 12M18 6L6 18') : ''}</div>`;
+      }).join('') || '<p class="text-base text-gray-300 py-4">No está en la lista. Puedes crearlo con el botón de arriba.</p>';
+      document.getElementById('b-done').textContent = bAdded ? `Hecho (${bAdded})` : 'Hecho';
+    }
+    function addItem(i) {
+      draft.days[bDay].ex.push(cleanDef(Object.assign({}, shown[i], { id: newId('x') })));
+      bAdded++;
+      saveDraft();
+      renderPickerList();
+    }
+    function forgetItem(i) {
+      appState.library = appState.library.filter(d => d.id !== shown[i].id);
+      saveState();
+      renderBuilder();
+    }
+
+    // ---------- Ajustar o crear un ejercicio ----------
+    function editItem(i) { bScroll = builderEl.scrollTop; bItem = { i, def: JSON.parse(JSON.stringify(draft.days[bDay].ex[i])) }; bView = 'exercise'; renderBuilder(true); }
+    function createItem() { bItem = { i: -1, def: Object.assign(cleanDef({ name: bSearch, reps: '8-12', rir: 1 }), { name: bSearch.trim() }) }; bView = 'exercise'; renderBuilder(true); }
+    function leaveItem() { bView = bItem.i < 0 ? 'picker' : 'program'; const back = bItem.i >= 0; bItem = null; renderBuilder(!back); if (back) builderEl.scrollTop = bScroll; }
+    function saveItem() {
+      const d = bItem.def;
+      if (!d.name.trim()) { document.getElementById('b-ex-name').focus(); showToast('Ponle un nombre'); return; }
+      if (d.yt && !/^https:\/\/[^\s"'<>]+$/.test(d.yt)) { document.getElementById('b-yt').focus(); showToast('El enlace debe empezar por https://'); return; }
+      const clean = cleanDef(d);
+      if (bItem.i < 0) {
+        draft.days[bDay].ex.push(clean);
+        appState.library = [cleanDef(Object.assign({}, clean, { id: newId('x') })), ...appState.library.filter(x => x.name.toLowerCase() !== clean.name.toLowerCase())];
+        saveState();
+        bAdded++;
+        bSearch = '';
+      } else draft.days[bDay].ex[bItem.i] = clean;
+      saveDraft();
+      leaveItem();
+    }
+    function setItem(field, value) { bItem.def[field] = value; }
+    function setMove(id) {
+      bItem.def.mv = id === 'keep' ? bItem.def.mv : id ? [id] : [];
+      startPreview();
+    }
+    function exerciseHtml() {
+      const d = bItem.def, kinds = [['sets', 'Series'], ['laps', 'Intervalos'], ['wod', 'WOD']];
+      const number = (label, field, lo, hi) => bLabel(label, `<input type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${d[field]}" oninput="setItem('${field}', this.value)" class="${B_INPUT}" />`);
+      const rest = (label, field, same) => { const list = same ? [['same', 'Igual al tiempo (1:1)'], ...RESTS] : [...RESTS]; if (!list.some(o => String(o[0]) === String(d[field]))) list.push([d[field], clock(d[field])]); return bLabel(label, bSelect(`onchange="setItem('${field}', this.value)"`, list, d[field])); };
+      const fields = d.kind === 'sets' ? `<div class="grid grid-cols-2 gap-3">
+          ${number('Series', 'sets', 1, 20)}
+          ${bLabel('Repeticiones', `<input type="text" maxlength="12" value="${esc(d.reps)}" placeholder="8-12, máx, 40 s" oninput="setItem('reps', this.value)" class="${B_INPUT}" />`)}
+          ${bLabel('RIR', bSelect(`onchange="setItem('rir', this.value)"`, [['', 'Sin indicar'], [0, '0 · al fallo'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], d.rir ?? ''))}
+          ${rest('Descanso', 'rest')}
+          ${bLabel('Drop sets al final', bSelect(`onchange="setItem('drops', this.value)"`, [[0, 'Ninguno'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], d.drops))}
+        </div>` : d.kind === 'laps' ? `<div class="grid grid-cols-2 gap-3">
+          ${number('Intervalos', 'sets', 1, 20)}
+          ${bLabel('Distancia o trabajo', `<input type="text" maxlength="20" value="${esc(d.dist)}" placeholder="400 m, 20 cal" oninput="setItem('dist', this.value)" class="${B_INPUT}" />`)}
+          <div class="col-span-2">${rest('Descanso', 'lapRest', true)}</div>
+        </div>` : bLabel('Qué hay que hacer', `<textarea maxlength="300" rows="4" placeholder="Por ejemplo, 5 rondas: 10 burpees, 15 swings y 200 m" oninput="setItem('text', this.value)" class="${B_INPUT} !h-auto py-2">${esc(d.text)}</textarea>`);
+      const moves = Object.entries(MOVE_GROUPS).map(([g, ids]) => `<optgroup label="${g}">${ids.split(' ').map(id => `<option value="${id}" ${d.mv.length === 1 && d.mv[0] === id ? 'selected' : ''}>${esc(MOVES[id].n)}</option>`).join('')}</optgroup>`).join('');
+      return bHead(`<button onclick="leaveItem()" class="${B_LINK} -ml-2">Volver</button>`, bItem.i < 0 ? 'Ejercicio nuevo' : 'Ajustar ejercicio', `<button onclick="saveItem()" class="${B_MAIN}">${bItem.i < 0 ? 'Añadir' : 'Listo'}</button>`) + `
+        <div class="max-w-2xl mx-auto px-3 py-4 space-y-4" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
+          ${bLabel('Nombre', `<input id="b-ex-name" type="text" maxlength="90" value="${esc(d.name)}" placeholder="Por ejemplo, Hip thrust con barra" oninput="setItem('name', this.value)" class="${B_INPUT}" />`)}
+          <div><p class="text-sm text-gray-300 mb-1">Cómo se registra</p><div class="grid grid-cols-3 gap-1.5">${kinds.map(([k, t]) => `<button onclick="setItem('kind', '${k}'); renderBuilder()" aria-pressed="${k === d.kind}" class="h-11 rounded-xl border text-sm font-bold ${pickClass(k === d.kind)}">${t}</button>`).join('')}</div>
+          <p class="text-[13px] text-gray-300 mt-1.5">${{ sets: 'Peso y repeticiones de cada serie.', laps: 'Un tiempo por cada intervalo.', wod: 'Tiempo, rondas y notas del bloque.' }[d.kind]}</p></div>
+          ${fields}
+          ${bLabel('Animación', `<select onchange="setMove(this.value)" class="${B_INPUT}"><option value="" ${d.mv.length ? '' : 'selected'}>Sin animación</option>${d.mv.length > 1 ? `<option value="keep" selected>Las ${d.mv.length} del ejercicio original</option>` : ''}${moves}</select>`)}
+          <canvas id="b-preview" class="w-full h-[190px] rounded-xl bg-[#0a0c10] border border-white/10" aria-hidden="true"></canvas>
+          ${bLabel('Vídeo (opcional)', `<input id="b-yt" type="url" inputmode="url" value="${esc(d.yt)}" placeholder="https://youtu.be/…" oninput="setItem('yt', this.value.trim())" class="${B_INPUT}" />`)}
+          ${bLabel('Técnica y claves (opcional)', `<textarea maxlength="500" rows="3" oninput="setItem('info', this.value)" class="${B_INPUT} !h-auto py-2">${esc(d.info)}</textarea>`)}
+        </div>`;
+    }
+    let previewRaf = null;
+    function stopPreview() { cancelAnimationFrame(previewRaf); previewRaf = null; }
+    function startPreview() {
+      stopPreview();
+      const canvas = document.getElementById('b-preview'), id = bItem && bItem.def.mv.find(m => MOVES[m]);
+      canvas.classList.toggle('hidden', !id);
+      if (!id) return;
+      const start = performance.now(), ctx = canvas.getContext('2d'), dpr = window.devicePixelRatio || 1;
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      const frame = now => {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawWireframeFrame(ctx, canvas.clientWidth, canvas.clientHeight, id, Math.max(0, now - start) / 1000 / MOVES[id].T);
+        previewRaf = requestAnimationFrame(frame);
+      };
+      previewRaf = requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
     // INIT
     // =========================================================================
     document.getElementById('complete-date-input').value = localDate();
@@ -4050,6 +4496,7 @@ video {
     appState.completed.forEach(c => { if (!c.data) c.data = snapshotSession(c.meso || 'M5', c.week, c.session); });
     saveState();
     renderAllWorkouts();
+    populateMesoFilter();
     populateSessionFilter();
     populateExerciseFilter();
     document.addEventListener('pointerdown', () => { touched = true; }, { once: true });
