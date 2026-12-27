@@ -2901,7 +2901,7 @@ video {
       return Array.from({ length: total }, (_, i) => {
         const label = rowLabel(part, i), row = part.rows[i], set = saved[i] || {}, before = previousSet(prev, pi, label) || {};
         const isDrop = label.startsWith('DS');
-        const goal = row && /^\d+(\/\d+)?$/.test(row.target) ? row.target.split('/')[0] : '';
+        const goal = row && /^\d+(\/\d+| ?s)?$/.test(row.target) ? row.target.match(/\d+/)[0] : '';
         const fresh = isDrop || (row && row.fresh); // drop set y back off cambian de peso: no se copia el de la serie anterior
         const w = fresh ? (before.w || '') : (lastW || before.w || '');
         const r = goal || before.r || (fresh || label.startsWith('RP') ? '' : lastR);
@@ -3603,6 +3603,40 @@ video {
       weightedVup: { ...MOVES.vup, n: 'V-ups con peso', post: dbHand(true) }
     });
 
+    // ---------- Más ejercicios de polea, brazos, core y pierna ----------
+    const cableFrom = (x, y) => (c, J) => { gear.column(c, x < 170 ? x - 8 : x + 8); gear.cable(c, x, y, J.hand); };
+    const ropeEnds = (c, J) => [-1, 1].forEach(s => wfLine(c, [[J.hand.x, J.hand.y], [J.hand.x + J.foreDir.x * 8 - s * J.foreDir.y * 5, J.hand.y + J.foreDir.y * 8 + s * J.foreDir.x * 5]], WF.load, 4));
+    const benchUnder = (x, y, w) => c => { gear.pad(c, x, y, x + w, y, 9); [x + 8, x + w - 8].forEach(p => wfLine(c, [[p, y + 5], [p, FLOOR]], WF.gear, 4)); };
+    const climb = plank(79, 144), straight = [climb.t - 180, climb.t - 180], tucked = [55, -75];
+    Object.assign(MOVES, {
+      cableBarCurl: { n: 'Curl de bíceps en polea baja con barra', T: 2.6, base: { ...STAND, wa: [4, 18] }, k: [[0, {}], [0.45, { wa: [10, 150] }], [1, {}]], pre: cableFrom(270, 185), post: (c, J) => wfRing(c, J.hand.x, J.hand.y, 4, WF.load, 4) },
+      cableCurlOne: { n: 'Curl de bíceps en polea a una mano', T: 2.6, base: { ...STAND, wa: [4, 18], va: [-22, 38] }, k: [[0, {}], [0.45, { wa: [10, 150] }], [1, {}]], pre: cableFrom(270, 185) },
+      highCableCurl: { n: 'Curl de bíceps en polea alta (vista frontal)', T: 2.8, front: 'stand', side: 58, k: [[0, { ang: [92, 92] }], [0.45, { ang: [92, 218] }], [1, { ang: [92, 92] }]] },
+      preacherCurl: { n: 'Curl predicador con barra', T: 2.8, base: { h: [146, 146], t: 162, a: [190, 188], wa: [50, 56] }, k: [[0, {}], [0.45, { wa: [50, 182] }], [1, {}]], pre: c => { gear.pad(c, 130, 157, 164, 157, 8); wfLine(c, [[146, 161], [146, FLOOR]], WF.gear, 4); gear.pad(c, 166, 114, 194, 137, 9); wfLine(c, [[184, 132], [206, FLOOR]], WF.gear, 4); }, post: inHand(11) },
+      concentrationCurl: { n: 'Curl concentrado con mancuerna', T: 2.8, base: { h: [138, 150], t: 126, a: [188, 192], wa: [2, 4] }, k: [[0, {}], [0.45, { wa: [2, 138] }], [1, {}]], pre: benchUnder(112, 161, 44), post: dbAcross },
+      kickback: { n: 'Patada de tríceps con mancuerna', T: 2.6, base: { h: [142, 126], t: 106, a: [166, ANK], wa: [-78, -2] }, k: [[0, {}], [0.45, { wa: [-80, -82] }], [1, {}]], post: dbAcross },
+      cableKickback: { n: 'Patada de tríceps en polea', T: 2.6, base: { h: [142, 126], t: 112, a: [166, ANK], wa: [-76, 14] }, k: [[0, {}], [0.45, { wa: [-78, -80] }], [1, {}]], pre: cableFrom(270, 150) },
+      ropePushdown: { ...MOVES.pushdown, n: 'Extensión de tríceps en polea con cuerda', T: 2.6, k: [[0, {}], [0.45, { wa: [0, 2] }], [1, {}]], post: ropeEnds },
+      barPushdown: { ...MOVES.pushdown, n: 'Extensión de tríceps en polea con barra', T: 2.6, k: [[0, {}], [0.45, { wa: [2, 6] }], [1, {}]], post: (c, J) => wfRing(c, J.hand.x, J.hand.y, 4, WF.load, 4) },
+      benchDips: { n: 'Fondos de tríceps en banco', T: 2.8, base: { s: [140, 97], t: 190, a: [211, 192], ft: 135, w: [138, 150] }, k: [[0, {}], [0.5, { s: [147, 123], t: 186 }], [1, {}]], pre: c => gear.box(c, 90, 154, 50) },
+      latWide: { n: 'Jalón al pecho con agarre ancho (vista frontal)', T: 2.8, front: 'sit', bar: true, k: [[0, { ang: [142, 158] }], [0.45, { ang: [48, 163] }], [1, { ang: [142, 158] }]] },
+      latClose: { ...MOVES.latPulldown, n: 'Jalón al pecho con agarre estrecho supino' },
+      latOne: { ...MOVES.latPulldown, n: 'Jalón a una mano en polea', base: { ...MOVES.latPulldown.base, va: [12, 62] } },
+      facePullKneel: { n: 'Face pull de rodillas en polea alta', T: 2.8, base: { h: [150, 152], t: 178, a: [110, 194], ft: 270, ed: 1, al: [1, 1], w: [203, 93] }, k: [[0, {}], [0.45, { al: [0.35, 0.75], w: [157, 84] }], [1, {}]], pre: cableFrom(270, 40), post: ropeEnds },
+      rearFly: { n: 'Pájaros en polea (vista frontal)', T: 2.8, front: 'stand', cross: true, pulley: 62, k: [[0, { e: [10, 9], w: [-14, 2] }], [0.45, { e: [26, 3], w: [52, 2] }], [1, { e: [10, 9], w: [-14, 2] }]] },
+      cableCrunchStand: { n: 'Crunch de pie en polea', T: 2.6, base: { h: [168, 115], t: 178, a: [168, ANK], wt: [14, 12], c: 0 }, k: [[0, {}], [0.45, { h: [160, 118], t: 126, n: -24, c: 8 }], [1, {}]], pre: cableFrom(70, 6) },
+      situp: { n: 'Abdominales completos (sit-up)', T: 2.8, base: { h: [150, 190], t: 270, a: [218, 194], wt: [10, 7], c: 0 }, k: [[0, {}], [0.45, { t: 200, n: -12, c: -4 }], [1, {}]] },
+      legRaise: { n: 'Elevación de piernas tumbado', T: 3, base: { h: [165, 190], t: 270, la: [92, 92], ft: 150, wa: [90, 90] }, k: [[0, {}], [0.45, { la: [176, 178], ft: 240 }], [1, {}]] },
+      reverseCrunch: { n: 'Crunch inverso', T: 2.6, base: { h: [165, 190], t: 270, la: [165, 80], ft: 150, wa: [90, 90] }, k: [[0, {}], [0.45, { h: [163, 177], t: 284, la: [222, 118], ft: 200, wa: [90, 90] }], [1, {}]] },
+      kneeRaise: { n: 'Elevación de rodillas en paralelas', T: 2.8, base: { s: [168, 72], t: 180, la: [3, -10], wa: [4, 90] }, k: [[0, {}], [0.45, { t: 186, la: [104, 6] }], [1, {}]], pre: c => { gear.pad(c, 155, 62, 155, 122, 9); gear.column(c, 146); gear.pad(c, 160, 106, 194, 106, 7); wfLine(c, [[196, 106], [196, 92]], WF.load, 4); } },
+      plankHold: { n: 'Plancha sobre antebrazos (aguantar)', T: 4, base: { wa: [2, 90] }, k: [[0, plank(79, 169)], [0.5, plank(79, 168)], [1, plank(79, 169)]] },
+      bicycle: { n: 'Crunch de bicicleta', T: 2.4, base: { h: [165, 190], t: 250, n: -14, wt: [10, 7], c: -4 }, k: [[0, { la: [168, 74], lb: [102, 98], ft: 120, ft2: 130 }], [0.5, { la: [102, 98], lb: [168, 74], ft: 130, ft2: 120 }], [1, { la: [168, 74], lb: [102, 98], ft: 120, ft2: 130 }]] },
+      climber: { n: 'Mountain climbers', T: 1.4, base: { h: climb.h, t: climb.t, a: climb.a, w: [205, 197], ft: 5, ft2: 5 }, k: [[0, { la: tucked, lb: straight }], [0.25, { h: [160, 141], t: 97, la: [-8, -88], lb: [-8, -88] }], [0.5, { la: straight, lb: tucked }], [0.75, { h: [160, 141], t: 97, la: [-8, -88], lb: [-8, -88] }], [1, { la: tucked, lb: straight }]] },
+      hipThrust: { n: 'Hip thrust con barra', T: 2.8, base: { h: [168, 176], t: 237, a: [214, ANK], w: [161, 164], n: -20 }, k: [[0, {}], [0.4, { h: [176, 150], t: 270, w: [169, 139], n: -50 }], [0.6, { h: [176, 150], t: 270, w: [169, 139], n: -50 }], [1, {}]], pre: c => gear.box(c, 82, 158, 48), post: (c, J) => gear.plate(c, { x: J.hip.x - 1, y: J.hip.y - 13 }, 15) },
+      calfRaise: { n: 'Elevación de gemelos de pie', T: 2.4, base: { h: [168, 107], t: 179, a: [168, 188], ft: 90, wa: [2, 2] }, k: [[0, {}], [0.4, { h: [170, 97], a: [170, 178], ft: 38 }], [0.6, { h: [170, 97], a: [170, 178], ft: 38 }], [1, {}]], pre: c => gear.box(c, 172, 192, 40), post: dbHand() },
+      legPress: { n: 'Prensa de piernas inclinada', T: 3, base: { h: [138, 170], t: 224, a: [194, 114], ft: 225, w: [146, 172] }, k: [[0, {}], [0.5, { a: [172, 136] }], [1, {}]], pre: (c, J) => { const x = J.ankle.x + 3, y = J.ankle.y - 3; wfLine(c, [[150, 200], [262, 88]], WF.gear, 3); wfLine(c, [[x - 20, y - 20], [x + 14, y + 14]], WF.load, 5); gear.plate(c, { x: x + 18, y: y - 18 }, 14); const a = wfAdd(J.hip, J.front, -10), b = wfAdd(J.shoulder, J.front, -10); gear.pad(c, a.x, a.y, b.x, b.y, 9); wfLine(c, [[116, 172], [116, FLOOR]], WF.gear, 4); } }
+    });
+
     // ---------- Del nombre del ejercicio a sus movimientos (lo más específico primero) ----------
     const MOVE_RULES = [
       [/burpees? over the bar|\bbfb\b/, 'burpeeBar'], [/burpee pull ups?/, 'burpeePullup'], [/burpee-c2b/, 'burpeeC2B'], [/burpees? target/, 'burpeeTarget'], [/burpees?/, 'burpee'],
@@ -3672,8 +3706,13 @@ video {
         }
         return { s, e: { x: s.x + sd * p.e[0], y: s.y + p.e[1] }, w: { x: s.x + sd * p.w[0], y: s.y + p.w[1] }, sd };
       });
-      if (mv.low) { gear.column(c, 52); gear.column(c, 288); arms.forEach(a => gear.cable(c, a.sd < 0 ? 60 : 280, 190, a.w)); }
-      else if (mv.cross) { gear.column(c, 52); gear.column(c, 288); arms.forEach(a => gear.cable(c, a.sd < 0 ? 280 : 60, 190, a.w)); }
+      if (mv.bar) {
+        const y = arms[0].w.y;
+        wfLine(c, [[cx - 62, y + 4], [cx - 48, y], [cx + 48, y], [cx + 62, y + 4]], WF.load, 4);
+        wfLine(c, [[cx, y], [cx, -2]], WF.cable, 1.5); wfLine(c, [[cx - 30, -4], [cx + 30, -4]], WF.gear, 5);
+      } else if (mv.side) { gear.column(c, 52); gear.column(c, 288); arms.forEach(a => gear.cable(c, a.sd < 0 ? 60 : 280, mv.side, a.w)); }
+      else if (mv.low) { gear.column(c, 52); gear.column(c, 288); arms.forEach(a => gear.cable(c, a.sd < 0 ? 60 : 280, 190, a.w)); }
+      else if (mv.cross) { gear.column(c, 52); gear.column(c, 288); arms.forEach(a => gear.cable(c, a.sd < 0 ? 280 : 60, mv.pulley || 190, a.w)); }
       else arms.forEach(a => wfLine(c, [[cx + a.sd * 30, hy - 78], [a.w.x + a.sd * 5, hy - 78], [a.w.x + a.sd * 5, a.w.y + 10]], WF.gear, 4));
       [-1, 1].forEach(sd => {
         const h = { x: cx + sd * 9, y: hy }, k = sit ? { x: cx + sd * 17, y: hy + 12 } : { x: cx + sd * 12, y: hy + 41 }, a = { x: cx + sd * (sit ? 17 : 14), y: sit ? hy + 48 : ANK };
@@ -4213,16 +4252,46 @@ video {
 
     // ---------- Biblioteca: lo que ya existe en la app ----------
     const MOVE_GROUPS = {
-      Pierna: 'backSquat gobletSquat dbSquat hackSquat bulgarian bulgarianPause boxSingle pistol sissy lungeBarbell lungeDeficit lungeOverhead goodmorning deadlift rackPull dbRdl assistedRdl legExt legExtIso legCurl lyingCurl',
+      Pierna: 'backSquat gobletSquat dbSquat hackSquat bulgarian bulgarianPause boxSingle pistol sissy lungeBarbell lungeDeficit lungeOverhead goodmorning deadlift rackPull dbRdl assistedRdl legExt legExtIso legCurl lyingCurl legPress hipThrust calfRaise',
       Empuje: 'benchPress dbBench dbBenchPause smithBench inclineBar inclineDb chestPress chestPressNeutral chestFly crossover dips pushup dbPushup pikePushup seatedPressBar seatedPressDb militarBar militarDb standPressDb strictPress pushPress pushPressDb lateralRaise',
-      Tirón: 'pendlay barbellRow cableRow proneCableRow rowMachine sealRow facePull pullover latPulldown pullup kipPullup chinup neutralPullup',
-      Brazos: 'cableCurl bayesianCurl barbellCurl hammerCurl spiderCurl cableHammer katana pushdown skullDb overheadTri uniTri triIso',
-      Core: 't2b k2e rollout backExt oneLegHyper hollowRock vup weightedVup crunch weightedCrunch kneelingCrunch cableCrunch farmerHold',
+      Tirón: 'pendlay barbellRow cableRow proneCableRow rowMachine sealRow facePull pullover latPulldown pullup kipPullup chinup neutralPullup latWide latClose latOne facePullKneel rearFly',
+      Brazos: 'cableCurl bayesianCurl barbellCurl hammerCurl spiderCurl cableHammer katana pushdown skullDb overheadTri uniTri triIso cableBarCurl cableCurlOne highCableCurl preacherCurl concentrationCurl ropePushdown barPushdown kickback cableKickback benchDips',
+      Core: 't2b k2e rollout backExt oneLegHyper hollowRock vup weightedVup crunch weightedCrunch kneelingCrunch cableCrunch cableCrunchStand situp legRaise reverseCrunch kneeRaise plankHold bicycle climber farmerHold',
       Potencia: 'swing kbSnatch dbSnatch powerClean hangClean hangCleanJerk dbCleanJerk thruster cluster burpee burpeeTarget burpeeBar burpeePullup burpeeC2B devilPress manMaker',
       Cardio: 'run rowErg skiErg assaultBike'
     };
     const GROUP_OF = {};
     Object.entries(MOVE_GROUPS).forEach(([g, ids]) => ids.split(' ').forEach(id => { GROUP_OF[id] = g; }));
+
+    // Series, reps, RIR y descanso de partida (se cambian al ajustar el ejercicio) y claves de técnica
+    const NEW_EXERCISES = {
+      cableBarCurl: [3, '10-12', 1, 60, 'Codos pegados al cuerpo y muñecas firmes. Sube sin balancearte y baja despacio.'],
+      cableCurlOne: [3, '10-12', 1, 60, 'Un brazo cada vez. Codo quieto y torso recto, sin girarte hacia la polea.'],
+      highCableCurl: [3, '12-15', 1, 60, 'Brazos en cruz a la altura del hombro. Lleva las manos hacia la cabeza sin bajar los codos.'],
+      preacherCurl: [3, '8-12', 1, 75, 'Brazos apoyados en el banco. Baja controlado y no estires de golpe abajo.'],
+      concentrationCurl: [3, '10-12', 1, 60, 'Codo apoyado en la cara interna del muslo. Sube girando la palma hacia arriba.'],
+      kickback: [3, '12-15', 1, 60, 'Torso inclinado y brazo pegado al costado. Solo se mueve el antebrazo; aprieta 1 segundo al estirar.'],
+      cableKickback: [3, '12-15', 1, 60, 'Brazo paralelo al torso y codo quieto. Extiende hacia atrás y vuelve sin perder la tensión.'],
+      ropePushdown: [3, '10-15', 1, 60, 'Codos junto al cuerpo. Abre la cuerda al final y aprieta el tríceps.'],
+      barPushdown: [3, '8-12', 1, 60, 'Codos fijos y hombros bajos. Empuja hasta estirar del todo y sube controlado.'],
+      benchDips: [3, '10-15', 1, 60, 'Espalda cerca del banco. Baja solo hasta donde el hombro no moleste.'],
+      latWide: [3, '8-12', 1, 90, 'Baja primero los hombros y lleva la barra a la parte alta del pecho, sin tirar por detrás de la nuca.'],
+      latClose: [3, '8-12', 1, 90, 'Palmas hacia ti. Lleva los codos hacia las costillas y evita balancear el tronco.'],
+      latOne: [3, '10-12', 1, 60, 'Un brazo cada vez. Lleva el codo hacia la cadera sin inclinarte de lado.'],
+      facePullKneel: [3, '12-15', 1, 60, 'De rodillas, glúteos firmes. Lleva la cuerda a la frente con los codos altos y abiertos.'],
+      rearFly: [3, '12-15', 1, 60, 'Cruza las poleas y abre los brazos casi rectos a la altura del hombro.'],
+      cableCrunchStand: [3, '12-15', 1, 60, 'De espaldas a la polea. Acerca las costillas a la pelvis redondeando la espalda, sin tirar con los brazos.'],
+      situp: [3, '12-20', 1, 45, 'Sube enrollando la espalda y baja vértebra a vértebra. No tires del cuello.'],
+      legRaise: [3, '10-15', 1, 45, 'Zona lumbar pegada al suelo. Si se arquea, dobla algo las rodillas o baja menos las piernas.'],
+      reverseCrunch: [3, '12-15', 1, 45, 'Despega la cadera del suelo llevando las rodillas al pecho, sin impulso.'],
+      kneeRaise: [3, '10-15', 1, 60, 'Hombros lejos de las orejas. Sube las rodillas enrollando la pelvis y evita el balanceo.'],
+      plankHold: [3, '40 s', null, 45, 'Cuerpo en línea, abdomen y glúteos apretados. Anota los segundos en la casilla de reps.'],
+      bicycle: [3, '20-30', 1, 45, 'Lleva el codo hacia la rodilla contraria girando el tronco. Despacio y sin tirar del cuello.'],
+      climber: [3, '30 s', null, 45, 'Manos bajo los hombros y cadera baja. Anota los segundos en la casilla de reps.'],
+      hipThrust: [4, '8-12', 1, 120, 'Barbilla recogida y espinillas verticales arriba. Aprieta el glúteo sin arquear la zona lumbar.'],
+      calfRaise: [4, '12-15', 1, 60, 'Baja el talón hasta notar el estiramiento y sube todo lo posible, con pausa arriba.'],
+      legPress: [4, '10-12', 1, 120, 'Baja hasta donde la cadera no se despegue del respaldo. No bloquees las rodillas de golpe.']
+    };
 
     let libraryCache = null;
     function baseLibrary() {
@@ -4231,6 +4300,7 @@ video {
       const add = (d, group) => { const k = d.name.toLowerCase(); if (!out.has(k)) { out.set(k, Object.assign(cleanDef(d), { group })); if (d.kind !== 'wod' && d.mv.length === 1) covered.add(d.mv[0]); } };
       [['Carrera por intervalos', '400 m', 'run'], ['Remo por intervalos', '500 m', 'rowErg'], ['Ski erg por intervalos', '500 m', 'skiErg'], ['Assault bike por intervalos', '20 cal', 'assaultBike']]
         .forEach(([name, dist, mv]) => add({ name, kind: 'laps', sets: 4, dist, lapRest: 90, mv: [mv], info: 'Anota el tiempo de cada intervalo e intenta que sean parecidos.' }, 'Cardio'));
+      Object.entries(NEW_EXERCISES).forEach(([id, [sets, reps, rir, rest, info]]) => add({ name: MOVES[id].n.replace(' (vista frontal)', '').replace(' (aguantar)', ''), kind: 'sets', sets, reps, rir, rest, mv: [id], info }, GROUP_OF[id]));
       ['HY', 'M5', 'M4'].forEach(m => Object.entries(PROGRAMS[m].weeks).forEach(([w, days]) => Object.values(days).forEach(list => list.forEach(ex => {
         if (ex.laps || ex.parts) return;
         const mv = ex.mv || detectMoves(ex.name), info = /\d+ ?(reps|series|x\d)|\d%|drop set|semana|mesociclo|PDF/i.test(ex.info) ? '' : ex.info;
@@ -4244,7 +4314,7 @@ video {
         }, GROUP_OF[mv[0]]);
       }))));
       // Movimientos que solo aparecían dentro de un WOD
-      Object.keys(MOVES).filter(id => !covered.has(id) && GROUP_OF[id] !== 'Cardio').forEach(id => add({ name: MOVES[id].n, kind: 'sets', sets: 3, reps: id === 'farmerHold' ? '40 s' : '10', rir: null, rest: 90, mv: [id] }, GROUP_OF[id]));
+      Object.keys(MOVES).filter(id => !covered.has(id) && GROUP_OF[id] !== 'Cardio').forEach(id => add({ name: MOVES[id].n.replace(' (vista frontal)', ''), kind: 'sets', sets: 3, reps: id === 'farmerHold' ? '40 s' : '10', rir: null, rest: 90, mv: [id] }, GROUP_OF[id]));
       return (libraryCache = [...out.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')));
     }
 
@@ -4378,6 +4448,9 @@ video {
     function removeItem(i) { draft.days[bDay].ex.splice(i, 1); renderBuilder(); }
 
     // ---------- Elegir ejercicios ----------
+    const SYNONYMS = { Tirón: 'espalda', Pierna: 'gluteo' };
+    // Palabras en español para encontrar también los que tienen nombre en inglés
+    const extraWords = d => `${SYNONYMS[d.group] || ''} ${d.group === 'Core' && !/backExt|oneLegHyper|farmerHold/.test(d.mv[0]) ? 'abdominales abs' : ''} ${d.group === 'Brazos' ? (/tric|katana|frances|fondos/i.test(d.name) ? 'triceps' : 'biceps') : ''}`;
     const plainText = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const pickerItems = () => [...appState.library.map(d => Object.assign({}, d, { group: GROUP_OF[d.mv[0]] || '', mine: true })), ...baseLibrary()];
     function openPicker() { bView = 'picker'; bAdded = 0; bSearch = ''; renderBuilder(true); }
@@ -4396,7 +4469,7 @@ video {
     function renderPickerList() {
       const words = plainText(bSearch).split(/\s+/).filter(Boolean);
       shown = pickerItems().filter(d => (bFilter === 'Todos' || (bFilter === 'Míos' ? d.mine : d.group === bFilter)) &&
-        words.every(w => plainText(`${d.name} ${d.group || ''} ${d.mv.map(m => MOVES[m] ? MOVES[m].n : '').join(' ')}`).includes(w)));
+        words.every(w => plainText(`${d.name} ${d.group || ''} ${extraWords(d)} ${d.mv.map(m => MOVES[m] ? MOVES[m].n : '').join(' ')}`).includes(w)));
       const inDay = new Set(draft.days[bDay].ex.map(e => e.name));
       document.getElementById('b-list').innerHTML = shown.map((d, i) => {
         const sub = d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : defSummary(d);
