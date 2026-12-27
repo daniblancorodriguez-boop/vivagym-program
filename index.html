@@ -4412,24 +4412,47 @@ video {
       if (!tabs.includes(bFilter)) bFilter = 'Todos';
       return bHead('', `Añadir a D${bDay + 1}`, `<button id="b-done" onclick="bView = 'program'; renderBuilder()" class="${B_MAIN}">Hecho</button>`) + `
         <div class="max-w-2xl mx-auto px-3 py-4 space-y-3" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
-          <input type="search" value="${esc(bSearch)}" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio" oninput="bSearch = this.value; renderPickerList()" class="${B_INPUT}" />
+          <input type="search" value="${esc(bSearch)}" placeholder="Nombre o músculo: tríceps, espalda…" aria-label="Buscar por nombre o por músculo" oninput="bSearch = this.value; renderPickerList()" class="${B_INPUT}" />
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-3 px-3">${tabs.map(t => `<button onclick="bFilter = '${t}'; renderBuilder()" aria-pressed="${t === bFilter}" class="h-11 px-4 shrink-0 rounded-xl border text-sm font-semibold ${pickClass(t === bFilter)}">${t}</button>`).join('')}</div>
           <button onclick="createItem()" class="w-full h-12 rounded-xl bg-white/15 border border-white/30 text-base font-bold text-white">Crear ejercicio nuevo</button>
           <div id="b-list" class="space-y-1.5"></div>
         </div>`;
     }
+    // Palabras con las que se reconoce cada músculo (sin tildes; valen desde 4 letras: «cuad», «glut»…)
+    const MUSCLE_WORDS = { Pecho: 'pecho pectoral pectorales', Espalda: 'espalda dorsal dorsales', Hombro: 'hombro hombros deltoides', Bíceps: 'biceps', Tríceps: 'triceps', Cuádriceps: 'cuadriceps', Femoral: 'femoral femorales isquios isquiotibiales', Glúteo: 'gluteo gluteos', Gemelo: 'gemelo gemelos pantorrilla', Core: 'core abdominal abdominales abdomen abs', Cardio: 'cardio' };
+    const muscleOfWord = w => MUSCLE_LIST.find(m => MUSCLE_WORDS[m].split(' ').some(x => x === w || (w.length >= 4 && x.startsWith(w))));
+    // Reparto de un ejercicio entre sus músculos, con el mismo cálculo que las sesiones
+    function defMuscles(d) {
+      const ex = toExercise(d, ''), totals = {};
+      if (d.kind === 'wod') return { wod: d.mus ? [d.mus] : movesOf(ex).flatMap(m => MUSCLES[m].main), rows: [] };
+      getSetPlan(ex).forEach((p, i) => addMuscles(totals, musclesOf(ex, i), p.rows.length));
+      return { wod: [], rows: toPercent(totals) };
+    }
+    // Ejercicios que trabajan los músculos escritos, de mayor a menor porcentaje. Los WOD, al final y sin porcentaje.
+    function searchByMuscle(items, muscles, words) {
+      return items.filter(d => words.every(w => pickerText(d).includes(w))).map(d => {
+        const m = defMuscles(d), sum = m.rows.reduce((a, r) => a + r.sets, 0);
+        const has = muscles.every(x => m.wod.includes(x) || m.rows.some(r => r.name === x));
+        return { d, has, share: m.rows.filter(r => muscles.includes(r.name)).reduce((a, r) => a + r.sets, 0) / (sum || 1), text: m.rows.length ? m.rows.map(r => `${r.name} ${r.pct}\u00a0%`).join(' · ') : `WOD · ${[...new Set(m.wod)].join(', ')}` };
+      }).filter(x => x.has).sort((a, b) => b.share - a.share || a.d.name.localeCompare(b.d.name, 'es')).map(x => Object.assign({}, x.d, { sub: x.text }));
+    }
+    const pickerText = d => plainText(`${d.name} ${d.group || ''} ${extraWords(d)} ${d.mv.map(m => MOVES[m] ? MOVES[m].n : '').join(' ')}`);
+
     let shown = [];
     function renderPickerList() {
-      const words = plainText(bSearch).split(/\s+/).filter(Boolean);
-      shown = pickerItems().filter(d => (bFilter === 'Todos' || (bFilter === 'Míos' ? d.mine : d.group === bFilter)) &&
-        words.every(w => plainText(`${d.name} ${d.group || ''} ${extraWords(d)} ${d.mv.map(m => MOVES[m] ? MOVES[m].n : '').join(' ')}`).includes(w)));
+      const words = plainText(bSearch).replace('biceps femoral', 'femoral').split(/\s+/).filter(Boolean);
+      const items = pickerItems().filter(d => bFilter === 'Todos' || (bFilter === 'Míos' ? d.mine : d.group === bFilter));
+      const muscles = [...new Set(words.map(muscleOfWord).filter(Boolean))];
+      const byMuscle = muscles.length ? searchByMuscle(items, muscles, words.filter(w => !muscleOfWord(w))) : [];
+      // Si nada encaja por músculo («jalón pecho»), se busca por nombre
+      shown = byMuscle.length ? byMuscle : items.filter(d => words.every(w => pickerText(d).includes(w)));
       const inDay = new Set(draft.days[bDay].ex.map(e => e.name));
-      document.getElementById('b-list').innerHTML = shown.map((d, i) => {
-        const sub = d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : defSummary(d);
+      document.getElementById('b-list').innerHTML = (byMuscle.length ? `<p class="text-sm text-gray-200 pb-1">${shown.length} ${shown.length === 1 ? 'ejercicio' : 'ejercicios'} de ${muscles.join(' y ')}, de más a menos trabajo.</p>` : '') + (shown.map((d, i) => {
+        const sub = d.sub ? d.sub : d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : defSummary(d);
         return `<div class="flex items-center gap-1.5"><button onclick="addItem(${i})" class="flex-1 min-w-0 min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
-          <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 truncate">${esc(sub)}</span></span>
+          <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 ${d.sub ? '' : 'truncate'}">${esc(sub)}</span></span>
           <span class="shrink-0 text-sm font-bold ${inDay.has(d.name) ? 'text-limeAccent' : 'text-gray-200'}">${inDay.has(d.name) ? '✓ Añadido' : 'Añadir'}</span></button>${d.mine ? bIcon(`forgetItem(${i})`, `Borrar ${esc(d.name)} de mis ejercicios`, 'M6 6l12 12M18 6L6 18') : ''}</div>`;
-      }).join('') || '<p class="text-base text-gray-300 py-4">No está en la lista. Puedes crearlo con el botón de arriba.</p>';
+      }).join('') || '<p class="text-base text-gray-300 py-4">No está en la lista. Puedes crearlo con el botón de arriba.</p>');
       document.getElementById('b-done').textContent = bAdded ? `Hecho (${bAdded})` : 'Hecho';
     }
     function addItem(i) {
