@@ -2140,6 +2140,10 @@ input[type=number]::-webkit-inner-spin-button{
   opacity: 0.3;
 }
 
+.disabled\:opacity-50:disabled {
+  opacity: 0.5;
+}
+
 .disabled\:opacity-60:disabled {
   opacity: 0.6;
 }
@@ -4975,7 +4979,7 @@ input[type=number]::-webkit-inner-spin-button{
 
     function renderBuilder(top) {
       stopPreview();
-      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'extra' ? extraHtml() : bView === 'day' ? dayHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
+      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'extra' ? extraHtml() : bView === 'day' ? dayHtml() : bView === 'share' ? shareHtml() : bView === 'incoming' ? incomingHtml() : bView === 'paste' ? pasteHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
       if (bView === 'picker') renderPickerList();
       if (bView === 'exercise') startPreview();
       if (top) builderEl.scrollTop = 0;
@@ -6354,9 +6358,9 @@ input[type=number]::-webkit-inner-spin-button{
         <div class="mt-2 divide-y divide-white/10">${planList().map(id => {
           const on = isActive(id), own = !BUILTIN[id], p = own && appState.programs.find(x => x.id === id), text = own ? `${p.days.length} ${p.days.length === 1 ? 'día' : 'días'} · creada por ti` : BUILTIN[id];
           return `<div class="py-3"><button role="switch" aria-checked="${on}" onclick="togglePlan('${id}')" class="w-full min-h-[2.75rem] flex items-center justify-between gap-3 text-left"><span class="min-w-0"><span class="block text-base font-bold text-white">${esc(PROGRAMS[id].label)}</span><span class="block text-[13px] text-gray-300">${text}</span></span><span class="shrink-0 w-14 h-8 rounded-full p-1 border ${on ? 'bg-act border-act' : 'bg-white/10 border-white/40'}"><span class="block w-5 h-5 rounded-full ${on ? 'bg-gray-950 ml-auto' : 'bg-white/60'}" style="margin-top:1px"></span></span></button>
-            ${own ? `<button onclick="openBuilder('${id}')" class="${ACTION} mt-2">Editar</button>` : ''}</div>`;
+            <div class="flex gap-2 mt-2">${own ? `<button onclick="openBuilder('${id}')" class="${ACTION}">Editar</button>` : ''}<button onclick="openShare('${id}')" class="${ACTION}" aria-label="Compartir ${esc(PROGRAMS[id].label)}">Compartir</button></div></div>`;
         }).join('')}</div>
-        <button onclick="openBuilder()" class="${BIG} mt-3">Crear un plan</button></div>`;
+        <button onclick="openBuilder()" class="${BIG} mt-3">Crear un plan</button><button onclick="openGenerator('paste')" class="${ACTION} w-full mt-2">Añadir con un enlace</button></div>`;
     }
     function backupCard() {
       return `<div class="${CARD} space-y-3"><div><h2 class="text-lg font-black text-white">Copia de seguridad</h2><p class="text-sm text-gray-300">Tus datos se guardan solo en este navegador. Descarga una copia de vez en cuando, o para pasarlos a otro móvil.</p><p class="text-sm text-gray-200 mt-1">${appState.lastBackup ? `Última copia: ${dayText(localDate(new Date(appState.lastBackup)), { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Todavía no has descargado ninguna.'}</p></div>
@@ -6364,7 +6368,7 @@ input[type=number]::-webkit-inner-spin-button{
     }
     function settingsHtml() {
       const dark = document.documentElement.classList.contains('dark');
-      return `${backupCard()}<div class="${CARD} flex items-center justify-between gap-3"><div><h2 class="text-lg font-black text-white">Aspecto</h2><p class="text-sm text-gray-300">Ahora: modo ${dark ? 'oscuro' : 'claro'}</p></div><button onclick="toggleTheme(); renderBody()" class="${ACTION}">Usar ${dark ? 'claro' : 'oscuro'}</button></div>`;
+      return `${backupCard()}<div class="${CARD} flex items-center justify-between gap-3"><div><h2 class="text-lg font-black text-white">Aspecto</h2><p class="text-sm text-gray-300">Ahora: modo ${dark ? 'oscuro' : 'claro'}</p></div><button onclick="toggleTheme(); renderBody()" class="${ACTION}">Usar ${dark ? 'claro' : 'oscuro'}</button></div><div class="${CARD} flex items-center justify-between gap-3"><div><h2 class="text-lg font-black text-white">Compartir la app</h2><p class="text-sm text-gray-300">Cada persona guarda sus datos en su móvil.</p></div><button onclick="shareApp()" class="${ACTION} shrink-0">Compartir</button></div>`;
     }
     // Recuerda la copia si llevas más de un mes sin ella
     function backupReminder() {
@@ -6816,6 +6820,138 @@ input[type=number]::-webkit-inner-spin-button{
     }
 
     // =========================================================================
+    // COMPARTIR UNA PROGRAMACIÓN: viaja entera dentro del enlace (#plan=…), sin servidor.
+    // Solo ejercicios, series, descansos y notas del plan; nunca pesos ni entrenos hechos.
+    // Lo que llega en un enlace no es de fiar: se limpia igual que una copia y se le dan ids nuevos.
+    // =========================================================================
+    let shareData = null, incoming = null;
+    const SHARE_TYPES = ['bodybuilding', 'conditioning', 'power', 'hyrox'], LIB_KEYS = ['info', 'yt', 'mv', 'mus'];
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    // Lo que es igual a lo normal, o ya está en la biblioteca, no se envía: así el enlace es corto
+    function slimDef(d, lib) {
+      const base = cleanDef({ name: d.name, kind: d.kind }), known = lib.get(d.name), out = { name: d.name };
+      Object.keys(d).forEach(k => { if (k !== 'id' && k !== 'name' && !same(d[k], known && LIB_KEYS.includes(k) ? known[k] : base[k])) out[k] = d[k]; });
+      if (d.kind !== 'sets') out.kind = d.kind;
+      return same(Object.assign(fullDef(out, lib), { id: 0 }), Object.assign({}, d, { id: 0 })) ? out : Object.assign({}, d, { id: undefined });
+    }
+    function fullDef(raw, lib) {
+      raw = raw && typeof raw === 'object' ? raw : {};
+      const known = lib.get(String(raw.name)), extra = {};
+      if (known) LIB_KEYS.forEach(k => { extra[k] = known[k]; });
+      const d = cleanDef(Object.assign(extra, raw, { id: '' }));
+      d.mv = d.mv.filter(m => Object.prototype.hasOwnProperty.call(MOVES, m));
+      if (!/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\//.test(d.yt)) d.yt = '';
+      return d;
+    }
+    const libraryMap = () => new Map(baseLibrary().map(d => [d.name, cleanDef(d)]));
+    async function pipe(bytes, stream, max) {
+      const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader(), parts = [];
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.length;
+        if (max && size > max) { reader.cancel(); throw new Error('demasiado grande'); }
+        parts.push(value);
+      }
+      return new Uint8Array(await new Blob(parts).arrayBuffer());
+    }
+    async function encodeProgram(p) {
+      const lib = libraryMap(), bytes = new TextEncoder().encode(JSON.stringify({ n: p.name, w: p.weeks, d: p.days.map(d => ({ n: d.name, t: SHARE_TYPES.indexOf(d.type), e: d.ex.map(x => slimDef(x, lib)) })) }));
+      const zip = 'CompressionStream' in window, out = zip ? await pipe(bytes, new CompressionStream('deflate-raw')) : bytes;
+      let bin = '';
+      out.forEach(b => { bin += String.fromCharCode(b); });
+      return (zip ? '1' : '0') + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    async function decodeProgram(code) {
+      if (!/^[01][A-Za-z0-9_-]{8,80000}$/.test(code)) throw new Error('enlace no válido');
+      let bytes = Uint8Array.from(atob(code.slice(1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      if (code[0] === '1') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'), 400000);
+      const raw = JSON.parse(new TextDecoder().decode(bytes)), lib = libraryMap();
+      const p = cleanProgram({ id: newId('P'), name: raw.n, weeks: raw.w, at: Date.now(), days: (Array.isArray(raw.d) ? raw.d : []).slice(0, MAX_DAYS).map(d => ({ name: d && d.n, type: SHARE_TYPES[d && d.t], ex: (d && Array.isArray(d.e) ? d.e : []).slice(0, 40).map(x => fullDef(x, lib)) })) });
+      if (!p || !p.days.some(d => d.ex.length)) throw new Error('vacía');
+      return p;
+    }
+    const appLink = () => location.origin + location.pathname;
+    const planSize = p => { const n = p.days.reduce((a, d) => a + d.ex.length, 0); return `${p.days.length} ${p.days.length === 1 ? 'día' : 'días'}, ${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`; };
+
+    async function openShare(id) {
+      const p = appState.programs.find(x => x.id === id);
+      shareData = { id, name: PROGRAMS[id].label, text: p ? planSize(p) : BUILTIN[id], own: !!p, link: '' };
+      openGenerator('share');
+      try { shareData.link = `${appLink()}#plan=${p ? await encodeProgram(p) : id}`; } catch (e) { shareData.link = 'error'; }
+      if (bView === 'share') renderBuilder();
+    }
+    function shareHtml() {
+      const s = shareData, ready = s.link && s.link !== 'error';
+      return bHead(bBack('closeBuilder()', 'Cerrar'), 'Compartir', '') + bBody(`
+        <div><h3 class="text-white">${esc(s.name)}</h3><p class="text-base text-gray-300">${esc(s.text)}</p></div>
+        <p class="text-base text-gray-200">${s.own ? 'Quien abra el enlace verá los días y ejercicios, y podrá añadirla a su app. Se envían también las series, los descansos y las notas del plan. Tus pesos y tus entrenos no se envían.' : 'Esta programación ya viene en la app. El enlace la abre y permite activarla.'}</p>
+        ${s.link === 'error' ? '<p class="text-base text-red-400">No se ha podido crear el enlace en este navegador.</p>' : `<div class="space-y-2.5">
+          ${navigator.share ? `<button onclick="sendLink()" ${ready ? '' : 'disabled'} class="${BIG} !h-[60px] !text-xl disabled:opacity-50">Enviar enlace</button>` : ''}
+          <button onclick="copyLink()" ${ready ? '' : 'disabled'} class="${navigator.share ? `${ACTION} w-full h-12 text-base` : `${BIG} !h-[60px] !text-xl`} disabled:opacity-50">Copiar enlace</button></div>`}
+        ${s.own ? '<p class="text-sm text-gray-300">El enlace es largo porque lleva dentro toda la programación. Si luego la cambias, tendrás que enviar otro.</p>' : ''}`);
+    }
+    function sendLink() { navigator.share({ title: shareData.name, text: `Mi programación «${shareData.name}» en Vprogram:`, url: shareData.link }).catch(e => { if (e && e.name !== 'AbortError') copyLink(); }); }
+    async function copyLink(url = shareData.link) {
+      try { await navigator.clipboard.writeText(url); showToast('Enlace copiado'); } catch (e) { prompt('Copia este enlace:', url); }
+    }
+    function shareApp() {
+      const url = appLink();
+      if (navigator.share) navigator.share({ title: 'Vprogram', text: 'Programaciones de fuerza, Hyrox y CrossFit:', url }).catch(e => { if (e && e.name !== 'AbortError') copyLink(url); }); else copyLink(url);
+    }
+
+    // ---------- Al abrir un enlace ----------
+    async function receivePlan(text) {
+      const code = (String(text).match(/#plan=([A-Za-z0-9_-]+)/) || [])[1] || '';
+      try {
+        incoming = BUILTIN[code] ? { builtin: code } : { program: await decodeProgram(code) };
+        openGenerator('incoming');
+        return true;
+      } catch (e) {
+        showToast('El enlace está incompleto o no es válido. Pide que te lo envíen otra vez.', { label: 'Entendido', fn: () => {} });
+        return false;
+      }
+    }
+    function checkLink() {
+      if (!/^#plan=/.test(location.hash)) return;
+      const hash = location.hash;
+      history.replaceState(null, '', location.pathname + location.search);
+      if (guideOn) closeGuide('workouts');
+      receivePlan(hash);
+    }
+    function incomingHtml() {
+      const p = incoming.program, name = p ? p.name : PROGRAMS[incoming.builtin].label;
+      return bHead(bBack('closeBuilder()', 'Ahora no'), 'Te han enviado', '') + bBody(`
+        <div><h3 class="text-white">${esc(name)}</h3><p class="text-base text-gray-300">${p ? `${planSize(p)}${p.weeks ? `, ${p.weeks} ${p.weeks === 1 ? 'semana' : 'semanas'}` : ''}` : BUILTIN[incoming.builtin]}</p></div>
+        <button onclick="acceptPlan()" class="${BIG} !h-[60px] !text-xl">${p ? 'Añadir a mis programaciones' : 'Activar'}</button>
+        <p class="text-sm text-gray-300">Lo que ya tienes en la app no cambia.</p>
+        ${p ? p.days.map((d, i) => `<div class="${CARD}"><p class="text-base font-bold text-white">D${i + 1} · ${esc(d.name)}</p>${d.ex.length ? `<ul class="mt-1 divide-y divide-white/10">${d.ex.map((x, k) => `<li class="py-2"><span class="block text-base text-white leading-snug">${letterOf(k)}) ${esc(x.name)}</span><span class="block text-[13px] text-gray-300">${esc(defSummary(x))}</span></li>`).join('')}</ul>` : '<p class="text-sm text-gray-300">Sin ejercicios</p>'}</div>`).join('') : ''}`);
+    }
+    function acceptPlan() {
+      const p = incoming.program, id = p ? p.id : incoming.builtin, idle = noPlan();
+      if (p) {
+        const names = new Set(appState.programs.filter(x => !x.archived).map(x => x.name)), base = p.name;
+        for (let i = 2; names.has(p.name); i++) p.name = `${base.slice(0, 35)} (${i})`;
+        appState.programs.push(p);
+        installPrograms();
+      }
+      appState.visible[id] = true;
+      if (idle) moveToActive();
+      incoming = null;
+      saveState();
+      closeBuilder();
+      renderAllWorkouts();
+      openProfile('plans');
+      showToast(p ? `${p.name} añadida` : `${PROGRAMS[id].label} activada`, appState.retro ? undefined : { label: 'Ver', fn: () => { const place = validPlace(id, (appState.places || {})[id]); goToSession(id, place.week, place.session); } });
+    }
+    function pasteHtml() {
+      return bHead(bBack('closeBuilder()', 'Cerrar'), 'Añadir con un enlace', '') + bBody(`
+        ${bLabel('Pega aquí el enlace que te han enviado', '<textarea id="b-link" rows="4" autocomplete="off" spellcheck="false" class="w-full bg-card border border-white/20 rounded-xl p-3 text-base text-white"></textarea>')}
+        <button onclick="receivePlan(document.getElementById('b-link').value)" class="${BIG}">Ver programación</button>`);
+    }
+
+    // =========================================================================
     // INIT
     // =========================================================================
     retroDate();
@@ -6826,6 +6962,8 @@ input[type=number]::-webkit-inner-spin-button{
     applyTheme(document.documentElement.classList.contains('dark'));
     // Si estabas a mitad de un entreno, vuelve directo a él
     showTab(appState.retro || sessionExercises().some(ex => (logOf(ex).at || 0) > Date.now() - 3 * 3600000) && !appState.completed.some(c => c.date === localDate() && c.session === currentSession && c.week === currentWeek && (c.meso || 'M5') === currentMeso) ? 'workouts' : 'home');
+    checkLink();
+    window.addEventListener('hashchange', checkLink);
     document.addEventListener('pointerdown', () => { touched = true; }, { once: true });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
