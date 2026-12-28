@@ -1007,6 +1007,10 @@ video {
   cursor: pointer;
 }
 
+.scroll-mt-16 {
+  scroll-margin-top: 4rem;
+}
+
 .scroll-mt-2 {
   scroll-margin-top: 0.5rem;
 }
@@ -1051,6 +1055,10 @@ video {
 
 .grid-cols-\[4\.75rem_minmax\(0\2c 1fr\)_3rem\] {
   grid-template-columns: 4.75rem minmax(0,1fr) 3rem;
+}
+
+.grid-cols-\[4\.75rem_minmax\(0\2c 1fr\)_minmax\(0\2c 1fr\)_3rem\] {
+  grid-template-columns: 4.75rem minmax(0,1fr) minmax(0,1fr) 3rem;
 }
 
 .grid-cols-\[5\.5rem_minmax\(0\2c 1fr\)_auto\] {
@@ -1431,6 +1439,11 @@ video {
   padding-right: 0.5rem;
 }
 
+.px-2\.5 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
 .px-3 {
   padding-left: 0.75rem;
   padding-right: 0.75rem;
@@ -1484,6 +1497,10 @@ video {
 .py-4 {
   padding-top: 1rem;
   padding-bottom: 1rem;
+}
+
+.pb-1 {
+  padding-bottom: 0.25rem;
 }
 
 .pb-3 {
@@ -2682,7 +2699,7 @@ video {
       return PROGRAMS[meso].days ? Object.assign({}, SESSION_META.S1, { code: `D${session.slice(1)}`, name: `Día ${session.slice(1)}` }) : SESSION_META[session];
     }
     const shortName = meso => PROGRAMS[meso].days ? PROGRAMS[meso].label : meso;
-    const tagOf = (meso, session) => `${shortName(meso)} · ${getMeta(meso, session).code}`; // texto sin escapar
+    const tagOf = (meso, session) => meso === 'Psuelta' ? 'Suelta' : `${shortName(meso)} · ${getMeta(meso, session).code}`; // texto sin escapar
     const hasSets = ex => ex.mode === 'bodybuilding' || !!ex.laps;
 
     // =========================================================================
@@ -2690,7 +2707,7 @@ video {
     // =========================================================================
     const STORAGE_KEY = 'vivagym_s2p_m4_m5_v2';
     let touched = false; // ya has tocado algo en esta visita
-    const MUSCLE_LIST = ['Pecho', 'Espalda', 'Hombro', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Femoral', 'Glúteo', 'Gemelo', 'Core', 'Cardio'];
+    const MUSCLE_LIST = ['Pecho', 'Espalda', 'Hombro', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Femoral', 'Glúteo', 'Aductor', 'Gemelo', 'Core', 'Cardio'];
     const MAX_DAYS = 7; // sesiones por semana en una programación propia
     let appState = loadState();
     installPrograms();
@@ -2708,6 +2725,10 @@ video {
     }
 
     function advance({ meso, week, session }) {
+      if (meso === 'Psuelta') { // al terminarla, se vuelve al programa en el que estabas
+        const b = appState.back;
+        return b && PROGRAMS[b.meso] && !PROGRAMS[b.meso].archived ? { meso: b.meso, ...validPlace(b.meso, b) } : { meso: 'M5', ...validPlace('M5', (appState.places || {}).M5) };
+      }
       const codes = sessionCodes(meso), i = codes.indexOf(session);
       if (i < codes.length - 1) return { meso, week, session: codes[i + 1] };
       if (week < lastWeek(meso)) return { meso, week: week + 1, session: 'S1' };
@@ -2856,7 +2877,7 @@ video {
 
     const num = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
     const setText = s => {
-      if (s && s.t) return esc(s.t);
+      if (s && s.t) return esc(s.t) + (num(s.w) === null ? '' : ` · ${num(s.w).toLocaleString('es-ES')} kg`);
       const w = num(s && s.w), r = num(s && s.r);
       if (w === null && r === null) return '—';
       if (w === null) return `${r} reps`;
@@ -2892,6 +2913,10 @@ video {
         '<button onclick="openBuilder()" class="h-11 rounded-xl text-sm font-bold border border-dashed border-white/40 text-white">+ Nueva</button>';
       const step = (d, label, path, off) => `<button onclick="selectWeek(${currentWeek + d})" aria-label="${label}" ${off ? 'disabled' : ''} class="w-14 h-11 rounded-xl border bg-bg border-white/10 text-gray-200 flex items-center justify-center disabled:opacity-30"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
       const max = lastWeek(currentMeso);
+      if (currentMeso === LOOSE) {
+        document.getElementById('week-selector').innerHTML = `<button onclick="openGenerator('genSession')" class="${ACTION} flex-1">Generar otra</button><button onclick="openBuilder('${LOOSE}')" class="${ACTION} flex-1">Editar</button>`;
+        return;
+      }
       document.getElementById('week-selector').innerHTML = step(-1, 'Semana anterior', 'M15 19l-7-7 7-7', currentWeek === 1) +
         `<span class="flex-1 text-center text-base font-bold text-white" aria-live="polite">Semana ${currentWeek}${max < 99 ? `<span class="text-gray-400 font-medium"> de ${max}</span>` : ''}</span>` +
         step(1, 'Semana siguiente', 'M9 5l7 7-7 7', currentWeek === max) +
@@ -2924,7 +2949,7 @@ video {
       document.getElementById('session-header').innerHTML = `
         <div class="flex items-baseline justify-between gap-3 pt-1">
           <h2 class="text-lg font-black text-white">${esc(getMeta(currentMeso, currentSession).name)}</h2>
-          <span class="text-[13px] text-gray-300 whitespace-nowrap">${done} de ${exercises.length} hechos</span>
+          <span class="text-[13px] text-gray-300 whitespace-nowrap">${exercises.length && exercises.every(e => e.def) ? `≈ ${estimateMinutes(exercises.map(e => e.def))} min · ` : ''}${done} de ${exercises.length} hechos</span>
         </div>
         <div class="w-full h-1.5 mt-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full rounded-full bg-limeAccent transition-all duration-300" style="width:${done / (exercises.length || 1) * 100}%"></div></div>${musclePanel()}`;
     }
@@ -3001,13 +3026,14 @@ video {
     }
     function lapInputs(ex, idx, key) {
       const saved = getParts(logOf(ex))[0] || [], prev = previousParts(ex);
-      return `<div class="grid grid-cols-[4.75rem_minmax(0,1fr)_3rem] gap-x-2 gap-y-2 items-center">
-        <span class="text-[13px] text-gray-400">Intervalo</span><span class="text-[13px] text-gray-400">Tiempo (min:seg)</span><span></span>
+      return `<div class="grid ${ex.load ? 'grid-cols-[4.75rem_minmax(0,1fr)_minmax(0,1fr)_3rem]' : 'grid-cols-[4.75rem_minmax(0,1fr)_3rem]'} gap-x-2 gap-y-2 items-center">
+        <span class="text-[13px] text-gray-400">Intervalo</span>${ex.load ? '<span class="text-[13px] text-gray-400">Kg</span>' : ''}<span class="text-[13px] text-gray-400">Tiempo${ex.load ? '' : ' (min:seg)'}</span><span></span>
         ${ex.laps.map((l, i) => {
           const s = saved[i] || {}, before = ((prev && prev.parts[0]) || [])[i];
           const rest = l.rest === 'same' ? 'desc. 1:1' : `desc. ${clock(l.rest)}`;
-          return `<span class="text-base font-black text-white leading-tight">${esc(l.d)}<br><span class="text-[13px] font-normal text-gray-300">${rest}</span></span>
-            <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before && before.t ? `Sem ${currentWeek - 1}: ${esc(before.t)}` : '138 = 1:38'}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value)" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value)" class="${FIELD} px-3" />
+          return `<span class="text-base font-black text-white leading-tight">${esc(l.d)}<br><span class="text-[13px] font-normal text-gray-300">${i < ex.laps.length - 1 && l.rest !== 0 ? rest : ''}</span></span>
+            ${ex.load ? `<input type="number" inputmode="decimal" step="any" min="0" data-lap-kg="${i}" value="${esc(s.w)}" placeholder="${esc((saved[i - 1] && saved[i - 1].w) || (before && before.w) || '')}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, peso en kg" oninput="updateSet('${key}', 0, ${i}, 'w', this.value)" class="${FIELD} px-2.5" />` : ''}
+            <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before && before.t ? `Sem ${currentWeek - 1}: ${esc(before.t)}` : ex.load ? '2:45' : '138 = 1:38'}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value)" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value)" class="${FIELD} px-3" />
             <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar intervalo ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
         }).join('')}
       </div>
@@ -3017,11 +3043,13 @@ video {
       const ex = sessionExercises()[idx], key = getLogKey(currentMeso, currentWeek, ex.id);
       const s = (getParts(logOf(ex))[0] || [])[i] || {};
       updateSet(key, 0, i, 't', tidyTime(s.t));
+      const kg = document.querySelector(`#ex-${idx} [data-lap-kg="${i}"]`);
+      if (kg && !s.ok && !kg.value && kg.placeholder) updateSet(key, 0, i, 'w', kg.placeholder);
       updateSet(key, 0, i, 'ok', !s.ok);
       const rows = getParts(logOf(ex))[0];
       if (rows[i].ok && i < ex.laps.length - 1) {
         const rest = ex.laps[i].rest === 'same' ? Math.round((parseTimeToMinutes(rows[i].t) || 0) * 60) : ex.laps[i].rest;
-        if (rest) startRest(rest); else showToast('Anota el tiempo para calcular el descanso 1:1');
+        if (rest) startRest(rest); else if (ex.laps[i].rest === 'same') showToast('Anota el tiempo para calcular el descanso 1:1');
       }
       if (rows[i].ok && ex.laps.every((_, k) => rows[k] && rows[k].ok) && !logOf(ex).done) setDone(idx, true);
       else renderExercises();
@@ -3099,6 +3127,7 @@ video {
                 ${rest && !ex.sets && !ex.parts ? `<button onclick="startRest(${rest})" class="${ACTION} flex-1">Descanso ${clock(rest)}</button>` : ''}
                 <a href="${videoLink(ex)}" target="_blank" rel="noopener noreferrer" aria-label="${ex.yt ? 'Vídeo de' : 'Buscar'} ${esc(ex.name)} en YouTube" class="${ACTION} w-12 !px-0 text-red-400 shrink-0"><svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.500 0-9.400.6A3 3 0 0 0 .5 6.200C0 8.100 0 12 0 12s0 3.900.5 5.800a3 3 0 0 0 2.100 2.100c1.900.6 9.400.6 9.400.6s7.500 0 9.400-.6a3 3 0 0 0 2.100-2.100C24 15.900 24 12 24 12s0-3.900-.5-5.800zM9.500 15.600V8.400L15.800 12z"/></svg></a>
               </div>
+              ${ex.def && ex.def.note ? `<p class="text-sm leading-relaxed text-white bg-white/5 rounded-xl px-3 py-2">${esc(ex.def.note)}</p>` : ''}
               ${ex.laps ? lapInputs(ex, idx, key) : ex.mode === 'bodybuilding' ? strengthInputs(ex, idx, key) : wodInputs(ex, key)}
             </div>` : ''}
           </article>`;
@@ -3284,6 +3313,7 @@ video {
       }
       appState.completed.push({
         data,
+        ...(PROGRAMS[currentMeso].custom ? { title: meta.name } : {}),
         date: dateStr,
         meso: currentMeso,
         week: currentWeek,
@@ -3293,7 +3323,7 @@ video {
       });
       saveState();
       renderSessionSelector();
-      showToast(`${tagOf(currentMeso, currentSession)} (Sem ${currentWeek}) guardado`);
+      showToast(currentMeso === LOOSE ? 'Sesión suelta guardada' : `${tagOf(currentMeso, currentSession)} (Sem ${currentWeek}) guardado`);
     });
 
     // =========================================================================
@@ -3687,6 +3717,51 @@ video {
       legPress: { n: 'Prensa de piernas inclinada', T: 3, base: { h: [138, 170], t: 224, a: [194, 114], ft: 225, w: [146, 172] }, k: [[0, {}], [0.5, { a: [172, 136] }], [1, {}]], pre: (c, J) => { const x = J.ankle.x + 3, y = J.ankle.y - 3; wfLine(c, [[150, 200], [262, 88]], WF.gear, 3); wfLine(c, [[x - 20, y - 20], [x + 14, y + 14]], WF.load, 5); gear.plate(c, { x: x + 18, y: y - 18 }, 14); const a = wfAdd(J.hip, J.front, -10), b = wfAdd(J.shoulder, J.front, -10); gear.pad(c, a.x, a.y, b.x, b.y, 9); wfLine(c, [[116, 172], [116, FLOOR]], WF.gear, 4); } }
     });
 
+    // ---------- Abductores, aductores, trineo y pruebas Hyrox ----------
+    const sled = (c, x) => { wfLine(c, [[x - 8, 195], [x + 56, 195]], WF.load, 6); wfLine(c, [[x, 193], [x, 92]], WF.gear, 5); wfLine(c, [[x + 48, 193], [x + 48, 120]], WF.gear, 5); [184, 174, 164].forEach(y => wfLine(c, [[x + 12, y], [x + 38, y]], WF.load, 7)); };
+    const groundMarks = (c, shift) => { for (let i = 0; i < 9; i++) { const x = 380 - ((shift + i * 50) % 450); wfLine(c, [[x, 206], [x + 16, 206]], WF.gear, 2); } };
+    const drive = [[0, { a: [150, ANK], b: [94, 189], ft: 90, ft2: 45 }], [0.25, { a: [122, ANK], b: [130, 176], ft: 80, ft2: 60 }], [0.5, { a: [94, 189], b: [150, ANK], ft: 45, ft2: 90 }], [0.75, { a: [130, 176], b: [122, ANK], ft: 60, ft2: 80 }], [1, { a: [150, ANK], b: [94, 189], ft: 90, ft2: 45 }]];
+    const handles = { e: [9, 25], w: [13, 50] };
+    Object.assign(MOVES, {
+      abductor: { n: 'Abductores en máquina, apertura (vista frontal)', T: 2.8, front: 'sit', legs: 'out', base: handles, k: [[0, { sp: -4 }], [0.45, { sp: 28 }], [1, { sp: -4 }]] },
+      adductor: { n: 'Aductores en máquina, cierre (vista frontal)', T: 2.8, front: 'sit', legs: 'in', base: handles, k: [[0, { sp: 28 }], [0.45, { sp: -4 }], [1, { sp: 28 }]] },
+      seatedCalf: { n: 'Elevación de gemelos sentado', T: 2.4, base: { h: [150, 146], t: 178, a: [186, 190], ft: 95, w: [186, 138] }, k: [[0, {}], [0.4, { a: [187, 180], ft: 45 }], [0.62, { a: [187, 180], ft: 45 }], [1, {}]], pre: c => { wfLine(c, [[136, 157], [166, 157]], '#334155', 8); wfLine(c, [[150, 161], [150, FLOOR]], WF.gear, 4); }, post: (c, J) => { gear.pad(c, J.knee.x - 10, J.knee.y - 9, J.knee.x + 8, J.knee.y - 9, 8); gear.plate(c, { x: J.knee.x + 20, y: J.knee.y - 12 }, 10); } },
+      sledPush: { n: 'Empuje de trineo (sled push)', T: 1.3, base: { h: [140, 128], t: 119, w: [228, 112] }, fn: p => Object.assign(wfPose({ base: {}, k: drive }, p), { roll: p }), pre: (c, J) => { groundMarks(c, J.pose.roll * 100); sled(c, 230); } },
+      sledPull: { n: 'Arrastre de trineo con cuerda (sled pull)', T: 1.8, base: { a: [172, ANK], b: [126, ANK], ed: -1 }, k: [[0, { h: [138, 132], t: 162, w: [203, 104], v: [166, 116] }], [0.5, { h: [134, 134], t: 170, w: [160, 118], v: [194, 104] }], [1, { h: [138, 132], t: 162, w: [203, 104], v: [166, 116] }]], pre: (c, J) => { const far = J.hand.x > J.hand2.x ? J.hand : J.hand2, near = far === J.hand ? J.hand2 : J.hand; wfLine(c, [[near.x, near.y], [far.x, far.y], [268, 172]], WF.cable, 2); wfLine(c, [[near.x, near.y], [150, 180], [138, 200], [112, 200]], WF.cable, 2); sled(c, 272); } },
+      burpeeBroad: {
+        n: 'Burpee con salto de longitud', T: 3.6, vw: 380, cx: 185, base: {},
+        fn: p => {
+          const keys = burpee([[0.7, { h: [156, 134], t: 140, a: [165, ANK], w: [150, 140], ft: 90 }], [0.8, { h: [222, 98], t: 158, a: [205, 168], w: [268, 78], ft: 60 }], [0.9, { h: [248, 142], t: 140, a: [265, ANK], w: [292, 128], ft: 90 }]]);
+          keys[keys.length - 1] = [1, { h: [265, 115], t: 178, a: [265, ANK], w: [272, 119], ft: 90 }];
+          const q = wfPose({ base: { plk: 0 }, k: keys }, p), u = Math.max(0, (p - 0.9) / 0.1), pan = 100 * u * u * (3 - 2 * u);
+          ['h', 'a', 'w'].forEach(f => { q[f] = [q[f][0] - pan, q[f][1]]; });
+          return Object.assign(q, { pan });
+        },
+        pre: (c, J) => groundMarks(c, J.pose.pan)
+      },
+      farmerCarry: {
+        n: 'Paseo del granjero (farmers carry)', T: 1.2, base: { t: 178, wa: [2, 2], va: [-3, -3] },
+        fn: p => {
+          const cyc = [[24, 14], [12, 6], [0, -4], [-12, -18], [-20, -42], [-4, -58], [18, -26], [27, 4]];
+          const at = q => { const f = (((q % 1) + 1) % 1) * 8, i = Math.floor(f); return wfMix(cyc[i], cyc[(i + 1) % 8], f - i); };
+          const la = at(p), lb = at(p + 0.5), reach = a => BONE.thigh * wfDir(a[0]).y + BONE.shin * wfDir(a[1]).y;
+          return { h: [168, ANK - Math.max(reach(la), reach(lb))], la, lb, ft: la[1] + 90, ft2: lb[1] + 90, roll: p };
+        },
+        pre: (c, J) => groundMarks(c, J.pose.roll * 100), post: (c, J) => { gear.kb(c, J); }
+      },
+      sandbagLunge: { ...MOVES.lungeBarbell, n: 'Zancadas con saco (sandbag lunges)', post: (c, J) => { const p = wfAdd(wfAdd(J.shoulder, J.u, 3), J.front, -7); wfRing(c, p.x, p.y, 11, WF.load, 3, '#4d7c0f'); } },
+      wallBall: {
+        n: 'Wall ball (sentadilla y lanzamiento)', T: 2.6, base: { ...STAND },
+        fn: p => Object.assign(wfPose({ base: { ...STAND, w: [186, 70] }, k: [[0, { w: [184, 66] }], [0.26, { h: [143, 163], t: 154, w: [182, 114] }], [0.46, { w: [182, 58] }], [0.54, { w: [180, 15] }], [0.72, { w: [182, 20] }], [0.9, { w: [184, 40] }], [1, { w: [184, 66] }]] }, p), { ph: p }),
+        pre: c => { wfLine(c, [[262, -10], [262, FLOOR]], WF.gear, 5); wfLine(c, [[257, -8], [257, 14]], WF.load, 5); },
+        post: (c, J) => {
+          const p = J.pose.ph, held = { x: J.hand.x + 7, y: J.hand.y - 6 }, up = p > 0.54 && p < 0.67, down = p >= 0.67 && p < 0.84, u = up ? (p - 0.54) / 0.13 : (p - 0.67) / 0.17;
+          const ball = up ? { x: 187 + 60 * u, y: 9 - 6 * u } : down ? { x: 247 + (held.x - 247) * u, y: 3 + (held.y - 3) * u * u } : held;
+          wfRing(c, ball.x, ball.y, 9, WF.load, 3, '#4d7c0f');
+        }
+      }
+    });
+
     // ---------- Del nombre del ejercicio a sus movimientos (lo más específico primero) ----------
     const MOVE_RULES = [
       [/burpees? over the bar|\bbfb\b/, 'burpeeBar'], [/burpee pull ups?/, 'burpeePullup'], [/burpee-c2b/, 'burpeeC2B'], [/burpees? target/, 'burpeeTarget'], [/burpees?/, 'burpee'],
@@ -3763,9 +3838,10 @@ video {
       } else if (mv.side) { gear.column(c, 52); gear.column(c, 288); arms.forEach(a => gear.cable(c, a.sd < 0 ? 60 : 280, mv.side, a.w)); }
       else if (mv.low) { gear.column(c, 52); gear.column(c, 288); arms.forEach(a => gear.cable(c, a.sd < 0 ? 60 : 280, 190, a.w)); }
       else if (mv.cross) { gear.column(c, 52); gear.column(c, 288); arms.forEach(a => gear.cable(c, a.sd < 0 ? 280 : 60, mv.pulley || 190, a.w)); }
+      else if (mv.legs) [-1, 1].forEach(sd => { const x = cx + sd * (17 + (p.sp || 0) + (mv.legs === 'out' ? 10 : -10)); wfLine(c, [[x, hy + 2], [x, hy + 26]], WF.load, 7); wfLine(c, [[x, hy + 26], [cx + sd * 6, hy + 44]], WF.gear, 4); });
       else arms.forEach(a => wfLine(c, [[cx + a.sd * 30, hy - 78], [a.w.x + a.sd * 5, hy - 78], [a.w.x + a.sd * 5, a.w.y + 10]], WF.gear, 4));
       [-1, 1].forEach(sd => {
-        const h = { x: cx + sd * 9, y: hy }, k = sit ? { x: cx + sd * 17, y: hy + 12 } : { x: cx + sd * 12, y: hy + 41 }, a = { x: cx + sd * (sit ? 17 : 14), y: sit ? hy + 48 : ANK };
+        const h = { x: cx + sd * 9, y: hy }, sp = p.sp || 0, k = sit ? { x: cx + sd * (17 + sp), y: hy + 12 } : { x: cx + sd * 12, y: hy + 41 }, a = { x: cx + sd * (sit ? 17 + sp : 14), y: sit ? hy + 48 : ANK };
         wfSeg(c, h, k, WF.bone); wfSeg(c, k, a, WF.bone); wfSeg(c, a, { x: a.x + sd * 6, y: a.y + 3 }, WF.bone); wfJoint(c, k); wfJoint(c, a);
       });
       wfLine(c, [[cx - 9, hy], [cx + 9, hy], [cx + 17, sy], [cx - 17, sy], [cx - 9, hy]], WF.accent, 3.5);
@@ -3991,8 +4067,8 @@ video {
                 <div class="flex items-center gap-3 min-w-0">
                   <span class="text-[13px] font-bold uppercase px-2 py-0.5 rounded-md border ${meta.badgeClass}">${esc(tagOf(item.meso || 'M5', item.session))}</span>
                   <div>
-                    <div class="text-sm font-bold text-white">${esc(meta.name)}</div>
-                    <div class="text-[13px] text-gray-400">Semana ${item.week}</div>
+                    <div class="text-sm font-bold text-white">${esc(item.title || meta.name)}</div>
+                    <div class="text-[13px] text-gray-400">${item.meso === LOOSE ? 'Sesión suelta' : `Semana ${item.week}`}</div>
                   </div>
                 </div>
                 <button onclick="deleteCompleted(${item.ts})" class="h-11 px-2 text-sm text-gray-300 hover:text-red-400 font-semibold transition">Eliminar</button>
@@ -4029,7 +4105,7 @@ video {
     // STATISTICS & CHARTS
     // =========================================================================
     function populateMesoFilter() {
-      document.getElementById('stats-meso-filter').innerHTML = visiblePrograms().map(m => `<option value="${m}">${esc(PROGRAMS[m].label)}</option>`).join('');
+      document.getElementById('stats-meso-filter').innerHTML = visiblePrograms().filter(m => m !== LOOSE).map(m => `<option value="${m}">${esc(PROGRAMS[m].label)}</option>`).join('');
     }
     function populateSessionFilter() {
       const meso = document.getElementById('stats-meso-filter').value, select = document.getElementById('stats-session-filter'), old = select.value;
@@ -4156,7 +4232,7 @@ video {
         parts: Array.isArray(d.parts) && d.parts.length > 1 ? d.parts.slice(0, 4).map(p => text(p, 60)) : null,
         dist: text(d.dist, 20) || '400 m', lapRest: d.lapRest === 'same' ? 'same' : int(d.lapRest, 0, 900, 60),
         text: text(d.text, 300), mv: (Array.isArray(d.mv) ? d.mv : []).filter(m => typeof m === 'string' && /^[a-zA-Z0-9]+$/.test(m)).slice(0, 8),
-        mus: MUSCLE_LIST.includes(d.mus) ? d.mus : '', yt: /^https:\/\/[^\s"'<>]+$/.test(d.yt || '') ? d.yt.slice(0, 300) : '', info: text(d.info, 500)
+        mus: MUSCLE_LIST.includes(d.mus) ? d.mus : '', load: !!d.load, note: text(d.note, 200), yt: /^https:\/\/[^\s"'<>]+$/.test(d.yt || '') ? d.yt.slice(0, 300) : '', info: text(d.info, 500)
       };
     }
     function cleanProgram(p) {
@@ -4173,7 +4249,7 @@ video {
     function restText(s) { return s ? `desc. ${clock(s)}` : 'sin descanso'; }
     function defSummary(d) {
       if (d.kind === 'wod') return d.text || 'WOD';
-      if (d.kind === 'laps') return `${d.sets} x ${d.dist} · ${d.lapRest === 'same' ? 'desc. 1:1' : restText(d.lapRest)}`;
+      if (d.kind === 'laps') return `${d.sets} x ${d.dist} · ${d.sets === 1 ? 'una vez' : d.lapRest === 'same' ? 'desc. 1:1' : restText(d.lapRest)}`.replace(/^1 x (.*) · una vez$/, '$1');
       return [`${d.sets} x ${d.reps || 'reps libres'}`, d.rir !== null && `RIR ${d.rir}`, d.drops && `+${d.drops} drop set${d.drops > 1 ? 's' : ''}`, restText(d.rest)].filter(Boolean).join(' · ');
     }
     function letterOf(i) { return i < 26 ? String.fromCharCode(65 + i) : String(i + 1); }
@@ -4182,7 +4258,7 @@ video {
     function toExercise(d, letter) {
       const ex = { id: d.id, letter, name: d.name, rx: defSummary(d), info: d.info, mv: d.mv, yt: d.yt, def: d, noteKey: d.kind === 'laps' ? 'LAP' : d.kind === 'wod' ? 'TC' : d.drops ? 'DS' : 'RIR' };
       if (d.kind === 'wod') return Object.assign(ex, { mode: 'conditioning' });
-      if (d.kind === 'laps') return Object.assign(ex, { mode: 'conditioning', laps: Array.from({ length: d.sets }, () => ({ d: d.dist, rest: d.lapRest })) });
+      if (d.kind === 'laps') return Object.assign(ex, { mode: 'conditioning', laps: Array.from({ length: d.sets }, () => ({ d: d.dist, rest: d.lapRest })), load: d.load });
       const rows = Array.from({ length: d.sets }, (_, i) => ({ label: `${i + 1}`, target: d.reps, tag: d.rir === null ? '' : `RIR ${d.rir}` }));
       const drops = Array.from({ length: d.drops }, (_, i) => ({ label: `DS${i + 1}`, target: '' }));
       const plan = d.parts ? d.parts.map((name, i) => ({ name, rows: i ? rows : [...rows, ...drops] })) : [{ name: '', rows: [...rows, ...drops] }];
@@ -4198,19 +4274,19 @@ video {
           days[`S${i + 1}`] = { code: `D${i + 1}`, name: d.name, type: d.type };
           sessions[`S${i + 1}`] = d.ex.map((e, k) => toExercise(e, letterOf(k)));
         });
-        PROGRAMS[p.id] = { label: p.name, open: true, custom: true, archived: p.archived, max: p.weeks || 99, days, weeks: { 1: sessions } };
+        PROGRAMS[p.id] = { label: p.name, open: true, custom: true, archived: p.archived, max: p.id === 'Psuelta' ? 99999 : p.weeks || 99, days, weeks: { 1: sessions } };
       });
     }
     const visiblePrograms = () => ['M4', 'M5', 'HY', ...appState.programs.filter(p => !p.archived).map(p => p.id)];
 
     // ---------- Biblioteca: lo que ya existe en la app ----------
     const MOVE_GROUPS = {
-      Pierna: 'backSquat gobletSquat dbSquat hackSquat bulgarian bulgarianPause boxSingle pistol sissy lungeBarbell lungeDeficit lungeOverhead goodmorning deadlift rackPull dbRdl assistedRdl legExt legExtIso legCurl lyingCurl legPress hipThrust calfRaise',
+      Pierna: 'backSquat gobletSquat dbSquat hackSquat bulgarian bulgarianPause boxSingle pistol sissy lungeBarbell lungeDeficit lungeOverhead goodmorning deadlift rackPull dbRdl assistedRdl legExt legExtIso legCurl lyingCurl legPress hipThrust calfRaise seatedCalf abductor adductor',
       Empuje: 'benchPress dbBench dbBenchPause smithBench inclineBar inclineDb chestPress chestPressNeutral chestFly crossover dips pushup dbPushup pikePushup seatedPressBar seatedPressDb militarBar militarDb standPressDb strictPress pushPress pushPressDb lateralRaise',
       Tirón: 'pendlay barbellRow cableRow proneCableRow rowMachine sealRow facePull pullover latPulldown pullup kipPullup chinup neutralPullup latWide latClose latOne facePullKneel rearFly',
       Brazos: 'cableCurl bayesianCurl barbellCurl hammerCurl spiderCurl cableHammer katana pushdown skullDb overheadTri uniTri triIso cableBarCurl cableCurlOne highCableCurl preacherCurl concentrationCurl ropePushdown barPushdown kickback cableKickback benchDips',
       Core: 't2b k2e rollout backExt oneLegHyper hollowRock vup weightedVup crunch weightedCrunch kneelingCrunch cableCrunch cableCrunchStand situp legRaise reverseCrunch kneeRaise plankHold bicycle climber farmerHold',
-      Potencia: 'swing kbSnatch dbSnatch powerClean hangClean hangCleanJerk dbCleanJerk thruster cluster burpee burpeeTarget burpeeBar burpeePullup burpeeC2B devilPress manMaker',
+      Potencia: 'swing kbSnatch dbSnatch powerClean hangClean hangCleanJerk dbCleanJerk thruster cluster burpee burpeeTarget burpeeBar burpeePullup burpeeC2B devilPress manMaker sledPush sledPull farmerCarry sandbagLunge wallBall burpeeBroad',
       Cardio: 'run rowErg skiErg assaultBike'
     };
     const GROUP_OF = {};
@@ -4243,6 +4319,9 @@ video {
       climber: [3, '30 s', null, 45, 'Manos bajo los hombros y cadera baja. Anota los segundos en la casilla de reps.'],
       hipThrust: [4, '8-12', 1, 120, 'Barbilla recogida y espinillas verticales arriba. Aprieta el glúteo sin arquear la zona lumbar.'],
       calfRaise: [4, '12-15', 1, 60, 'Baja el talón hasta notar el estiramiento y sube todo lo posible, con pausa arriba.'],
+      abductor: [3, '12-20', 1, 60, 'Espalda apoyada. Abre las piernas empujando con la parte de fuera de la rodilla, aguanta un segundo y vuelve despacio.'],
+      adductor: [3, '12-20', 1, 60, 'Espalda apoyada. Cierra juntando los muslos sin golpe y abre controlado, hasta donde no tire la ingle.'],
+      seatedCalf: [4, '12-15', 1, 60, 'Baja el talón hasta notar el estiramiento y sube con pausa arriba. Trabaja más el sóleo.'],
       legPress: [4, '10-12', 1, 120, 'Baja hasta donde la cadera no se despegue del respaldo. No bloquees las rodillas de golpe.']
     };
 
@@ -4253,6 +4332,9 @@ video {
       const add = (d, group) => { const k = d.name.toLowerCase(); if (!out.has(k)) { out.set(k, Object.assign(cleanDef(d), { group })); if (d.kind !== 'wod' && d.mv.length === 1) covered.add(d.mv[0]); } };
       [['Carrera por intervalos', '400 m', 'run'], ['Remo por intervalos', '500 m', 'rowErg'], ['Ski erg por intervalos', '500 m', 'skiErg'], ['Assault bike por intervalos', '20 cal', 'assaultBike']]
         .forEach(([name, dist, mv]) => add({ name, kind: 'laps', sets: 4, dist, lapRest: 90, mv: [mv], info: 'Anota el tiempo de cada intervalo e intenta que sean parecidos.' }, 'Cardio'));
+      HYROX.forEach(h => add(hyroxDef(h), 'Hyrox'));
+      add({ name: 'Simulación Hyrox completa', kind: 'wod', text: '8 rondas: 1 km de carrera + una prueba, en orden: SkiErg, sled push, sled pull, burpee broad jumps, remo, farmers carry, sandbag lunges y wall balls', mv: HYROX.map(h => h[0]), info: 'Encadena las 8 carreras y las 8 pruebas sin descanso programado. Anota el tiempo total.' }, 'Hyrox');
+      [['Sled push', 'sledPush', 'Trineo cargado: brazos firmes, cadera baja y pasos cortos sin parar.'], ['Sled pull', 'sledPull', 'Tira de la cuerda con cadera y piernas, no solo con los brazos.']].forEach(([name, mv, info]) => add({ name, kind: 'laps', sets: 4, dist: '15 m', lapRest: 90, load: true, mv: [mv], info }, 'Potencia'));
       Object.entries(NEW_EXERCISES).forEach(([id, [sets, reps, rir, rest, info]]) => add({ name: MOVES[id].n.replace(' (vista frontal)', '').replace(' (aguantar)', ''), kind: 'sets', sets, reps, rir, rest, mv: [id], info }, GROUP_OF[id]));
       ['HY', 'M5', 'M4'].forEach(m => Object.entries(PROGRAMS[m].weeks).forEach(([w, days]) => Object.values(days).forEach(list => list.forEach(ex => {
         if (ex.laps || ex.parts) return;
@@ -4286,7 +4368,10 @@ video {
     function dropDraft() { draft = null; try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
     function openBuilder(id) {
-      const saved = readDraft(), existing = id && appState.programs.find(p => p.id === id);
+      if (id) newProgram(true, id); else openGenerator('start');
+    }
+    function newProgram(useDraft, id) {
+      const saved = useDraft && readDraft(), existing = id && appState.programs.find(p => p.id === id);
       const resume = saved && (id ? saved.id === id : !appState.programs.some(p => p.id === saved.id));
       if (resume) { draft = saved; showToast('Sigues donde lo dejaste'); }
       else if (existing) draft = Object.assign(JSON.parse(JSON.stringify(existing)), { n: existing.days.length });
@@ -4345,7 +4430,7 @@ video {
 
     function renderBuilder(top) {
       stopPreview();
-      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : programHtml();
+      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
       if (bView === 'picker') renderPickerList();
       if (bView === 'exercise') startPreview();
       if (top) builderEl.scrollTop = 0;
@@ -4359,6 +4444,7 @@ video {
       return bHead(`<button onclick="cancelBuilder()" class="${B_LINK} -ml-2">Cancelar</button>`, existing ? 'Editar programación' : 'Nueva programación', `<button onclick="saveProgram()" class="${B_MAIN}">Guardar</button>`) + `
         <div class="max-w-2xl mx-auto px-3 py-4 space-y-5" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
           ${ask}
+          ${draft.generated && !bAsk ? generatedNote() : ''}
           ${bLabel('Nombre', `<input id="b-name" type="text" maxlength="40" value="${esc(draft.name)}" placeholder="Por ejemplo, Fuerza enero" oninput="draft.name = this.value; saveDraft()" class="${B_INPUT}" />`)}
           <div class="grid grid-cols-2 gap-3">
             <div><p class="text-sm text-gray-300">Sesiones/semana</p>
@@ -4371,6 +4457,7 @@ video {
           <div class="grid gap-1.5" style="grid-template-columns:repeat(${draft.n}, minmax(0, 1fr))">
             ${draft.days.slice(0, draft.n).map((d, i) => `<button onclick="bDay = ${i}; renderBuilder()" aria-pressed="${i === bDay}" class="h-14 rounded-xl border flex flex-col items-center justify-center ${pickClass(i === bDay)}"><span class="text-sm font-black">D${i + 1}</span><span class="text-[13px] leading-tight">${d.ex.length} ej.</span></button>`).join('')}
           </div>
+          ${day.ex.length ? `<p class="text-sm text-gray-200">D${bDay + 1}: ≈ ${estimateMinutes(day.ex)} min con ${WARMUP} de calentamiento.</p>` : ''}
           <div class="grid grid-cols-2 gap-3">
             ${bLabel(`Nombre de D${bDay + 1}`, `<input type="text" maxlength="24" value="${esc(day.name)}" oninput="draft.days[bDay].name = this.value; saveDraft()" class="${B_INPUT}" />`)}
             ${bLabel('Tipo', bSelect('onchange="draft.days[bDay].type = this.value; saveDraft()"', [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power Aerobic']], day.type))}
@@ -4408,18 +4495,19 @@ video {
     const pickerItems = () => [...appState.library.map(d => Object.assign({}, d, { group: GROUP_OF[d.mv[0]] || '', mine: true })), ...baseLibrary()];
     function openPicker() { bView = 'picker'; bAdded = 0; bSearch = ''; renderBuilder(true); }
     function pickerHtml() {
-      const tabs = ['Todos', ...(appState.library.length ? ['Míos'] : []), ...Object.keys(MOVE_GROUPS), 'WOD'];
+      const tabs = ['Todos', ...(appState.library.length ? ['Míos'] : []), 'Hyrox', ...Object.keys(MOVE_GROUPS), 'WOD'];
       if (!tabs.includes(bFilter)) bFilter = 'Todos';
       return bHead('', `Añadir a D${bDay + 1}`, `<button id="b-done" onclick="bView = 'program'; renderBuilder()" class="${B_MAIN}">Hecho</button>`) + `
         <div class="max-w-2xl mx-auto px-3 py-4 space-y-3" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
           <input type="search" value="${esc(bSearch)}" placeholder="Nombre o músculo: tríceps, espalda…" aria-label="Buscar por nombre o por músculo" oninput="bSearch = this.value; renderPickerList()" class="${B_INPUT}" />
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-3 px-3">${tabs.map(t => `<button onclick="bFilter = '${t}'; renderBuilder()" aria-pressed="${t === bFilter}" class="h-11 px-4 shrink-0 rounded-xl border text-sm font-semibold ${pickClass(t === bFilter)}">${t}</button>`).join('')}</div>
           <button onclick="createItem()" class="w-full h-12 rounded-xl bg-white/15 border border-white/30 text-base font-bold text-white">Crear ejercicio nuevo</button>
+          ${bFilter === 'Hyrox' ? hyroxTable() : ''}
           <div id="b-list" class="space-y-1.5"></div>
         </div>`;
     }
     // Palabras con las que se reconoce cada músculo (sin tildes; valen desde 4 letras: «cuad», «glut»…)
-    const MUSCLE_WORDS = { Pecho: 'pecho pectoral pectorales', Espalda: 'espalda dorsal dorsales', Hombro: 'hombro hombros deltoides', Bíceps: 'biceps', Tríceps: 'triceps', Cuádriceps: 'cuadriceps', Femoral: 'femoral femorales isquios isquiotibiales', Glúteo: 'gluteo gluteos', Gemelo: 'gemelo gemelos pantorrilla', Core: 'core abdominal abdominales abdomen abs', Cardio: 'cardio' };
+    const MUSCLE_WORDS = { Pecho: 'pecho pectoral pectorales', Espalda: 'espalda dorsal dorsales', Hombro: 'hombro hombros deltoides', Bíceps: 'biceps', Tríceps: 'triceps', Cuádriceps: 'cuadriceps', Femoral: 'femoral femorales isquios isquiotibiales', Glúteo: 'gluteo gluteos', Aductor: 'aductor aductores', Gemelo: 'gemelo gemelos pantorrilla', Core: 'core abdominal abdominales abdomen abs', Cardio: 'cardio' };
     const muscleOfWord = w => MUSCLE_LIST.find(m => MUSCLE_WORDS[m].split(' ').some(x => x === w || (w.length >= 4 && x.startsWith(w))));
     // Reparto de un ejercicio entre sus músculos, con el mismo cálculo que las sesiones
     function defMuscles(d) {
@@ -4446,11 +4534,12 @@ video {
       const byMuscle = muscles.length ? searchByMuscle(items, muscles, words.filter(w => !muscleOfWord(w))) : [];
       // Si nada encaja por músculo («jalón pecho»), se busca por nombre
       shown = byMuscle.length ? byMuscle : items.filter(d => words.every(w => pickerText(d).includes(w)));
+      if (bFilter === 'Hyrox' && !byMuscle.length) { const pos = d => { const k = HYROX.findIndex(h => h[1] === d.name); return k < 0 ? 99 : k; }; shown = [...shown].sort((a, b) => pos(a) - pos(b)); }
       const inDay = new Set(draft.days[bDay].ex.map(e => e.name));
       document.getElementById('b-list').innerHTML = (byMuscle.length ? `<p class="text-sm text-gray-200 pb-1">${shown.length} ${shown.length === 1 ? 'ejercicio' : 'ejercicios'} de ${muscles.join(' y ')}, de más a menos trabajo.</p>` : '') + (shown.map((d, i) => {
-        const sub = d.sub ? d.sub : d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : defSummary(d);
+        const sub = d.sub ? d.sub : d.group === 'Hyrox' ? [d.kind === 'wod' ? '8 carreras y 8 pruebas' : d.dist, d.note].filter(Boolean).join(' · ') : d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : defSummary(d);
         return `<div class="flex items-center gap-1.5"><button onclick="addItem(${i})" class="flex-1 min-w-0 min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
-          <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 ${d.sub ? '' : 'truncate'}">${esc(sub)}</span></span>
+          <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 ${d.sub || d.group === 'Hyrox' ? '' : 'truncate'}">${esc(sub)}</span></span>
           <span class="shrink-0 text-sm font-bold ${inDay.has(d.name) ? 'text-limeAccent' : 'text-gray-200'}">${inDay.has(d.name) ? '✓ Añadido' : 'Añadir'}</span></button>${d.mine ? bIcon(`forgetItem(${i})`, `Borrar ${esc(d.name)} de mis ejercicios`, 'M6 6l12 12M18 6L6 18') : ''}</div>`;
       }).join('') || '<p class="text-base text-gray-300 py-4">No está en la lista. Puedes crearlo con el botón de arriba.</p>');
       document.getElementById('b-done').textContent = bAdded ? `Hecho (${bAdded})` : 'Hecho';
@@ -4505,6 +4594,7 @@ video {
           ${number('Intervalos', 'sets', 1, 20)}
           ${bLabel('Distancia o trabajo', `<input type="text" maxlength="20" value="${esc(d.dist)}" placeholder="400 m, 20 cal" oninput="setItem('dist', this.value)" class="${B_INPUT}" />`)}
           <div class="col-span-2">${rest('Descanso', 'lapRest', true)}</div>
+          <label class="col-span-2 min-h-[2.75rem] flex items-center gap-3 text-base text-white"><input type="checkbox" ${d.load ? 'checked' : ''} onchange="setItem('load', this.checked)" class="w-6 h-6" />Anotar también el peso</label>
         </div>` : bLabel('Qué hay que hacer', `<textarea maxlength="300" rows="4" placeholder="Por ejemplo, 5 rondas: 10 burpees, 15 swings y 200 m" oninput="setItem('text', this.value)" class="${B_INPUT} !h-auto py-2">${esc(d.text)}</textarea>`);
       const moves = Object.entries(MOVE_GROUPS).map(([g, ids]) => `<optgroup label="${g}">${ids.split(' ').map(id => `<option value="${id}" ${d.mv.length === 1 && d.mv[0] === id ? 'selected' : ''}>${esc(MOVES[id].n)}</option>`).join('')}</optgroup>`).join('');
       return bHead(`<button onclick="leaveItem()" class="${B_LINK} -ml-2">Volver</button>`, bItem.i < 0 ? 'Ejercicio nuevo' : 'Ajustar ejercicio', `<button onclick="saveItem()" class="${B_MAIN}">${bItem.i < 0 ? 'Añadir' : 'Listo'}</button>`) + `
@@ -4517,6 +4607,7 @@ video {
           ${bLabel('Músculo principal', bSelect(`onchange="setItem('mus', this.value)"`, [['', 'Según la animación'], ...MUSCLE_LIST.map(m => [m, m])], d.mus))}
           <canvas id="b-preview" class="w-full h-[190px] rounded-xl bg-[#0a0c10] border border-white/10" aria-hidden="true"></canvas>
           ${bLabel('Vídeo (opcional)', `<input id="b-yt" type="url" inputmode="url" value="${esc(d.yt)}" placeholder="https://youtu.be/…" oninput="setItem('yt', this.value.trim())" class="${B_INPUT}" />`)}
+          ${bLabel('Nota (pesos, altura, ajustes…)', `<input type="text" maxlength="200" value="${esc(d.note)}" oninput="setItem('note', this.value)" class="${B_INPUT}" />`)}
           ${bLabel('Técnica y claves (opcional)', `<textarea maxlength="500" rows="3" oninput="setItem('info', this.value)" class="${B_INPUT} !h-auto py-2">${esc(d.info)}</textarea>`)}
         </div>`;
     }
@@ -4545,7 +4636,7 @@ video {
     Object.entries({
       'Cuádriceps|Glúteo,Femoral': 'backSquat gobletSquat dbSquat', 'Cuádriceps|Glúteo': 'hackSquat pistol legPress', 'Cuádriceps|': 'sissy legExt legExtIso',
       'Cuádriceps,Glúteo|Femoral': 'bulgarian bulgarianPause boxSingle lungeBarbell lungeDeficit lungeOverhead', 'Femoral|Glúteo,Espalda': 'goodmorning dbRdl', 'Femoral|Glúteo': 'assistedRdl', 'Femoral|': 'legCurl lyingCurl',
-      'Femoral,Glúteo|Espalda,Cuádriceps': 'deadlift', 'Espalda,Glúteo|Femoral': 'rackPull', 'Glúteo|Femoral': 'hipThrust', 'Gemelo|': 'calfRaise', 'Glúteo,Femoral|Espalda': 'oneLegHyper', 'Espalda|Glúteo': 'backExt',
+      'Femoral,Glúteo|Espalda,Cuádriceps': 'deadlift', 'Espalda,Glúteo|Femoral': 'rackPull', 'Glúteo|Femoral': 'hipThrust', 'Gemelo|': 'calfRaise seatedCalf', 'Glúteo|': 'abductor', 'Aductor|': 'adductor', 'Cuádriceps,Glúteo|Gemelo,Core': 'sledPush', 'Espalda,Femoral|Bíceps,Glúteo': 'sledPull', 'Cardio|Pecho,Cuádriceps,Hombro': 'burpeeBroad', 'Core|Espalda,Hombro': 'farmerCarry', 'Cuádriceps,Glúteo|Femoral,Core': 'sandbagLunge', 'Cuádriceps,Hombro|Glúteo': 'wallBall', 'Glúteo,Femoral|Espalda': 'oneLegHyper', 'Espalda|Glúteo': 'backExt',
       'Pecho|Tríceps,Hombro': 'benchPress dbBench dbBenchPause smithBench inclineBar inclineDb chestPress chestPressNeutral pushup dbPushup', 'Pecho|': 'chestFly', 'Pecho|Hombro': 'crossover', 'Pecho,Tríceps|Hombro': 'dips',
       'Hombro|Tríceps': 'seatedPressBar seatedPressDb militarBar militarDb standPressDb strictPress pikePushup', 'Hombro|Tríceps,Cuádriceps': 'pushPress pushPressDb', 'Hombro|': 'lateralRaise', 'Hombro|Espalda': 'facePull facePullKneel rearFly',
       'Espalda|Bíceps': 'pendlay barbellRow cableRow proneCableRow rowMachine sealRow latPulldown latWide latClose latOne pullup kipPullup chinup neutralPullup', 'Espalda|': 'pullover',
@@ -4683,12 +4774,13 @@ video {
       const names = muscles.rows.length ? muscles.rows.slice(0, 3).map(r => `${r.name} ${r.pct} %`) : muscles.wod.slice(0, 3);
       document.getElementById('tab-home').innerHTML = `
         <div class="${CARD} space-y-3">
-          <div><p class="text-sm text-gray-300">${esc(PROGRAMS[currentMeso].label)} · Semana ${currentWeek}</p>
-          <h2 class="text-2xl font-black text-white leading-tight">${meta.code} · ${esc(meta.name)}</h2>
+          <div><p class="text-sm text-gray-300">${esc(PROGRAMS[currentMeso].label)}${currentMeso === LOOSE ? '' : ` · Semana ${currentWeek}`}</p>
+          <h2 class="text-2xl font-black text-white leading-tight">${currentMeso === LOOSE ? '' : `${meta.code} · `}${esc(meta.name)}</h2>
           <p class="text-sm text-gray-200 mt-1">${names.join(' · ')}</p></div>
           ${savedToday ? `<p class="text-base font-bold text-limeAccent">✓ Entreno de hoy guardado</p>
             ${next ? `<button onclick="goToSession('${next.meso}', ${next.week}, '${next.session}')" class="${ACTION} w-full h-12 text-base">Ver la siguiente: ${getMeta(next.meso, next.session).code} · ${esc(getMeta(next.meso, next.session).name)}</button>` : ''}`
             : `<button onclick="showTab('workouts')" class="h-12 w-full rounded-xl bg-limeAccent text-gray-950 text-base font-bold">${started ? `Continuar (${done} de ${exercises.length})` : 'Empezar entreno'}</button>`}
+          <button onclick="openGenerator('genSession')" class="${ACTION} w-full">Generar una sesión suelta</button>
         </div>
         <div class="${CARD}">
           <div class="flex items-baseline justify-between"><h3 class="text-base font-bold text-white">Esta semana</h3><span class="text-sm text-gray-300">${week.length} ${week.length === 1 ? 'entreno' : 'entrenos'}</span></div>
@@ -4700,7 +4792,7 @@ video {
         </div>
         ${top.length ? `<div class="${CARD} space-y-2"><h3 class="text-base font-bold text-white mb-1">Músculos de esta semana</h3>${top.map(r => muscleBar(r.name, `${r.pct} %`, r.pct / top[0].pct * 100)).join('')}</div>` : ''}
         <div class="${CARD} flex items-center justify-between gap-3"><div class="min-w-0"><h3 class="text-base font-bold text-white">Peso y medidas</h3><p class="text-sm text-gray-300">${weight ? `${fmt(weight.kg, 1)} kg · ${dayText(weight.date)}` : 'Todavía sin registros'}</p></div><button onclick="showTab('body')" class="${ACTION} shrink-0">Apuntar</button></div>
-        ${all.length ? `<div class="${CARD}"><h3 class="text-base font-bold text-white">Últimos entrenos</h3><div class="mt-1 divide-y divide-white/10">${all.slice(-3).reverse().map(x => `<button onclick="openDay('${x.date}')" class="w-full min-h-[3.25rem] py-2 text-left flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white truncate">${esc(tagOf(x.item.meso || 'M5', x.item.session))} · ${esc(getMeta(x.item.meso || 'M5', x.item.session).name)}</span><span class="block text-[13px] text-gray-300">${dayText(x.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span></span><span class="shrink-0 text-sm text-gray-200">${x.rows.length ? `${x.rows.length} series` : ''}</span></button>`).join('')}</div></div>` : ''}`;
+        ${all.length ? `<div class="${CARD}"><h3 class="text-base font-bold text-white">Últimos entrenos</h3><div class="mt-1 divide-y divide-white/10">${all.slice(-3).reverse().map(x => `<button onclick="openDay('${x.date}')" class="w-full min-h-[3.25rem] py-2 text-left flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white truncate">${esc(tagOf(x.item.meso || 'M5', x.item.session))} · ${esc(x.item.title || getMeta(x.item.meso || 'M5', x.item.session).name)}</span><span class="block text-[13px] text-gray-300">${dayText(x.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span></span><span class="shrink-0 text-sm text-gray-200">${x.rows.length ? `${x.rows.length} series` : ''}</span></button>`).join('')}</div></div>` : ''}`;
     }
     function goToSession(meso, week, session) {
       currentMeso = meso; currentWeek = week; currentSession = session;
@@ -4759,7 +4851,7 @@ video {
       const muscles = toPercent(totals), history = exerciseHistory(all);
       if (!history.some(h => h.name === sExercise)) sExercise = history.length ? history[0].name : '';
       const chosen = history.find(h => h.name === sExercise), records = history.filter(h => h.best).sort((a, b) => b.best.date < a.best.date ? -1 : b.best.date > a.best.date ? 1 : b.best.w - a.best.w);
-      const idle = MUSCLE_LIST.filter(m => m !== 'Cardio' && m !== 'Gemelo' && !totals[m]);
+      const idle = MUSCLE_LIST.filter(m => m !== 'Cardio' && m !== 'Gemelo' && m !== 'Aductor' && !totals[m]);
       const points = chosen ? chosen.points.filter(p => p[sMetric]) : [];
       const change = points.length > 1 ? points[points.length - 1][sMetric] - points[0][sMetric] : null;
       const unit = sMetric === 'reps' ? 'reps' : 'kg';
@@ -4889,14 +4981,247 @@ video {
       if (target === 'stats') {
         renderInsights();
         populateMesoFilter();
-        document.getElementById('stats-meso-filter').value = currentMeso;
+        const tableMeso = currentMeso === LOOSE ? advance({ meso: LOOSE }).meso : currentMeso;
+        document.getElementById('stats-meso-filter').value = tableMeso;
         populateSessionFilter();
-        document.getElementById('stats-session-filter').value = currentSession;
+        if (tableMeso === currentMeso) document.getElementById('stats-session-filter').value = currentSession;
         populateExerciseFilter();
         renderStats();
       }
     }
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+
+    // =========================================================================
+    // HYROX: pruebas oficiales con los pesos de la categoría Open (temporada 2026/27)
+    // =========================================================================
+    const openNote = (w, m) => `Open mujer: ${w} · Open hombre: ${m}`;
+    const HYROX = [
+      ['run', 'Carrera Hyrox', '1000 m', '', 'Un kilómetro antes de cada prueba, 8 en total. Sal a un ritmo que puedas repetir.'],
+      ['skiErg', 'SkiErg Hyrox', '1000 m', 'Sin peso: misma distancia para mujer y hombre', 'Usa todo el cuerpo: cae con la cadera y termina con los brazos. Ritmo constante desde el principio.'],
+      ['sledPush', 'Sled push Hyrox', '50 m', openNote('102 kg', '152 kg') + ' (trineo incluido) · 4 largos de 12,5 m', 'Brazos firmes, cadera baja y pasos cortos sin parar. Lo que más cuesta es arrancar.'],
+      ['sledPull', 'Sled pull Hyrox', '50 m', openNote('78 kg', '103 kg') + ' (trineo incluido) · 4 largos de 12,5 m', 'Tira con la cadera y las piernas, no solo con los brazos. Mantén la cuerda recogida para no pisarla.'],
+      ['burpeeBroad', 'Burpee broad jumps Hyrox', '80 m', 'Sin peso: misma distancia para mujer y hombre', 'Pecho al suelo, pies cerca de las manos y salto hacia delante. Mejor saltos medios y regulares.'],
+      ['rowErg', 'Remo Hyrox', '1000 m', 'Sin peso: misma distancia para mujer y hombre', 'Empuja con las piernas y aprovecha para bajar pulsaciones antes de la segunda mitad.'],
+      ['farmerCarry', 'Farmers carry Hyrox', '200 m', openNote('2 × 16 kg', '2 × 24 kg'), 'Hombros bajos, tronco recto y pasos rápidos y cortos. Intenta no soltar.'],
+      ['sandbagLunge', 'Sandbag lunges Hyrox', '100 m', openNote('10 kg', '20 kg'), 'El saco va sobre los hombros. La rodilla de atrás toca el suelo en cada zancada.'],
+      ['wallBall', 'Wall balls Hyrox', '100 reps', openNote('4 kg a 2,70 m', '6 kg a 3,00 m'), 'Sentadilla completa y lanza con las piernas. Divide las 100 desde el principio.']
+    ];
+    const hyroxDef = ([mv, name, dist, note, info], extra) => cleanDef(Object.assign({ name, kind: 'laps', sets: 1, dist, lapRest: 90, load: /\d kg/.test(note), note, info, mv: [mv] }, extra));
+    const hyroxTable = () => `<div class="${CARD}"><h3 class="text-base font-bold text-white">Pesos Open 2026/27</h3>
+      <table class="w-full text-sm mt-2"><thead><tr class="text-left text-gray-300"><th class="py-1.5 font-semibold">Prueba</th><th class="font-semibold">Mujer</th><th class="font-semibold">Hombre</th></tr></thead><tbody class="text-white">${[['SkiErg 1000\u00a0m', '—', '—'], ['Sled push 50\u00a0m', '102 kg', '152 kg'], ['Sled pull 50\u00a0m', '78 kg', '103 kg'], ['Burpee broad jumps 80\u00a0m', '—', '—'], ['Remo 1000\u00a0m', '—', '—'], ['Farmers carry 200\u00a0m', '2 × 16 kg', '2 × 24 kg'], ['Sandbag lunges 100\u00a0m', '10\u00a0kg', '20\u00a0kg'], ['Wall balls 100 reps', '4 kg a 2,70\u00a0m', '6\u00a0kg a 3,00\u00a0m']].map(r => `<tr class="border-t border-white/10"><td class="py-1.5 pr-2">${r[0]}</td><td class="pr-2">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+      <p class="text-[13px] text-gray-300 mt-2">Trineos con su propio peso incluido. Antes de cada prueba se corre 1 km. Confirma los pesos en el reglamento de tu carrera: pueden cambiar cada temporada.</p></div>`;
+
+    // =========================================================================
+    // GENERADORES
+    // =========================================================================
+    const LOOSE = 'Psuelta'; // programa especial que guarda la sesión suelta del momento
+    const ONE_SIDE = new Set('bulgarian bulgarianPause boxSingle pistol lungeBarbell lungeDeficit assistedRdl cableCurlOne concentrationCurl kickback cableKickback latOne uniTri legExt'.split(' '));
+    // Tiempo aproximado de un ejercicio en segundos: trabajo + descansos + cambio de máquina
+    function estimateSeconds(d) {
+      if (d.kind === 'wod') { const m = d.text.match(/(\d+)' ?(?:amrap|emom)/i) || d.name.match(/^(\d+) (?:amrap|emom)/i); return (m ? +m[1] : 15) * 60 + 60; }
+      if (d.kind === 'laps') {
+        const n = parseFloat(String(d.dist).replace(',', '.')) || 1, perM = { rowErg: 0.27, skiErg: 0.28, sledPush: 3, sledPull: 4, burpeeBroad: 3.8, farmerCarry: 0.7, sandbagLunge: 3 }[d.mv[0]] || 0.33;
+        const work = /min/.test(d.dist) ? n * 60 : /km/.test(d.dist) ? n * 1000 * perM : /cal/.test(d.dist) ? n * 4 : /rep/.test(d.dist) ? n * 3 : /m/.test(d.dist) ? n * perM : n;
+        return d.sets * work + (d.sets - 1) * (d.lapRest === 'same' ? work : d.lapRest) + 75;
+      }
+      const nums = (d.reps.match(/\d+/g) || [10]).map(Number), reps = (nums[0] + nums[nums.length - 1]) / 2;
+      const work = (/s$/.test(d.reps) ? reps : reps * 3.5) * (d.parts ? d.parts.length : 1) * (ONE_SIDE.has(d.mv[0]) || /\//.test(d.reps) ? 2 : 1);
+      return d.sets * (work + d.rest) + d.drops * 30 + 60;
+    }
+    const WARMUP = 5;
+    const estimateMinutes = list => list.length ? Math.round(list.reduce((a, d) => a + estimateSeconds(d), 0) / 60) + WARMUP : 0;
+
+    // Ejercicios posibles para cada hueco. «+» desde nivel intermedio, «*» solo avanzado.
+    const G_POOL = {};
+    Object.entries({
+      squat: 'legPress hackSquat gobletSquat backSquat+', quad: 'legExt', single: 'bulgarian+ boxSingle+ lungeBarbell+', hinge: 'dbRdl goodmorning* deadlift*', ham: 'legCurl lyingCurl', glute: 'hipThrust', abduct: 'abductor', adduct: 'adductor', calf: 'calfRaise seatedCalf',
+      pushH: 'chestPress dbBench smithBench benchPress+', pushI: 'inclineDb inclineBar+', fly: 'chestFly crossover', pushV: 'militarDb standPressDb militarBar+', side: 'lateralRaise', rear: 'facePull rearFly facePullKneel',
+      pullV: 'latWide latClose latPulldown neutralPullup* chinup*', pullH: 'cableRow rowMachine sealRow barbellRow+', lat: 'pullover latOne',
+      bi: 'barbellCurl hammerCurl cableBarCurl preacherCurl bayesianCurl+ concentrationCurl', tri: 'ropePushdown barPushdown overheadTri katana+ skullDb kickback', dip: 'dips+ benchDips',
+      core: 'cableCrunch reverseCrunch plankHold kneeRaise+ legRaise bicycle', cardio: 'run rowErg skiErg assaultBike'
+    }).forEach(([slot, ids]) => { G_POOL[slot] = ids.split(' ').map(x => ({ id: x.replace(/[+*]/, ''), level: x.endsWith('*') ? 2 : x.endsWith('+') ? 1 : 0 })); });
+    const HEAVY = new Set('squat hinge pushH pushI pushV pullV pullH glute single dip'.split(' '));
+    const slots = s => s.split(' ');
+    const DAY_TYPES = {
+      fullA: ['Cuerpo entero A', slots('squat pushH pullV ham pushV core calf bi tri adduct side fly')], fullB: ['Cuerpo entero B', slots('hinge pushI pullH single side core tri bi calf glute rear quad')], fullC: ['Cuerpo entero C', slots('glute pushV pullH quad fly ham core rear bi tri calf abduct')],
+      upA: ['Torso A', slots('pushH pullH pushV pullV bi tri side core rear fly')], upB: ['Torso B', slots('pullV pushI pullH side tri bi rear core fly pushV')],
+      legA: ['Pierna A', slots('squat hinge ham calf quad core adduct glute single abduct')], legB: ['Pierna B', slots('glute squat ham calf single core abduct quad hinge adduct')],
+      pushA: ['Empuje A', slots('pushH pushV tri pushI side fly core tri')], pushB: ['Empuje B', slots('pushI pushV tri side pushH dip core fly tri')], pullA: ['Tirón A', slots('pullV pullH bi rear lat bi core pullV')], pullB: ['Tirón B', slots('pullH pullV bi rear core pullH bi lat')]
+    };
+    const SPLITS = { 1: ['fullA'], 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upA', 'legA', 'upB', 'legB'], 5: ['upA', 'legA', 'pushB', 'pullB', 'legB'], 6: ['pushA', 'pullA', 'legA', 'pushB', 'pullB', 'legB'] };
+    const MUSCLE_SLOTS = { Pecho: slots('pushH pushI fly fly'), Espalda: slots('pullV pullH lat pullH pullV'), Hombro: slots('pushV side rear rear'), Bíceps: slots('bi bi bi bi'), Tríceps: slots('tri tri dip tri'), Cuádriceps: slots('squat single quad squat'), Femoral: slots('hinge ham ham'), Glúteo: slots('glute single abduct hinge'), Gemelo: slots('calf calf'), Aductor: slots('adduct'), Core: slots('core core core core'), Cardio: slots('cardio cardio cardio') };
+    const NEEDED = { Pecho: 'pushH', Espalda: 'pullH', Hombro: 'side', Bíceps: 'bi', Tríceps: 'tri', Cuádriceps: 'squat', Femoral: 'ham', Glúteo: 'glute', Gemelo: 'calf', Core: 'core' };
+    const FITS = { up: 'Pecho Espalda Hombro Bíceps Tríceps Core', leg: 'Cuádriceps Femoral Glúteo Gemelo Core', push: 'Pecho Hombro Tríceps Core', pull: 'Espalda Bíceps Hombro Core' };
+    const GOALS = [['musculo', 'Músculo'], ['fuerza', 'Fuerza'], ['resistencia', 'Resistencia']], LEVELS = [[0, 'Empiezo'], [1, 'Intermedio'], [2, 'Avanzado']];
+
+    function genPrefs() {
+      const g = appState.gen || {}, one = (v, list, def) => list.includes(v) ? v : def;
+      return { days: one(g.days, [1, 2, 3, 4, 5, 6], 4), minutes: one(g.minutes, [30, 45, 60, 75, 90], 60), goal: one(g.goal, GOALS.map(x => x[0]), 'musculo'), level: one(g.level, [0, 1, 2], 1), cardio: one(g.cardio, [0, 10, 15, 20], 0), muscles: (Array.isArray(g.muscles) ? g.muscles : []).filter(m => MUSCLE_LIST.includes(m) || m === 'Hyrox') };
+    }
+    function setGen(field, value) { appState.gen = Object.assign(genPrefs(), { [field]: value }); saveState(); renderBuilder(); }
+
+    const cleanName = id => MOVES[id].n.replace(/ \((vista frontal|aguantar)\)/, '');
+    function makeExercise(slot, id, o) {
+      const known = baseLibrary().find(d => d.mv.length === 1 && d.mv[0] === id && d.kind === 'sets') || {};
+      const base = { name: cleanName(id), mv: [id], info: known.info, yt: known.yt };
+      if (slot === 'cardio') return Object.assign(cleanDef(Object.assign(base, { kind: 'laps', sets: 4, dist: { run: '400 m', assaultBike: '15 cal' }[id] || '500 m', lapRest: 90, info: 'Intenta que todos los intervalos salgan parecidos.' })), { slot });
+      const heavy = HEAVY.has(slot), core = slot === 'core';
+      const [reps, rest] = core ? [id === 'plankHold' ? '40 s' : '12-15', 45] : { musculo: heavy ? ['8-12', 90] : ['10-15', 60], fuerza: heavy ? [o.level ? '4-6' : '6-8', 150] : ['8-12', 75], resistencia: heavy ? ['12-15', 60] : ['15-20', 45] }[o.goal];
+      const sets = heavy ? (o.level === 2 || (o.goal === 'fuerza' && o.level) ? 4 : 3) : o.level ? 3 : 2;
+      return Object.assign(cleanDef(Object.assign(base, { kind: 'sets', sets, reps, rest, rir: id === 'plankHold' ? null : 3 - o.level })), { slot });
+    }
+    function pickMove(slot, o, inDay, inWeek) {
+      const ok = G_POOL[slot].filter(x => x.level <= o.level && !inDay.has(x.id)), fresh = ok.filter(x => !inWeek.has(x.id));
+      const list = fresh.length ? fresh : ok;
+      return list.length ? list[Math.floor(Math.random() * list.length)].id : null;
+    }
+    const secondsOf = list => list.reduce((a, d) => a + estimateSeconds(d), 0);
+    function fillDay(order, budget, o, inWeek, maxSets) {
+      const day = [], inDay = new Set();
+      order.forEach(slot => {
+        const id = pickMove(slot, o, inDay, inWeek);
+        if (!id) return;
+        const d = makeExercise(slot, id, o), left = budget - secondsOf(day);
+        while (estimateSeconds(d) > left && d.sets > 2) d.sets--;
+        if (estimateSeconds(d) > left && day.length) return;
+        day.push(d); inDay.add(id); inWeek.add(id);
+      });
+      // Si sobra tiempo, más series; primero en los ejercicios grandes
+      for (let round = 0; round < 3; round++) day.forEach(d => { if (d.sets < maxSets && secondsOf(day) + estimateSeconds(d) / d.sets <= budget) d.sets++; });
+      return day;
+    }
+    const coreLast = day => [...day.filter(d => d.slot !== 'core'), ...day.filter(d => d.slot === 'core')];
+    const mainMuscles = days => { const s = new Set(); days.flat().forEach(d => d.mv.forEach(m => MUSCLES[m].main.forEach(x => s.add(x)))); return s; };
+
+    function generateProgram() {
+      const o = genPrefs(), inWeek = new Set(), budget = (o.minutes - WARMUP - o.cardio) * 60, types = SPLITS[o.days];
+      const days = types.map(t => fillDay(DAY_TYPES[t][1], budget, o, inWeek, 4));
+      // Repaso: que ningún grupo se quede sin su ejercicio, quitando alguna serie donde haga falta
+      Object.entries(NEEDED).forEach(([muscle, slot]) => {
+        if (mainMuscles(days).has(muscle)) return;
+        const order = types.map((t, i) => i).filter(i => { const f = Object.keys(FITS).find(k => types[i].startsWith(k)); return !f || FITS[f].split(' ').includes(muscle); }).sort((a, b) => secondsOf(days[a]) - secondsOf(days[b]));
+        order.some(i => {
+          const id = pickMove(slot, o, new Set(days[i].flatMap(d => d.mv)), inWeek);
+          if (!id) return false;
+          const trial = [...days[i].map(d => Object.assign({}, d)), Object.assign(makeExercise(slot, id, o), { sets: 2 })];
+          while (secondsOf(trial) > budget * 1.05) { const big = trial.filter(d => d.sets > 2).sort((a, b) => b.sets - a.sets)[0]; if (!big) return false; big.sets--; }
+          days[i] = trial; inWeek.add(id);
+          return true;
+        });
+      });
+      const all = days.map(coreLast);
+      if (o.cardio) all.forEach((day, i) => { const id = ['rowErg', 'assaultBike', 'skiErg', 'run'][i % 4]; day.push(cleanDef({ name: `Cardio suave: ${{ rowErg: 'remo', assaultBike: 'assault bike', skiErg: 'ski erg', run: 'carrera' }[id]}`, kind: 'laps', sets: 1, dist: `${o.cardio} min`, lapRest: 0, mv: [id], info: 'Ritmo cómodo, en el que podrías mantener una conversación.' })); });
+      const goal = GOALS.find(g => g[0] === o.goal)[1];
+      draft = { id: newId('P'), name: `${goal} ${o.days} ${o.days === 1 ? 'día' : 'días'}`, weeks: 0, archived: false, n: o.days, generated: true, days: types.map((t, i) => ({ name: DAY_TYPES[t][0], type: 'bodybuilding', ex: all[i].map(d => cleanDef(d)) })) };
+      bView = 'program'; bDay = 0; bAsk = '';
+      renderBuilder(true);
+    }
+
+    let genList = null; // propuesta de sesión que se está mirando
+    function generateSession() {
+      const o = genPrefs(), budget = (o.minutes - WARMUP) * 60;
+      if (!o.muscles.length) { showToast('Elige al menos un grupo'); return; }
+      if (o.muscles[0] === 'Hyrox') {
+        // Carrera y prueba, en el orden oficial, hasta llenar el tiempo
+        const stations = HYROX.slice(1), run = o.minutes <= 45 ? '500 m' : '1000 m', pair = s => [hyroxDef(HYROX[0], { dist: run, lapRest: 0, name: `Carrera ${run}` }), hyroxDef(s, { lapRest: 0 })];
+        const chosen = [];
+        [...stations].sort(() => Math.random() - 0.5).forEach(s => { if (secondsOf([...chosen, s].flatMap(pair)) <= budget) chosen.push(s); });
+        genList = stations.filter(s => chosen.includes(s)).flatMap(pair);
+      } else {
+        const order = [];
+        for (let i = 0; i < 5; i++) o.muscles.forEach(m => { if (MUSCLE_SLOTS[m][i]) order.push(MUSCLE_SLOTS[m][i]); });
+        const day = fillDay(order, budget, o, new Set(), 5);
+        genList = coreLast([...day.filter(d => d.slot !== 'cardio').sort((a, b) => HEAVY.has(b.slot) - HEAVY.has(a.slot)), ...day.filter(d => d.slot === 'cardio')]);
+      }
+      renderBuilder();
+      document.getElementById('gen-result').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    function swapGenerated(i) {
+      const o = genPrefs(), d = genList[i], id = pickMove(d.slot, o, new Set(genList.flatMap(x => x.mv)), new Set());
+      if (!id) { showToast('No hay otro parecido para tu nivel'); return; }
+      genList[i] = Object.assign(makeExercise(d.slot, id, o), { sets: d.sets });
+      renderBuilder();
+    }
+    function dropGenerated(i) { genList.splice(i, 1); renderBuilder(); }
+    function toggleMuscle(m) {
+      const now = genPrefs().muscles;
+      genList = null;
+      setGen('muscles', m === 'Hyrox' ? (now.includes('Hyrox') ? [] : ['Hyrox']) : now.includes(m) ? now.filter(x => x !== m) : [...now.filter(x => x !== 'Hyrox'), m]);
+    }
+    function presetMuscles(list) { genList = null; setGen('muscles', list); }
+    function startGenerated() {
+      const muscles = genPrefs().muscles, label = muscles.length > 3 ? 'Varios grupos' : muscles.join(', ');
+      if (currentMeso !== LOOSE) appState.back = { meso: currentMeso, week: currentWeek, session: currentSession };
+      const program = { id: LOOSE, name: 'Sesión suelta', weeks: 0, archived: false, at: Date.now(), days: [{ name: label, type: ['Hyrox', 'Cardio'].includes(muscles[0]) && muscles.length === 1 ? 'conditioning' : 'bodybuilding', ex: genList.map(cleanDef) }] };
+      appState.programs = [...appState.programs.filter(p => p.id !== LOOSE), program];
+      installPrograms();
+      // Cada sesión suelta usa un número nuevo, para no pisar las anteriores en el historial
+      const used = [((appState.places || {})[LOOSE] || {}).week || 0, ...appState.completed.filter(c => c.meso === LOOSE).map(c => c.week)];
+      currentMeso = LOOSE; currentWeek = Math.max(...used) + 1; currentSession = 'S1';
+      genList = null;
+      closeBuilder();
+      changeView();
+      showTab('workouts');
+    }
+    function openGenerator(view) {
+      bView = view; genList = null;
+      builderEl.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderBuilder(true);
+    }
+
+    // ---------- Pantallas ----------
+    const chip = (fn, label, on) => `<button onclick="${fn}" aria-pressed="${on}" class="h-11 px-4 rounded-xl border text-sm font-bold ${pickClass(on)}">${label}</button>`;
+    const genSegment = (label, field, options, value) => `<div><p class="text-sm text-gray-300 mb-1">${label}</p><div class="grid gap-1.5" style="grid-template-columns:repeat(${options.length}, minmax(0, 1fr))">${options.map(([v, t]) => `<button onclick="setGen('${field}', ${typeof v === 'number' ? v : `'${v}'`}); " aria-pressed="${v === value}" class="h-11 rounded-xl border text-sm font-bold ${pickClass(v === value)}">${t}</button>`).join('')}</div></div>`;
+    const BIG = 'w-full h-12 rounded-xl bg-limeAccent text-gray-950 text-base font-bold';
+    const bBody = html => `<div class="max-w-2xl mx-auto px-3 py-4 space-y-5" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">${html}</div>`;
+    const bBack = (fn, label) => `<button onclick="${fn}" class="${B_LINK} -ml-2">${label}</button>`;
+    function startHtml() {
+      const saved = readDraft(), pending = saved && !appState.programs.some(p => p.id === saved.id);
+      const option = (fn, title, text) => `<button onclick="${fn}" class="${CARD} w-full text-left"><span class="block text-lg font-black text-white">${title}</span><span class="block text-sm text-gray-300 mt-0.5">${text}</span></button>`;
+      return bHead(bBack('closeBuilder()', 'Cerrar'), 'Crear', '') + bBody(`<div class="space-y-3">
+        ${pending ? option('newProgram(true)', 'Seguir con el borrador', esc(saved.name || 'Sin nombre todavía')) : ''}
+        ${option("bView = 'genProgram'; renderBuilder(true)", 'Generar una programación', 'Eliges días, tiempo y objetivo, y sale un plan completo para todo el cuerpo.')}
+        ${option("bView = 'genSession'; genList = null; renderBuilder(true)", 'Generar una sesión', 'Para un día suelto: eliges los músculos y el tiempo.')}
+        ${option('newProgram(false)', 'Crear a mano', 'Eliges tú los días y cada ejercicio.')}</div>`);
+    }
+    function genProgramHtml() {
+      const o = genPrefs(), saved = readDraft();
+      return bHead(bBack("bView = 'start'; renderBuilder(true)", 'Volver'), 'Generar programación', '') + bBody(`
+        ${genSegment('Días por semana', 'days', [1, 2, 3, 4, 5, 6].map(n => [n, n]), o.days)}
+        ${genSegment('Minutos por sesión', 'minutes', [30, 45, 60, 75, 90].map(n => [n, n]), o.minutes)}
+        ${genSegment('Objetivo', 'goal', GOALS, o.goal)}
+        ${genSegment('Nivel', 'level', LEVELS, o.level)}
+        ${genSegment('Cardio suave al final', 'cardio', [[0, 'No'], [10, "10'"], [15, "15'"], [20, "20'"]], o.cardio)}
+        <p class="text-sm text-gray-200">Reparto: ${SPLITS[o.days].map(t => DAY_TYPES[t][0]).join(' · ')}.</p>
+        ${saved && !appState.programs.some(p => p.id === saved.id) ? '<p class="text-sm text-orangeAccent">Tienes un borrador sin guardar. Al generar, se sustituye.</p>' : ''}
+        <button onclick="generateProgram()" class="${BIG}">Generar</button>
+        <p class="text-[13px] text-gray-300">Podrás cambiar cualquier ejercicio antes de guardarla. Es una propuesta general: si tienes una lesión o dolor, consulta antes con un profesional.</p>`);
+    }
+    function genSessionHtml() {
+      const o = genPrefs(), on = o.muscles, same = list => list.length === on.length && list.every(m => on.includes(m));
+      const presets = [['Cuerpo entero', ['Cuádriceps', 'Pecho', 'Espalda', 'Femoral', 'Hombro', 'Core']], ['Torso', ['Pecho', 'Espalda', 'Hombro', 'Bíceps', 'Tríceps']], ['Pierna', ['Cuádriceps', 'Femoral', 'Glúteo', 'Gemelo']]];
+      const minutes = genList ? estimateMinutes(genList) : 0;
+      return bHead(bBack("bView = 'start'; renderBuilder(true)", 'Volver'), 'Generar sesión', '') + bBody(`
+        <div><p class="text-sm text-gray-300 mb-1">¿Qué quieres entrenar?</p><div class="flex flex-wrap gap-1.5">${presets.map(([t, l]) => chip(`presetMuscles(${esc(JSON.stringify(l))})`, t, same(l))).join('')}</div>
+        <div class="flex flex-wrap gap-1.5 mt-3">${[...MUSCLE_LIST, 'Hyrox'].map(m => chip(`toggleMuscle('${m}')`, m, on.includes(m))).join('')}</div></div>
+        ${genSegment('Minutos', 'minutes', [30, 45, 60, 75, 90].map(n => [n, n]), o.minutes)}
+        ${on[0] === 'Hyrox' ? '' : genSegment('Objetivo', 'goal', GOALS, o.goal) + genSegment('Nivel', 'level', LEVELS, o.level)}
+        <button onclick="generateSession()" class="${genList ? `${ACTION} w-full h-12 text-base` : BIG}">${genList ? 'Generar otra' : 'Generar'}</button>
+        <div id="gen-result" class="scroll-mt-16 space-y-2">${genList ? `
+          <div class="flex items-baseline justify-between gap-3"><h3 class="text-lg font-black text-white">Tu sesión</h3><span class="text-sm text-gray-200">≈ ${minutes} min con calentamiento</span></div>
+          ${minutes < o.minutes - 12 ? '<p class="text-sm text-gray-300">Sale más corta de lo pedido: más series para tan pocos músculos aportarían poco. Añade otro grupo si quieres alargarla.</p>' : ''}
+          ${genList.map((d, i) => `<div class="bg-card border border-white/10 rounded-2xl p-3"><p class="text-base font-bold text-white leading-snug">${letterOf(i)}) ${esc(d.name)}</p><p class="text-[13px] text-gray-300">${esc(defSummary(d))}</p>${d.note ? `<p class="text-[13px] text-gray-200 mt-1">${esc(d.note)}</p>` : ''}<div class="flex gap-1.5 mt-2">${d.slot ? `<button onclick="swapGenerated(${i})" class="${ACTION} flex-1">Cambiar</button>` : ''}<button onclick="dropGenerated(${i})" class="${ACTION} flex-1">Quitar</button></div></div>`).join('')}
+          ${genList.length ? `<button onclick="startGenerated()" class="${BIG} mt-3">Empezar esta sesión</button>` : ''}` : ''}</div>`);
+    }
+    // Aviso sobre la programación recién generada
+    function generatedNote() {
+      const days = draft.days.slice(0, draft.n), mins = days.map(d => estimateMinutes(d.ex)), main = mainMuscles(days.map(d => d.ex));
+      const missing = Object.keys(NEEDED).filter(m => !main.has(m));
+      return `<div class="bg-card border border-white/30 rounded-2xl p-4 space-y-2"><p class="text-base font-bold text-white">Programación generada</p>
+        <p class="text-sm text-gray-200">${draft.n} ${draft.n === 1 ? 'sesión' : 'sesiones'} de unos ${Math.min(...mins) === Math.max(...mins) ? mins[0] : `${Math.min(...mins)}-${Math.max(...mins)}`} minutos, con ${WARMUP} de calentamiento. ${missing.length ? `Con este tiempo no cabe un ejercicio propio de ${missing.join(', ')}. Añade un día o más minutos para incluirlo.` : 'Trabaja todos los grupos musculares principales.'}</p>
+        <p class="text-sm text-gray-200">Revísala, cambia lo que quieras y guárdala.</p><button onclick="generateProgram()" class="${ACTION} w-full">Generar otra versión</button></div>`;
+    }
 
     // =========================================================================
     // INIT
