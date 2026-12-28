@@ -2970,7 +2970,8 @@ input[type=number]::-webkit-inner-spin-button{
     };
     const rowLabel = (plan, i) => {
       if (plan && plan.rows[i]) return plan.rows[i].label;
-      const base = plan ? plan.rows.length : 0;
+      const base = plan ? plan.rows.length : 0, lap = base && plan.rows[base - 1].label.match(/^\d+ · (.*)$/);
+      if (lap) return `${i + 1} · ${lap[1]}`;
       return plan && plan.rows.every(r => /^\d+$/.test(r.label)) ? `${i + 1}` : `+${i - base + 1}`;
     };
 
@@ -3063,12 +3064,17 @@ input[type=number]::-webkit-inner-spin-button{
 
     // Propuesta para cada serie: peso de la serie anterior (o de la semana pasada) y reps objetivo.
     // No se guarda hasta que confirmas la serie.
+    // Series que se muestran: las previstas, o las que hayas dejado tú al añadir o quitar
+    function rowCount(ex, pi, log = logOf(ex)) {
+      const own = log.n && log.n[pi], saved = (getParts(log)[pi] || []).length;
+      return Math.max(Number.isInteger(own) && own > 0 ? Math.min(own, 40) : getSetPlan(ex)[pi].rows.length, saved, 1);
+    }
     function suggestions(ex, pi) {
       const part = getSetPlan(ex)[pi], saved = getParts(logOf(ex))[pi] || [], prev = previousParts(ex);
-      const total = Math.max(part.rows.length, saved.length);
+      const total = rowCount(ex, pi);
       let lastW = '', lastR = '';
       return Array.from({ length: total }, (_, i) => {
-        const label = rowLabel(part, i), row = part.rows[i], set = saved[i] || {}, before = previousSet(prev, pi, label) || {};
+        const label = rowLabel(part, i), row = part.rows[i] || (ex.def && !ex.def.drops ? part.rows[part.rows.length - 1] : undefined), set = saved[i] || {}, before = previousSet(prev, pi, label) || {};
         const isDrop = label.startsWith('DS');
         const goal = row && /^\d+(\/\d+| ?s)?$/.test(row.target) ? row.target.match(/\d+/)[0] : '';
         const fresh = isDrop || (row && row.fresh); // drop set y back off cambian de peso: no se copia el de la serie anterior
@@ -3105,7 +3111,7 @@ input[type=number]::-webkit-inner-spin-button{
       const sets = getParts(log).flat().filter(s => s && shortSet(s));
       if (!sets.length) return esc(ex.rx);
       const weights = sets.map(s => num(s.w)).filter(v => v !== null);
-      const planned = getSetPlan(ex).reduce((n, p) => n + p.rows.length, 0);
+      const planned = getSetPlan(ex).reduce((n, p, pi) => n + rowCount(ex, pi), 0);
       return `${sets.length} de ${Math.max(planned, sets.length)} series${weights.length ? ` · máx. ${Math.max(...weights).toLocaleString('es-ES')} kg` : ''}`;
     }
 
@@ -3123,18 +3129,19 @@ input[type=number]::-webkit-inner-spin-button{
       return /^\d{3,4}$/.test(t) ? `${+t.slice(0, -2)}:${t.slice(-2)}` : /^\d{1,2}$/.test(t) ? clock(+t) : t;
     }
     function lapInputs(ex, idx, key) {
-      const saved = getParts(logOf(ex))[0] || [], prev = previousParts(ex);
+      const saved = getParts(logOf(ex))[0] || [], prev = previousParts(ex), count = rowCount(ex, 0);
       return `<div class="grid ${ex.load ? 'grid-cols-[4.75rem_minmax(0,1fr)_minmax(0,1fr)_3rem]' : 'grid-cols-[4.75rem_minmax(0,1fr)_3rem]'} gap-x-2 gap-y-2 items-center">
         <span class="text-[13px] text-gray-400">Intervalo</span>${ex.load ? '<span class="text-[13px] text-gray-400">Kg</span>' : ''}<span class="text-[13px] text-gray-400">Tiempo${ex.load ? '' : ' (min:seg)'}</span><span></span>
-        ${ex.laps.map((l, i) => {
+        ${Array.from({ length: count }, (_, i) => ex.laps[i] || ex.laps[ex.laps.length - 1]).map((l, i) => {
           const s = saved[i] || {}, before = ((prev && prev.parts[0]) || [])[i];
           const rest = l.rest === 'same' ? 'desc. 1:1' : `desc. ${clock(l.rest)}`;
-          return `<span class="text-base font-black text-white leading-tight">${esc(l.d)}<br><span class="text-[13px] font-normal text-gray-300">${i < ex.laps.length - 1 && l.rest !== 0 ? rest : ''}</span></span>
+          return `<span class="text-base font-black text-white leading-tight">${esc(l.d)}<br><span class="text-[13px] font-normal text-gray-300">${i < count - 1 && l.rest !== 0 ? rest : ''}</span></span>
             ${ex.load ? `<input type="number" inputmode="decimal" step="any" min="0" data-lap-kg="${i}" value="${esc(s.w)}" placeholder="${esc((saved[i - 1] && saved[i - 1].w) || ex.kg || (before && before.w) || '')}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, peso en kg" oninput="updateSet('${key}', 0, ${i}, 'w', this.value)" class="${FIELD} px-2.5" />` : ''}
             <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before && before.t ? `${currentMeso === HYX ? 'Antes' : `Sem ${currentWeek - 1}`}: ${esc(before.t)}` : ex.load ? '2:45' : '138 = 1:38'}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value)" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value)" class="${FIELD} px-3" />
             <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar intervalo ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
         }).join('')}
-      </div>${hyLive(ex, saved)}
+      </div>
+      <div class="flex flex-wrap gap-2"><button onclick="addSet('${key}', 0, ${count})" class="${ACTION}">Añadir intervalo</button>${count > 1 ? `<button onclick="removeSet('${key}', 0, ${count})" class="${ACTION}">Quitar intervalo</button>` : ''}</div>
       <label class="block text-[13px] text-gray-300">Notas<input type="text" placeholder="Sensaciones, ritmo…" value="${esc(logOf(ex).notes)}" oninput="updateLog('${key}', 'notes', this.value)" class="${FIELD} px-3 mt-1" /></label>`;
     }
     function confirmLap(idx, i) {
@@ -3146,7 +3153,7 @@ input[type=number]::-webkit-inner-spin-button{
       if (metres && !s.ok && !metres.value && metres.placeholder) updateSet(key, 0, i, 'd', metres.placeholder);
       if (kg && !s.ok && !kg.value && kg.placeholder) updateSet(key, 0, i, 'w', kg.placeholder);
       updateSet(key, 0, i, 'ok', !s.ok);
-      const rows = getParts(logOf(ex))[0], total = Math.max(ex.laps.length, currentStation(ex) ? rows.length : 0), lap = ex.laps[i] || ex.laps[ex.laps.length - 1];
+      const rows = getParts(logOf(ex))[0], total = rowCount(ex, 0), lap = ex.laps[i] || ex.laps[ex.laps.length - 1];
       if (rows[i].ok && i < total - 1) {
         const rest = lap.rest === 'same' ? Math.round((parseTimeToMinutes(rows[i].t) || 0) * 60) : lap.rest;
         if (rest) startRest(rest); else if (lap.rest === 'same') showToast('Anota el tiempo para calcular el descanso 1:1');
@@ -3190,7 +3197,7 @@ input[type=number]::-webkit-inner-spin-button{
           </div>
           <div class="flex gap-2 mt-2">
             <button onclick="addSet('${key}', ${pi}, ${rows.length})" class="${ACTION}">Añadir serie</button>
-            ${rows.length > part.rows.length ? `<button onclick="removeSet('${key}', ${pi}, ${rows.length})" class="${ACTION}">Quitar última</button>` : ''}
+            ${rows.length > 1 ? `<button onclick="removeSet('${key}', ${pi}, ${rows.length})" class="${ACTION}">Quitar serie</button>` : ''}
           </div>
         </div>`;
       }).join('') + (currentWeek > 1 && previousParts(ex) && previousParts(ex).parts.flat().some(s => shortSet(s)) ? `<p class="text-[13px] text-gray-400">En gris, bajo el objetivo: lo que hiciste en la semana ${currentWeek - 1}.</p>` : '');
@@ -3279,7 +3286,7 @@ input[type=number]::-webkit-inner-spin-button{
       const next = plan[pi].rows[i + 1];
       if (pi === plan.length - 1 && !(next && /^(DS|RP)/.test(next.label)) && restSeconds(ex)) startRest(restSeconds(ex));
       const parts = getParts(logOf(ex));
-      if (plan.every((p, a) => p.rows.every((_, b) => parts[a] && parts[a][b] && parts[a][b].ok)) && !logOf(ex).done) setDone(idx, true);
+      if (plan.every((p, a) => Array.from({ length: rowCount(ex, a) }).every((_, b) => parts[a] && parts[a][b] && parts[a][b].ok)) && !logOf(ex).done) setDone(idx, true);
       else renderExercises();
     }
 
@@ -3369,14 +3376,25 @@ input[type=number]::-webkit-inner-spin-button{
       saveState();
     }
     function addSet(key, part, total) {
-      updateSet(key, part, total, 'w', '');
+      setRows(key, part, total + 1);
+      renderSessionHeader();
       renderExercises();
     }
     function removeSet(key, part, total) {
-      editParts(key)[part].length = total - 1;
+      if (total < 2) return;
+      const parts = editParts(key);
+      if (parts[part]) parts[part].length = Math.min(parts[part].length, total - 1);
+      setRows(key, part, total - 1);
+      renderSessionHeader();
+      renderExercises();
+    }
+    function setRows(key, part, n) {
+      const log = appState.logs[key] || (appState.logs[key] = {});
+      log.n = Object.assign({}, log.n, { [part]: n });
+      log.done = false;
+      log.at = Date.now();
       syncHistory();
       saveState();
-      renderExercises();
     }
 
     // Copia de la sesión actual que se guarda en el historial con su fecha
@@ -3386,10 +3404,10 @@ input[type=number]::-webkit-inner-spin-button{
         const parts = JSON.parse(JSON.stringify(getParts(log)));
         const st = ex.def && stationOf(ex.def, getMeta(meso, session).type);
         if (st) {
-          if (log.done) parts[0] = Array.from({ length: Math.max(ex.laps.length, (parts[0] || []).length) }, (_, i) => { const s = (parts[0] || [])[i] || {}; return s.t || s.ok ? s : Object.assign({}, s, { ok: true }); });
+          if (log.done) parts[0] = Array.from({ length: rowCount(ex, 0, log) }, (_, i) => { const s = (parts[0] || [])[i] || {}; return s.t || s.ok ? s : Object.assign({}, s, { ok: true }); });
           if (parts[0]) hyRows(ex.def, st, parts[0]).forEach((r, i) => { if (r.did) Object.assign(parts[0][i], { ok: true }, r.d ? { d: String(r.d) } : {}, r.w ? { w: String(r.w) } : {}); });
         }
-        return { id: ex.id, parts, time: log.time || '', score: log.score || '', notes: log.notes || '', ...(ex.def ? { ex: Object.assign({ letter: ex.letter }, ex.def) } : {}) };
+        return { id: ex.id, parts, time: log.time || '', score: log.score || '', notes: log.notes || '', ...(log.n ? { n: log.n } : {}), ...(ex.def ? { ex: Object.assign({ letter: ex.letter }, ex.def) } : {}) };
       });
     }
     // Si corriges un dato el mismo día en que marcaste la sesión, el historial también se actualiza
@@ -4591,7 +4609,10 @@ input[type=number]::-webkit-inner-spin-button{
           </div>
           <div class="space-y-2">
             ${day.ex.map((e, i) => `<div class="bg-card border border-white/10 rounded-2xl p-2">
-              <button onclick="editItem(${i})" class="w-full min-h-[2.75rem] text-left px-1"><span class="block text-base font-bold text-white leading-snug">${letterOf(i)}) ${esc(e.name)}</span><span class="block text-[13px] text-gray-300">${esc(defSummary(e))}</span></button>
+              <button onclick="editItem(${i})" class="w-full min-h-[2.75rem] text-left px-1"><span class="block text-base font-bold text-white leading-snug">${letterOf(i)}) ${esc(e.name)}</span><span id="b-sum-${i}" class="block text-[13px] text-gray-300">${esc(defSummary(e))}</span></button>
+              ${e.kind === 'wod' ? '' : `<div class="grid grid-cols-2 gap-2 mt-1.5">
+                <div><p class="text-[13px] text-gray-300 px-1">${e.kind === 'laps' ? 'Intervalos' : 'Series'}</p><div class="mt-1 flex items-center justify-between h-12 bg-bg border border-white/20 rounded-xl">${bIcon(`stepSets(${i}, -1)`, `Quitar una serie de ${esc(e.name)}`, 'M5 12h14', e.sets <= 1)}<span class="text-lg font-black text-white" aria-live="polite">${e.sets}</span>${bIcon(`stepSets(${i}, 1)`, `Añadir una serie a ${esc(e.name)}`, 'M12 5v14M5 12h14', e.sets >= 20)}</div></div>
+                <label class="block min-w-0 text-[13px] text-gray-300"><span class="px-1">${e.kind === 'laps' ? 'Distancia' : 'Repeticiones'}</span><input type="text" maxlength="${e.kind === 'laps' ? 20 : 12}" value="${esc(e.kind === 'laps' ? e.dist : e.reps)}" placeholder="${e.kind === 'laps' ? '400 m' : 'Libres'}" oninput="setQuick(${i}, this.value)" class="${FIELD} px-3 mt-1" /></label></div>`}
               <div class="flex gap-1.5 mt-1.5">
                 <button onclick="editItem(${i})" class="${ACTION} flex-1">Ajustar</button>
                 ${bIcon(`moveItem(${i}, -1)`, `Subir ${esc(e.name)}`, 'M12 19V5M5 12l7-7 7 7', i === 0)}${bIcon(`moveItem(${i}, 1)`, `Bajar ${esc(e.name)}`, 'M12 5v14M5 12l7 7 7-7', i === day.ex.length - 1)}${bIcon(`removeItem(${i})`, `Quitar ${esc(e.name)}`, 'M6 6l12 12M18 6L6 18')}
@@ -4611,6 +4632,17 @@ input[type=number]::-webkit-inner-spin-button{
       const list = draft.days[bDay].ex;
       list.splice(i + step, 0, list.splice(i, 1)[0]);
       renderBuilder();
+    }
+    function stepSets(i, step) {
+      const e = draft.days[bDay].ex[i];
+      e.sets = Math.min(20, Math.max(1, e.sets + step));
+      renderBuilder();
+    }
+    function setQuick(i, value) {
+      const e = draft.days[bDay].ex[i];
+      e[e.kind === 'laps' ? 'dist' : 'reps'] = value;
+      document.getElementById(`b-sum-${i}`).textContent = defSummary(e);
+      saveDraft();
     }
     function removeItem(i) { draft.days[bDay].ex.splice(i, 1); renderBuilder(); }
 
@@ -4664,7 +4696,7 @@ input[type=number]::-webkit-inner-spin-button{
       if (bFilter === 'Hyrox' && !byMuscle.length) { const pos = d => { const k = HYROX.findIndex(h => h[1] === d.name); return k < 0 ? 99 : k; }; shown = [...shown].sort((a, b) => pos(a) - pos(b)); }
       const inDay = new Set(draft.days[bDay].ex.map(e => e.name));
       document.getElementById('b-list').innerHTML = (byMuscle.length ? `<p class="text-sm text-gray-200 pb-1">${shown.length} ${shown.length === 1 ? 'ejercicio' : 'ejercicios'} de ${muscles.join(' y ')}, de más a menos trabajo.</p>` : '') + (shown.map((d, i) => {
-        const sub = d.sub ? d.sub : d.group === 'Hyrox' ? [d.kind === 'wod' ? '8 carreras y 8 pruebas' : d.dist, d.note].filter(Boolean).join(' · ') : d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : defSummary(d);
+        const sub = d.sub ? d.sub : d.group === 'Hyrox' ? [d.kind === 'wod' ? '8 carreras y 8 pruebas' : d.dist, d.note].filter(Boolean).join(' · ') : d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : d.kind === 'sets' ? d.group || 'Fuerza' : d.kind === 'laps' ? d.dist : defSummary(d);
         return `<div class="flex items-center gap-1.5"><button onclick="addItem(${i})" class="flex-1 min-w-0 min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
           <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 ${d.sub || d.group === 'Hyrox' ? '' : 'truncate'}">${esc(sub)}</span></span>
           <span class="shrink-0 text-sm font-bold ${inDay.has(d.name) ? 'text-limeAccent' : 'text-gray-200'}">${inDay.has(d.name) ? '✓ Añadido' : 'Añadir'}</span></button>${d.mine ? bIcon(`forgetItem(${i})`, `Borrar ${esc(d.name)} de mis ejercicios`, 'M6 6l12 12M18 6L6 18') : ''}</div>`;
@@ -4672,7 +4704,7 @@ input[type=number]::-webkit-inner-spin-button{
       document.getElementById('b-done').textContent = bAdded ? `Hecho (${bAdded})` : 'Hecho';
     }
     function addItem(i) {
-      draft.days[bDay].ex.push(cleanDef(Object.assign({}, shown[i], { id: newId('x') })));
+      draft.days[bDay].ex.push(cleanDef(Object.assign({}, shown[i], { id: newId('x') }, shown[i].kind === 'sets' ? { sets: 1, reps: '', rir: null, drops: 0 } : shown[i].kind === 'laps' ? { sets: 1 } : {})));
       bAdded++;
       saveDraft();
       renderPickerList();
@@ -4685,7 +4717,7 @@ input[type=number]::-webkit-inner-spin-button{
 
     // ---------- Ajustar o crear un ejercicio ----------
     function editItem(i) { bScroll = builderEl.scrollTop; bItem = { i, def: JSON.parse(JSON.stringify(draft.days[bDay].ex[i])) }; bView = 'exercise'; renderBuilder(true); }
-    function createItem() { bItem = { i: -1, def: Object.assign(cleanDef({ name: bSearch, reps: '8-12', rir: 1 }), { name: bSearch.trim() }) }; bView = 'exercise'; renderBuilder(true); }
+    function createItem() { bItem = { i: -1, def: Object.assign(cleanDef({ name: bSearch, sets: 1 }), { name: bSearch.trim() }) }; bView = 'exercise'; renderBuilder(true); }
     function leaveItem() { bView = bItem.i < 0 ? 'picker' : 'program'; const back = bItem.i >= 0; bItem = null; renderBuilder(!back); if (back) builderEl.scrollTop = bScroll; }
     function saveItem() {
       const d = bItem.def;
@@ -4796,11 +4828,11 @@ input[type=number]::-webkit-inner-spin-button{
       [...rows].sort((a, b) => b.rem - a.rem).forEach(r => { if (left-- > 0) r.pct++; });
       return rows.sort((a, b) => b.sets - a.sets);
     }
-    function sessionMuscles(exercises) {
+    function sessionMuscles(exercises, count = (ex, i, rows) => rows) {
       const totals = {}, wod = {};
       let sets = 0;
       exercises.forEach(ex => {
-        if (hasSets(ex)) getSetPlan(ex).forEach((p, i) => { sets += p.rows.length; addMuscles(totals, musclesOf(ex, i), p.rows.length); });
+        if (hasSets(ex)) getSetPlan(ex).forEach((p, i) => { const n = count(ex, i, p.rows.length); sets += n; addMuscles(totals, musclesOf(ex, i), n); });
         else (ex.def && ex.def.mus ? [ex.def.mus] : movesOf(ex).flatMap(m => MUSCLES[m].main)).forEach(m => { wod[m] = (wod[m] || 0) + 1; });
       });
       return { sets, rows: toPercent(totals), wod: Object.entries(wod).sort((a, b) => b[1] - a[1]).map(x => x[0]) };
@@ -4809,7 +4841,7 @@ input[type=number]::-webkit-inner-spin-button{
     const muscleBar = (name, value, width) => `<div class="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] gap-2.5 items-center text-sm"><span class="text-gray-200">${name}</span><span class="h-3 rounded bg-white/10 flex"><span class="rounded bg-cyanAccent" style="width:${width}%"></span></span><span class="min-w-[2.75rem] text-right font-bold text-white">${value}</span></div>`;
 
     function musclePanel() {
-      const m = sessionMuscles(sessionExercises());
+      const m = sessionMuscles(sessionExercises(), (ex, i) => rowCount(ex, i));
       if (!m.rows.length && !m.wod.length) return '';
       const top = m.rows.length ? m.rows[0].pct : 0;
       const extra = m.wod.filter(x => !m.rows.some(r => r.name === x));
@@ -5725,7 +5757,7 @@ input[type=number]::-webkit-inner-spin-button{
       return `Total: <b>${hyUnit(st, rows.reduce((a, r) => a + (r.d || 0), 0))}</b> en ${rows.length} ${rows.length === 1 ? 'serie' : 'series'}${kg ? ` · máx. ${hyKgText(st, kg)}` : ''}`;
     }
     function stationInputs(ex, idx, key, st) {
-      const S = STATIONS[st], saved = getParts(logOf(ex))[0] || [], n = Math.max(ex.laps.length, saved.length), rows = hyRows(ex.def, st, Array.from({ length: n }, (_, i) => saved[i])), before = (previousParts(ex) || { parts: [] }).parts[0] || [];
+      const S = STATIONS[st], saved = getParts(logOf(ex))[0] || [], n = rowCount(ex, 0), rows = hyRows(ex.def, st, Array.from({ length: n }, (_, i) => saved[i])), before = (previousParts(ex) || { parts: [] }).parts[0] || [];
       const unit = S.reps ? 'Reps' : 'Metros', kgName = st === 'farmerCarry' ? 'Kg/mano' : 'Kg', head = t => `<span class="text-[13px] text-gray-400">${t}</span>`;
       const box = (i, f, value, hint, name, attr) => `<input type="number" inputmode="decimal" step="any" min="0" ${attr}="${i}" value="${esc(value)}" placeholder="${esc(hint ?? '')}" aria-label="Serie ${i + 1}, ${name}" oninput="updateSet('${key}', 0, ${i}, '${f}', this.value); hySync(${idx})" class="${FIELD} px-2 [appearance:textfield]" />`;
       return `<div class="grid ${S.w ? 'grid-cols-[1rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)_3rem]' : 'grid-cols-[1rem_minmax(0,1fr)_minmax(0,1fr)_3rem]'} gap-x-2 gap-y-2 items-center">
@@ -5736,28 +5768,20 @@ input[type=number]::-webkit-inner-spin-button{
           <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before[i] && before[i].t ? `Antes: ${esc(before[i].t)}` : '2:45'}" aria-label="Serie ${i + 1}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value); hySync(${idx})" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value); hySync(${idx})" class="${FIELD} px-2" />
           <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar serie ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`; }).join('')}
       </div>
-      <div class="flex flex-wrap gap-2"><button onclick="addLap(${idx}, ${n})" class="${ACTION}">Añadir serie</button>${n > ex.laps.length ? `<button onclick="removeSet('${key}', 0, ${n})" class="${ACTION}">Quitar la última</button>` : ''}</div>
+      <div class="flex flex-wrap gap-2"><button onclick="addSet('${key}', 0, ${n})" class="${ACTION}">Añadir serie</button>${n > 1 ? `<button onclick="removeSet('${key}', 0, ${n})" class="${ACTION}">Quitar serie</button>` : ''}</div>
       <p data-hy-total class="text-sm text-gray-200">${hyTotal(ex, st)}</p><div data-hy-live>${hyLive(ex, saved)}</div>
       <label class="block text-[13px] text-gray-300">Notas<input type="text" placeholder="Sensaciones, ritmo…" value="${esc(logOf(ex).notes)}" oninput="updateLog('${key}', 'notes', this.value)" class="${FIELD} px-3 mt-1" /></label>`;
     }
     // Mientras escribes: propone lo mismo en las filas siguientes y actualiza el total
     function hySync(idx) {
       const ex = sessionExercises()[idx], st = currentStation(ex), card = document.getElementById(`ex-${idx}`), saved = getParts(logOf(ex))[0] || [];
-      hyRows(ex.def, st, Array.from({ length: Math.max(ex.laps.length, saved.length) }, (_, i) => saved[i])).forEach((r, i) => {
+      hyRows(ex.def, st, Array.from({ length: rowCount(ex, 0) }, (_, i) => saved[i])).forEach((r, i) => {
         const d = card.querySelector(`[data-lap-d="${i}"]`), w = card.querySelector(`[data-lap-kg="${i}"]`);
         if (d && !d.value) d.placeholder = r.d ?? '';
         if (w && !w.value) w.placeholder = r.w ?? '';
       });
       card.querySelector('[data-hy-total]').innerHTML = hyTotal(ex, st);
       card.querySelector('[data-hy-live]').innerHTML = hyLive(ex, saved);
-    }
-    function addLap(idx, n) {
-      const key = getLogKey(currentMeso, currentWeek, sessionExercises()[idx].id);
-      updateSet(key, 0, n, 'w', '');
-      appState.logs[key].done = false;
-      saveState();
-      renderSessionHeader();
-      renderExercises();
     }
 
     // ---------- Añadir ejercicios a la sesión abierta ----------
@@ -5839,7 +5863,7 @@ input[type=number]::-webkit-inner-spin-button{
       Object.keys(r.logs).forEach(k => { delete appState.logs[k]; });
       data.forEach(d => {
         const done = (d.parts || []).flat().some(s => s && (hyDid(s) || num(s.r) !== null)) || !!(d.time || d.score);
-        appState.logs[getLogKey(meso, item.week, d.id)] = { parts: d.parts || [], time: d.time || '', score: d.score || '', notes: d.notes || '', done, at: Date.now() };
+        appState.logs[getLogKey(meso, item.week, d.id)] = { parts: d.parts || [], time: d.time || '', score: d.score || '', notes: d.notes || '', ...(d.n ? { n: d.n } : {}), done, at: Date.now() };
       });
       closeBuilder();
       changeView();
