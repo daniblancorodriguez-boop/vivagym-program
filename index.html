@@ -3313,7 +3313,7 @@ input[type=number]::-webkit-inner-spin-button{
       document.getElementById('week-selector').innerHTML = step(-1, 'Semana anterior', 'M15 19l-7-7 7-7', currentWeek === 1) +
         `<span class="flex-1 text-center text-base font-bold text-white" aria-live="polite">Semana ${currentWeek}${max < 99 ? `<span class="text-gray-400 font-medium"> de ${max}</span>` : ''}</span>` +
         step(1, 'Semana siguiente', 'M9 5l7 7-7 7', currentWeek === max) +
-        (PROGRAMS[currentMeso].custom ? `<button onclick="openBuilder('${currentMeso}')" class="h-11 px-3 rounded-xl bg-btn text-sm font-semibold text-gray-200">Editar</button>` : '');
+        (PROGRAMS[currentMeso].custom ? `<button onclick="openBuilder('${currentMeso}')" class="h-11 px-3 rounded-xl bg-btn text-sm font-semibold text-gray-200">Editar</button>` : `<button onclick="openCopy('${currentMeso}', ${currentWeek})" class="h-11 px-3 rounded-xl bg-btn text-sm font-semibold text-gray-200">Modificar</button>`);
     }
 
     const SHORT_NAME = { bodybuilding: 'Fuerza', conditioning: 'Cond.', power: 'Power', hyrox: 'Hyrox' };
@@ -4979,7 +4979,7 @@ input[type=number]::-webkit-inner-spin-button{
 
     function renderBuilder(top) {
       stopPreview();
-      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'extra' ? extraHtml() : bView === 'day' ? dayHtml() : bView === 'share' ? shareHtml() : bView === 'incoming' ? incomingHtml() : bView === 'paste' ? pasteHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
+      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'extra' ? extraHtml() : bView === 'day' ? dayHtml() : bView === 'copy' ? copyHtml() : bView === 'share' ? shareHtml() : bView === 'incoming' ? incomingHtml() : bView === 'paste' ? pasteHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
       if (bView === 'picker') renderPickerList();
       if (bView === 'exercise') startPreview();
       if (top) builderEl.scrollTop = 0;
@@ -6358,7 +6358,7 @@ input[type=number]::-webkit-inner-spin-button{
         <div class="mt-2 divide-y divide-white/10">${planList().map(id => {
           const on = isActive(id), own = !BUILTIN[id], p = own && appState.programs.find(x => x.id === id), text = own ? `${p.days.length} ${p.days.length === 1 ? 'día' : 'días'} · creada por ti` : BUILTIN[id];
           return `<div class="py-3"><button role="switch" aria-checked="${on}" onclick="togglePlan('${id}')" class="w-full min-h-[2.75rem] flex items-center justify-between gap-3 text-left"><span class="min-w-0"><span class="block text-base font-bold text-white">${esc(PROGRAMS[id].label)}</span><span class="block text-[13px] text-gray-300">${text}</span></span><span class="shrink-0 w-14 h-8 rounded-full p-1 border ${on ? 'bg-act border-act' : 'bg-white/10 border-white/40'}"><span class="block w-5 h-5 rounded-full ${on ? 'bg-gray-950 ml-auto' : 'bg-white/60'}" style="margin-top:1px"></span></span></button>
-            <div class="flex gap-2 mt-2">${own ? `<button onclick="openBuilder('${id}')" class="${ACTION}">Editar</button>` : ''}<button onclick="openShare('${id}')" class="${ACTION}" aria-label="Compartir ${esc(PROGRAMS[id].label)}">Compartir</button></div></div>`;
+            <div class="flex gap-2 mt-2">${own ? `<button onclick="openBuilder('${id}')" class="${ACTION}">Editar</button>` : `<button onclick="openCopy('${id}')" class="${ACTION}" aria-label="Modificar ${esc(PROGRAMS[id].label)}">Modificar</button>`}<button onclick="openShare('${id}')" class="${ACTION}" aria-label="Compartir ${esc(PROGRAMS[id].label)}">Compartir</button></div></div>`;
         }).join('')}</div>
         <button onclick="openBuilder()" class="${BIG} mt-3">Crear un plan</button><button onclick="openGenerator('paste')" class="${ACTION} w-full mt-2">Añadir con un enlace</button></div>`;
     }
@@ -6949,6 +6949,45 @@ input[type=number]::-webkit-inner-spin-button{
       return bHead(bBack('closeBuilder()', 'Cerrar'), 'Añadir con un enlace', '') + bBody(`
         ${bLabel('Pega aquí el enlace que te han enviado', '<textarea id="b-link" rows="4" autocomplete="off" spellcheck="false" class="w-full bg-card border border-white/20 rounded-xl p-3 text-base text-white"></textarea>')}
         <button onclick="receivePlan(document.getElementById('b-link').value)" class="${BIG}">Ver programación</button>`);
+    }
+
+    // =========================================================================
+    // MODIFICAR UNA PROGRAMACIÓN INCLUIDA: se copia una semana a una programación propia y se abre en el editor.
+    // Las tuyas repiten los mismos días cada semana; lo que no cabe en ese formato (%, pirámides) queda en la nota.
+    // =========================================================================
+    let copyFrom = null;
+    function defFrom(ex) {
+      if (ex.def) return Object.assign({}, ex.def, { id: '' });
+      const base = { name: ex.name, mv: movesOf(ex), yt: ex.yt || '', info: ex.info }, original = `Original: ${niceRx(ex.rx)}`;
+      if (ex.laps) return Object.assign(base, { kind: 'laps', sets: ex.laps.length, dist: ex.laps[0].d, lapRest: ex.laps[0].rest, load: !!ex.load, kg: ex.kg, note: ex.laps.some((l, i) => l.d !== ex.laps[0].d || (i < ex.laps.length - 1 && l.rest !== ex.laps[0].rest)) ? original : '' });
+      if (ex.mode !== 'bodybuilding') return Object.assign(base, { kind: 'wod', text: ex.rx });
+      const plan = getSetPlan(ex), main = plan[0].rows.filter(r => /^\d+$/.test(r.label)), targets = [...new Set(main.map(r => r.target))], rir = ex.rx.match(/RIR (\d)(?!-)/), partReps = new Set(plan.map(p => p.rows[0].target));
+      const lost = /%/.test(ex.rx) || targets.length > 1 || partReps.size > 1 || (ex.sets && ex.sets.some(k => k.kind !== 'S')) || plan[0].rows.some(r => /^RP/.test(r.label)) || /[a-z]{3,}/i.test(ex.rx.replace(/Rest|RIR|max|reps?|series/gi, ''));
+      return Object.assign(base, {
+        kind: 'sets', sets: main.length, reps: ex.sets ? main[main.length - 1].target : targets.length > 1 ? `${targets[0]}-${targets[targets.length - 1]}` : targets[0], rir: ex.sets || ex.parts ? 1 : rir ? rir[1] : null,
+        rest: restSeconds(ex) || 90, drops: plan[0].rows.filter(r => /^DS/.test(r.label)).length, parts: plan.length > 1 ? plan.map(p => p.name.replace(/^C\d · /, '')) : null, note: lost ? original : ''
+      });
+    }
+    function openCopy(id, week) { copyFrom = { id, week: week || 1 }; openGenerator('copy'); }
+    function setCopyWeek(w) { copyFrom.week = +w; renderBuilder(); }
+    function copyHtml() {
+      const { id, week } = copyFrom, open = PROGRAMS[id].open, label = PROGRAMS[id].label;
+      return bHead(bBack('closeBuilder()', 'Cerrar'), 'Modificar', '') + bBody(`
+        <div><h3 class="text-white">${esc(label)}</h3><p class="text-base text-gray-200 mt-1">Se crea una copia tuya que puedes cambiar entera: días, ejercicios, series, repeticiones y descansos. La original se queda como está.</p></div>
+        ${open ? '' : `<div class="space-y-2"><p class="text-base font-bold text-white">¿Qué semana copio?</p>${segment([1, 2, 3, 4].map(w => [w, `Sem ${w}`]), week, 'setCopyWeek')}<p class="text-sm text-gray-300">Tu copia repetirá esa semana. En la original cambian los porcentajes y las series de una semana a otra; el dato de la semana elegida queda en la nota de cada ejercicio.</p></div>`}
+        ${readDraft() ? '<p class="text-base text-ok">Tienes un borrador sin guardar. Si sigues, se sustituye por esta copia.</p>' : ''}
+        <button onclick="startCopy()" class="${BIG} !h-[60px] !text-xl">Crear mi copia</button>
+        <p class="text-sm text-gray-300">Los pesos de la última vez te saldrán también en la copia.</p>`);
+    }
+    function startCopy() {
+      const { id, week } = copyFrom, label = `Mi ${PROGRAMS[id].label.replace('Mesociclo', 'Meso')}`, names = new Set(appState.programs.filter(p => !p.archived).map(p => p.name));
+      let name = label;
+      for (let i = 2; names.has(name); i++) name = `${label} (${i})`;
+      dropDraft();
+      const days = sessionCodes(id).map(s => { const meta = getMeta(id, s); return { name: meta.name, type: meta.type, ex: getSession(id, week, s).map(defFrom) }; });
+      draft = Object.assign(cleanProgram({ id: newId('P'), name, weeks: 0, at: 0, days }), { n: Math.min(MAX_DAYS, days.length) });
+      bView = 'program'; bDay = 0; bAsk = '';
+      renderBuilder(true);
     }
 
     // =========================================================================
