@@ -3313,7 +3313,7 @@ input[type=number]::-webkit-inner-spin-button{
       document.getElementById('week-selector').innerHTML = step(-1, 'Semana anterior', 'M15 19l-7-7 7-7', currentWeek === 1) +
         `<span class="flex-1 text-center text-base font-bold text-white" aria-live="polite">Semana ${currentWeek}${max < 99 ? `<span class="text-gray-400 font-medium"> de ${max}</span>` : ''}</span>` +
         step(1, 'Semana siguiente', 'M9 5l7 7-7 7', currentWeek === max) +
-        (PROGRAMS[currentMeso].custom ? planIcon(`openBuilder('${currentMeso}')`, 'Editar programación', ICON_EDIT) : planIcon(`openCopy('${currentMeso}', ${currentWeek})`, 'Copiar programación', ICON_COPY));
+        (PROGRAMS[currentMeso].custom ? planIcon(`openBuilder('${currentMeso}')`, 'Editar programación', ICON_EDIT) : planIcon(`openCopy('${currentMeso}', ${currentWeek}, true)`, 'Editar programación', ICON_EDIT));
     }
 
     const SHORT_NAME = { bodybuilding: 'Fuerza', conditioning: 'Cond.', power: 'Power', hyrox: 'Hyrox' };
@@ -6378,7 +6378,7 @@ input[type=number]::-webkit-inner-spin-button{
         <div class="mt-2 divide-y divide-white/10">${planList().map(id => {
           const on = isActive(id), own = !BUILTIN[id], p = own && appState.programs.find(x => x.id === id), text = own ? `${p.days.length} ${p.days.length === 1 ? 'día' : 'días'} · creada por ti` : BUILTIN[id];
           return `<div class="py-3"><button role="switch" aria-checked="${on}" onclick="togglePlan('${id}')" class="w-full min-h-[2.75rem] flex items-center justify-between gap-3 text-left"><span class="min-w-0"><span class="block text-base font-bold text-white">${esc(PROGRAMS[id].label)}</span><span class="block text-[13px] text-gray-300">${text}</span></span><span class="shrink-0 w-14 h-8 rounded-full p-1 border ${on ? 'bg-act border-act' : 'bg-white/10 border-white/40'}"><span class="block w-5 h-5 rounded-full ${on ? 'bg-gray-950 ml-auto' : 'bg-white/60'}" style="margin-top:1px"></span></span></button>
-            <div class="flex gap-2 mt-1.5">${own ? planIcon(`openBuilder('${id}')`, `Editar ${esc(PROGRAMS[id].label)}`, ICON_EDIT) : ''}${planIcon(own ? `duplicatePlan('${id}')` : `openCopy('${id}')`, `Copiar ${esc(PROGRAMS[id].label)}`, ICON_COPY)}${planIcon(`openShare('${id}')`, `Compartir ${esc(PROGRAMS[id].label)}`, ICON_SHARE)}</div></div>`;
+            <div class="flex gap-2 mt-1.5">${planIcon(own ? `openBuilder('${id}')` : `openCopy('${id}', 1, true)`, `Editar ${esc(PROGRAMS[id].label)}`, ICON_EDIT)}${planIcon(own ? `duplicatePlan('${id}')` : `openCopy('${id}')`, `Copiar ${esc(PROGRAMS[id].label)}`, ICON_COPY)}${planIcon(`openShare('${id}')`, `Compartir ${esc(PROGRAMS[id].label)}`, ICON_SHARE)}</div></div>`;
         }).join('')}</div>
         <button onclick="openBuilder()" class="${BIG} mt-3">Crear un plan</button><button onclick="openGenerator('paste')" class="${ACTION} w-full mt-2">Añadir con un enlace</button></div>`;
     }
@@ -6988,24 +6988,38 @@ input[type=number]::-webkit-inner-spin-button{
         rest: restSeconds(ex) || 90, drops: plan[0].rows.filter(r => /^DS/.test(r.label)).length, parts: plan.length > 1 ? plan.map(p => p.name.replace(/^C\d · /, '')) : null, note: lost ? original : ''
       });
     }
-    function openCopy(id, week) { copyFrom = { id, week: week || 1 }; openGenerator('copy'); }
+    function openCopy(id, week, edit) { copyFrom = { id, week: week || 1, edit: !!edit }; openGenerator('copy'); }
     function setCopyWeek(w) { copyFrom.week = +w; renderBuilder(); }
     function copyHtml() {
-      const { id, week } = copyFrom, open = PROGRAMS[id].open, label = PROGRAMS[id].label;
-      return bHead(bBack('closeBuilder()', 'Cerrar'), 'Copiar', '') + bBody(`
-        <div><h3 class="text-white">${esc(label)}</h3><p class="text-base text-gray-200 mt-1">Se crea una copia tuya que puedes cambiar entera: días, ejercicios, series, repeticiones y descansos. La original se queda como está.</p></div>
+      const { id, week, edit } = copyFrom, open = PROGRAMS[id].open, label = PROGRAMS[id].label;
+      return bHead(bBack('closeBuilder()', 'Cerrar'), edit ? 'Editar' : 'Copiar', '') + bBody(`
+        <div><h3 class="text-white">${esc(label)}</h3><p class="text-base text-gray-200 mt-1">${edit ? 'Esta programación viene con la app, así que los cambios se guardan en una copia tuya. Puedes cambiarlo todo, y la original se queda como está.' : 'Se guarda una copia en tus programaciones. La original se queda como está.'}</p></div>
         ${open ? '' : `<div class="space-y-2"><p class="text-base font-bold text-white">¿Qué semana copio?</p>${segment([1, 2, 3, 4].map(w => [w, `Sem ${w}`]), week, 'setCopyWeek')}<p class="text-sm text-gray-300">Tu copia repetirá esa semana. En la original cambian los porcentajes y las series de una semana a otra; el dato de la semana elegida queda en la nota de cada ejercicio.</p></div>`}
-        ${readDraft() ? '<p class="text-base text-ok">Tienes un borrador sin guardar. Si sigues, se sustituye por esta copia.</p>' : ''}
-        <button onclick="startCopy()" class="${BIG} !h-[60px] !text-xl">Crear mi copia</button>
+        ${edit && readDraft() ? '<p class="text-base text-ok">Tienes un borrador sin guardar. Si sigues, se sustituye por esta copia.</p>' : ''}
+        <button onclick="startCopy()" class="${BIG} !h-[60px] !text-xl">${edit ? 'Empezar a editar' : 'Copiar'}</button>
         <p class="text-sm text-gray-300">Los pesos de la última vez te saldrán también en la copia.</p>`);
     }
     function startCopy() {
-      const { id, week } = copyFrom, label = `Mi ${PROGRAMS[id].label.replace('Mesociclo', 'Meso')}`, names = new Set(appState.programs.filter(p => !p.archived).map(p => p.name));
+      const { id, week, edit } = copyFrom, label = `Mi ${PROGRAMS[id].label.replace('Mesociclo', 'Meso')}`, names = new Set(appState.programs.filter(p => !p.archived).map(p => p.name));
       let name = label;
       for (let i = 2; names.has(name); i++) name = `${label} (${i})`;
-      dropDraft();
       const days = sessionCodes(id).map(s => { const meta = getMeta(id, s); return { name: meta.name, type: meta.type, ex: getSession(id, week, s).map(defFrom) }; });
-      draft = Object.assign(cleanProgram({ id: newId('P'), name, weeks: 0, at: 0, days }), { n: Math.min(MAX_DAYS, days.length) });
+      const copy = cleanProgram({ id: newId('P'), name, weeks: 0, at: Date.now(), days });
+      if (!edit) {
+        const idle = noPlan();
+        appState.programs.push(copy);
+        appState.visible[copy.id] = true;
+        installPrograms();
+        if (idle) moveToActive();
+        saveState();
+        closeBuilder();
+        renderAllWorkouts();
+        if (activeTab === 'body') renderBody();
+        showToast(`${copy.name} creada`, { label: 'Editar', fn: () => openBuilder(copy.id) });
+        return;
+      }
+      dropDraft();
+      draft = Object.assign(copy, { n: Math.min(MAX_DAYS, days.length) });
       bView = 'program'; bDay = 0; bAsk = '';
       renderBuilder(true);
     }
