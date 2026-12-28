@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Viva Program</title>
+  <title>Vprogram</title>
   <meta name="description" content="Diario de entrenamiento: tus propias programaciones, preparación Hyrox y registro por serie, animaciones, descansos y estadísticas." />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="apple-touch-icon" href="logo-180.png" />
   <meta name="theme-color" content="#121A2B" />
   <script>
     // Antes de pintar, para que no parpadee
     try { if (localStorage.getItem('vivagym_tema') === 'claro') { document.documentElement.classList.remove('dark'); document.querySelector('meta[name="theme-color"]').content = '#EDF1F7'; } } catch (e) {}
   </script>
-  <meta name="apple-mobile-web-app-title" content="Viva Program" />
+  <meta name="apple-mobile-web-app-title" content="Vprogram" />
   <!-- Inline SVG Favicon: Geometric Dumbbell + Lightning -->
-  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="logo-192.png" />
   <link rel="preload" href="fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Chart.js CDN -->
@@ -2281,7 +2281,7 @@ input[type=number]::-webkit-inner-spin-button{
   <!-- Header -->
   <header class="relative z-10" style="padding-top:env(safe-area-inset-top)">
     <div class="max-w-2xl mx-auto px-3 sm:px-4 pt-1 flex items-center justify-between gap-3">
-      <p id="head-text" class="min-w-0 truncate font-cond font-bold text-2xl text-white">Viva Program</p>
+      <div class="flex items-center gap-2 min-w-0"><img src="logo-96.webp" alt="" width="34" height="34" class="rounded-lg shrink-0" /><p id="head-text" class="min-w-0 truncate font-cond font-bold text-2xl text-white">Vprogram</p></div>
       <button id="theme-btn" onclick="toggleTheme()" class="w-11 h-11 -mr-1 shrink-0 rounded-xl text-white flex items-center justify-center"></button>
     </div>
   </header>
@@ -3144,7 +3144,7 @@ input[type=number]::-webkit-inner-spin-button{
     function downloadBackup() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(appState)], { type: 'application/json' }));
-      a.download = `viva-program-copia-${localDate()}.json`;
+      a.download = `vprogram-copia-${localDate()}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       appState.lastBackup = Date.now();
