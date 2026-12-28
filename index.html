@@ -7,18 +7,18 @@
   <meta name="description" content="Diario de entrenamiento: tus propias programaciones, preparación Hyrox y registro por serie, animaciones, descansos y estadísticas." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-180.png" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#121A2B" />
   <script>
     // Antes de pintar, para que no parpadee
-    try { if (localStorage.getItem('vivagym_tema') === 'claro') { document.documentElement.classList.remove('dark'); document.querySelector('meta[name="theme-color"]').content = '#f3f4f6'; } } catch (e) {}
+    try { if (localStorage.getItem('vivagym_tema') === 'claro') { document.documentElement.classList.remove('dark'); document.querySelector('meta[name="theme-color"]').content = '#EDF1F7'; } } catch (e) {}
   </script>
   <meta name="apple-mobile-web-app-title" content="Vivagym" />
   <!-- Inline SVG Favicon: Geometric Dumbbell + Lightning -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f1115'/%3E%3Crect x='6' y='24' width='8' height='16' rx='3' fill='%2322d3ee'/%3E%3Crect x='50' y='24' width='8' height='16' rx='3' fill='%2322d3ee'/%3E%3Crect x='14' y='19' width='7' height='26' rx='3' fill='%23a3e635'/%3E%3Crect x='43' y='19' width='7' height='26' rx='3' fill='%23a3e635'/%3E%3Crect x='21' y='29' width='22' height='6' rx='2' fill='%23e5e7eb'/%3E%3Cpath d='M35 12L23 34h8l-2 18 12-22h-8l2-18z' fill='%23a3e635' stroke='%230f1115' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="preload" href="fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Chart.js CDN -->
+  <script src="chart.umd.js"></script>
   <!-- Utilidades de Tailwind ya compiladas -->
   <style>
 *, ::before, ::after {
@@ -660,12 +660,28 @@ video {
   bottom: 0.125rem;
 }
 
+.left-0 {
+  left: 0px;
+}
+
 .left-1 {
   left: 0.25rem;
 }
 
 .left-1\/2 {
   left: 50%;
+}
+
+.left-\[52px\] {
+  left: 52px;
+}
+
+.left-\[66px\] {
+  left: 66px;
+}
+
+.right-0 {
+  right: 0px;
 }
 
 .right-1 {
@@ -676,8 +692,16 @@ video {
   right: 0.5rem;
 }
 
+.right-3 {
+  right: 0.75rem;
+}
+
 .top-0 {
   top: 0px;
+}
+
+.top-1 {
+  top: 0.25rem;
 }
 
 .top-2 {
@@ -704,9 +728,19 @@ video {
   grid-column: span 2 / span 2;
 }
 
+.-mx-2 {
+  margin-left: -0.5rem;
+  margin-right: -0.5rem;
+}
+
 .-mx-3 {
   margin-left: -0.75rem;
   margin-right: -0.75rem;
+}
+
+.-mx-4 {
+  margin-left: -1rem;
+  margin-right: -1rem;
 }
 
 .-my-2 {
@@ -734,6 +768,10 @@ video {
 
 .-mr-2 {
   margin-right: -0.5rem;
+}
+
+.-mt-px {
+  margin-top: -1px;
 }
 
 .mb-1 {
@@ -784,6 +822,10 @@ video {
   margin-top: 0.75rem;
 }
 
+.mt-3\.5 {
+  margin-top: 0.875rem;
+}
+
 .mt-4 {
   margin-top: 1rem;
 }
@@ -816,12 +858,24 @@ video {
   display: none;
 }
 
+.aspect-square {
+  aspect-ratio: 1 / 1;
+}
+
+.\!h-\[60px\] {
+  height: 60px !important;
+}
+
 .\!h-auto {
   height: auto !important;
 }
 
 .h-1\.5 {
   height: 0.375rem;
+}
+
+.h-10 {
+  height: 2.5rem;
 }
 
 .h-11 {
@@ -840,12 +894,12 @@ video {
   height: 0.5rem;
 }
 
-.h-2\.5 {
-  height: 0.625rem;
-}
-
 .h-3 {
   height: 0.75rem;
+}
+
+.h-32 {
+  height: 8rem;
 }
 
 .h-4 {
@@ -868,10 +922,6 @@ video {
   height: 2rem;
 }
 
-.h-9 {
-  height: 2.25rem;
-}
-
 .h-\[190px\] {
   height: 190px;
 }
@@ -884,8 +934,20 @@ video {
   height: 220px;
 }
 
+.h-\[22px\] {
+  height: 22px;
+}
+
+.h-\[90px\] {
+  height: 90px;
+}
+
 .h-full {
   height: 100%;
+}
+
+.min-h-\[2\.75em\] {
+  min-height: 2.75em;
 }
 
 .min-h-\[2\.75rem\] {
@@ -908,12 +970,12 @@ video {
   min-height: 3rem;
 }
 
-.min-h-screen {
-  min-height: 100vh;
+.min-h-full {
+  min-height: 100%;
 }
 
-.w-1\.5 {
-  width: 0.375rem;
+.min-h-screen {
+  min-height: 100vh;
 }
 
 .w-11 {
@@ -932,8 +994,12 @@ video {
   width: 0.5rem;
 }
 
-.w-2\.5 {
-  width: 0.625rem;
+.w-3\.5 {
+  width: 0.875rem;
+}
+
+.w-32 {
+  width: 8rem;
 }
 
 .w-4 {
@@ -952,8 +1018,8 @@ video {
   width: 1.75rem;
 }
 
-.w-9 {
-  width: 2.25rem;
+.w-\[18\%\] {
+  width: 18%;
 }
 
 .w-full {
@@ -979,6 +1045,14 @@ video {
 
 .max-w-6xl {
   max-width: 72rem;
+}
+
+.max-w-\[46px\] {
+  max-width: 46px;
+}
+
+.max-w-\[52px\] {
+  max-width: 52px;
 }
 
 .max-w-\[calc\(100vw-1\.5rem\)\] {
@@ -1023,16 +1097,6 @@ video {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
-@keyframes pulse {
-  50% {
-    opacity: .5;
-  }
-}
-
-.animate-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
 .cursor-pointer {
   cursor: pointer;
 }
@@ -1065,6 +1129,10 @@ video {
 
 .grid-cols-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .grid-cols-7 {
@@ -1123,6 +1191,10 @@ video {
   align-items: stretch;
 }
 
+.justify-start {
+  justify-content: flex-start;
+}
+
 .justify-end {
   justify-content: flex-end;
 }
@@ -1133,6 +1205,10 @@ video {
 
 .justify-between {
   justify-content: space-between;
+}
+
+.justify-items-center {
+  justify-items: center;
 }
 
 .\!gap-0 {
@@ -1163,6 +1239,10 @@ video {
   gap: 0.75rem;
 }
 
+.gap-5 {
+  gap: 1.25rem;
+}
+
 .gap-x-1\.5 {
   -moz-column-gap: 0.375rem;
        column-gap: 0.375rem;
@@ -1171,6 +1251,10 @@ video {
 .gap-x-2 {
   -moz-column-gap: 0.5rem;
        column-gap: 0.5rem;
+}
+
+.gap-y-1\.5 {
+  row-gap: 0.375rem;
 }
 
 .gap-y-2 {
@@ -1219,6 +1303,12 @@ video {
   margin-bottom: calc(1.25rem * var(--tw-space-y-reverse));
 }
 
+.space-y-7 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(1.75rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(1.75rem * var(--tw-space-y-reverse));
+}
+
 .divide-y > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-y-reverse: 0;
   border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
@@ -1227,6 +1317,10 @@ video {
 
 .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
   border-color: rgb(var(--c-ink) / 0.1);
+}
+
+.divide-white\/15 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgb(var(--c-ink) / 0.15);
 }
 
 .overflow-hidden {
@@ -1260,7 +1354,7 @@ video {
 }
 
 .rounded-2xl {
-  border-radius: 1rem;
+  border-radius: 12px;
 }
 
 .rounded-full {
@@ -1268,7 +1362,7 @@ video {
 }
 
 .rounded-lg {
-  border-radius: 0.5rem;
+  border-radius: 6px;
 }
 
 .rounded-md {
@@ -1276,7 +1370,12 @@ video {
 }
 
 .rounded-xl {
-  border-radius: 0.75rem;
+  border-radius: 8px;
+}
+
+.rounded-r {
+  border-top-right-radius: 0.25rem;
+  border-bottom-right-radius: 0.25rem;
 }
 
 .border {
@@ -1287,63 +1386,57 @@ video {
   border-width: 2px;
 }
 
+.border-y {
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.border-y-2 {
+  border-top-width: 2px;
+  border-bottom-width: 2px;
+}
+
 .border-b {
   border-bottom-width: 1px;
+}
+
+.border-b-2 {
+  border-bottom-width: 2px;
 }
 
 .border-t {
   border-top-width: 1px;
 }
 
+.border-t-2 {
+  border-top-width: 2px;
+}
+
 .border-dashed {
   border-style: dashed;
 }
 
-.\!border-orangeAccent\/60 {
-  border-color: rgb(var(--c-orange) / 0.6) !important;
-}
-
-.border-cyanAccent {
+.border-act {
   --tw-border-opacity: 1;
-  border-color: rgb(var(--c-cyan) / var(--tw-border-opacity, 1));
+  border-color: rgb(var(--c-act) / var(--tw-border-opacity, 1));
 }
 
-.border-cyanAccent\/30 {
-  border-color: rgb(var(--c-cyan) / 0.3);
+.border-gray-400\/60 {
+  border-color: rgb(var(--c-muted) / 0.6);
 }
 
-.border-cyanAccent\/60 {
-  border-color: rgb(var(--c-cyan) / 0.6);
-}
-
-.border-limeAccent {
+.border-onact {
   --tw-border-opacity: 1;
-  border-color: rgb(var(--c-lime) / var(--tw-border-opacity, 1));
-}
-
-.border-limeAccent\/30 {
-  border-color: rgb(var(--c-lime) / 0.3);
-}
-
-.border-limeAccent\/50 {
-  border-color: rgb(var(--c-lime) / 0.5);
-}
-
-.border-orangeAccent\/30 {
-  border-color: rgb(var(--c-orange) / 0.3);
-}
-
-.border-purpleAccent\/30 {
-  border-color: rgb(var(--c-purple) / 0.3);
-}
-
-.border-purpleAccent\/60 {
-  border-color: rgb(var(--c-purple) / 0.6);
+  border-color: rgb(var(--c-onact) / var(--tw-border-opacity, 1));
 }
 
 .border-red-400 {
   --tw-border-opacity: 1;
   border-color: rgb(var(--c-danger) / var(--tw-border-opacity, 1));
+}
+
+.border-transparent {
+  border-color: transparent;
 }
 
 .border-white\/10 {
@@ -1358,6 +1451,10 @@ video {
   border-color: rgb(var(--c-ink) / 0.2);
 }
 
+.border-white\/25 {
+  border-color: rgb(var(--c-ink) / 0.25);
+}
+
 .border-white\/30 {
   border-color: rgb(var(--c-ink) / 0.3);
 }
@@ -1370,8 +1467,9 @@ video {
   border-color: rgb(var(--c-ink) / 0.05);
 }
 
-.border-white\/50 {
-  border-color: rgb(var(--c-ink) / 0.5);
+.bg-\[\#0E1524\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(14 21 36 / var(--tw-bg-opacity, 1));
 }
 
 .bg-\[\#0a0c10\] {
@@ -1379,17 +1477,14 @@ video {
   background-color: rgb(10 12 16 / var(--tw-bg-opacity, 1));
 }
 
+.bg-act {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--c-act) / var(--tw-bg-opacity, 1));
+}
+
 .bg-bg {
   --tw-bg-opacity: 1;
   background-color: rgb(var(--c-bg) / var(--tw-bg-opacity, 1));
-}
-
-.bg-bg\/30 {
-  background-color: rgb(var(--c-bg) / 0.3);
-}
-
-.bg-bg\/60 {
-  background-color: rgb(var(--c-bg) / 0.6);
 }
 
 .bg-bg\/70 {
@@ -1398,6 +1493,11 @@ video {
 
 .bg-black\/80 {
   background-color: rgb(0 0 0 / 0.8);
+}
+
+.bg-btn {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--c-btn) / var(--tw-bg-opacity, 1));
 }
 
 .bg-card {
@@ -1410,17 +1510,9 @@ video {
   background-color: rgb(var(--c-cyan) / var(--tw-bg-opacity, 1));
 }
 
-.bg-cyanAccent\/10 {
-  background-color: rgb(var(--c-cyan) / 0.1);
-}
-
-.bg-cyanAccent\/15 {
-  background-color: rgb(var(--c-cyan) / 0.15);
-}
-
 .bg-gray-950 {
   --tw-bg-opacity: 1;
-  background-color: rgb(var(--c-onaccent) / var(--tw-bg-opacity, 1));
+  background-color: rgb(var(--c-onact) / var(--tw-bg-opacity, 1));
 }
 
 .bg-limeAccent {
@@ -1428,8 +1520,13 @@ video {
   background-color: rgb(var(--c-lime) / var(--tw-bg-opacity, 1));
 }
 
-.bg-limeAccent\/15 {
-  background-color: rgb(var(--c-lime) / 0.15);
+.bg-onact {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--c-onact) / var(--tw-bg-opacity, 1));
+}
+
+.bg-onact\/20 {
+  background-color: rgb(var(--c-onact) / 0.2);
 }
 
 .bg-orangeAccent {
@@ -1437,21 +1534,9 @@ video {
   background-color: rgb(var(--c-orange) / var(--tw-bg-opacity, 1));
 }
 
-.bg-orangeAccent\/15 {
-  background-color: rgb(var(--c-orange) / 0.15);
-}
-
 .bg-purpleAccent {
   --tw-bg-opacity: 1;
   background-color: rgb(var(--c-purple) / var(--tw-bg-opacity, 1));
-}
-
-.bg-purpleAccent\/10 {
-  background-color: rgb(var(--c-purple) / 0.1);
-}
-
-.bg-purpleAccent\/20 {
-  background-color: rgb(var(--c-purple) / 0.2);
 }
 
 .bg-raised {
@@ -1461,7 +1546,21 @@ video {
 
 .bg-red-600 {
   --tw-bg-opacity: 1;
-  background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
+  background-color: rgb(196 40 43 / var(--tw-bg-opacity, 1));
+}
+
+.bg-steel {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--c-steel) / var(--tw-bg-opacity, 1));
+}
+
+.bg-transparent {
+  background-color: transparent;
+}
+
+.bg-white {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--c-ink) / var(--tw-bg-opacity, 1));
 }
 
 .bg-white\/10 {
@@ -1482,6 +1581,10 @@ video {
 
 .fill-current {
   fill: currentColor;
+}
+
+.p-0 {
+  padding: 0px;
 }
 
 .p-1 {
@@ -1589,8 +1692,17 @@ video {
   padding-bottom: 1rem;
 }
 
+.py-6 {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
 .pb-1 {
   padding-bottom: 0.25rem;
+}
+
+.pb-2 {
+  padding-bottom: 0.5rem;
 }
 
 .pb-3 {
@@ -1613,8 +1725,20 @@ video {
   padding-left: 1rem;
 }
 
+.pl-\[70px\] {
+  padding-left: 70px;
+}
+
 .pr-2 {
   padding-right: 0.5rem;
+}
+
+.pr-2\.5 {
+  padding-right: 0.625rem;
+}
+
+.pr-7 {
+  padding-right: 1.75rem;
 }
 
 .pr-8 {
@@ -1653,6 +1777,27 @@ video {
   text-align: right;
 }
 
+.font-cond {
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+.\!text-\[32px\] {
+  font-size: 32px !important;
+}
+
+.\!text-\[38px\] {
+  font-size: 38px !important;
+}
+
+.\!text-\[42px\] {
+  font-size: 42px !important;
+}
+
+.\!text-xl {
+  font-size: 1.25rem !important;
+  line-height: 1.75rem !important;
+}
+
 .text-2xl {
   font-size: 1.5rem;
   line-height: 2rem;
@@ -1676,8 +1821,32 @@ video {
   font-size: 13px;
 }
 
-.text-\[9px\] {
-  font-size: 9px;
+.text-\[26px\] {
+  font-size: 26px;
+}
+
+.text-\[30px\] {
+  font-size: 30px;
+}
+
+.text-\[32px\] {
+  font-size: 32px;
+}
+
+.text-\[34px\] {
+  font-size: 34px;
+}
+
+.text-\[44px\] {
+  font-size: 44px;
+}
+
+.text-\[64px\] {
+  font-size: 64px;
+}
+
+.text-\[76px\] {
+  font-size: 76px;
 }
 
 .text-base {
@@ -1693,6 +1862,11 @@ video {
 .text-sm {
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+
+.text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
 }
 
 .font-black {
@@ -1719,13 +1893,21 @@ video {
   text-transform: uppercase;
 }
 
-.capitalize {
-  text-transform: capitalize;
-}
-
 .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
+}
+
+.\!leading-none {
+  line-height: 1 !important;
+}
+
+.leading-\[0\.9\] {
+  line-height: 0.9;
+}
+
+.leading-\[1\.02\] {
+  line-height: 1.02;
 }
 
 .leading-none {
@@ -1744,14 +1926,6 @@ video {
   line-height: 1.25;
 }
 
-.tracking-tight {
-  letter-spacing: -0.025em;
-}
-
-.tracking-wider {
-  letter-spacing: 0.05em;
-}
-
 .text-\[\#d1d5db\] {
   --tw-text-opacity: 1;
   color: rgb(209 213 219 / var(--tw-text-opacity, 1));
@@ -1762,9 +1936,9 @@ video {
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
 
-.text-cyanAccent {
+.text-bg {
   --tw-text-opacity: 1;
-  color: rgb(var(--c-cyan) / var(--tw-text-opacity, 1));
+  color: rgb(var(--c-bg) / var(--tw-text-opacity, 1));
 }
 
 .text-gray-100 {
@@ -1789,22 +1963,17 @@ video {
 
 .text-gray-950 {
   --tw-text-opacity: 1;
-  color: rgb(var(--c-onaccent) / var(--tw-text-opacity, 1));
+  color: rgb(var(--c-onact) / var(--tw-text-opacity, 1));
 }
 
-.text-limeAccent {
+.text-ok {
   --tw-text-opacity: 1;
-  color: rgb(var(--c-lime) / var(--tw-text-opacity, 1));
+  color: rgb(var(--c-ok) / var(--tw-text-opacity, 1));
 }
 
-.text-orangeAccent {
+.text-onact {
   --tw-text-opacity: 1;
-  color: rgb(var(--c-orange) / var(--tw-text-opacity, 1));
-}
-
-.text-purpleAccent {
-  --tw-text-opacity: 1;
-  color: rgb(var(--c-purple) / var(--tw-text-opacity, 1));
+  color: rgb(var(--c-onact) / var(--tw-text-opacity, 1));
 }
 
 .text-red-400 {
@@ -1834,25 +2003,24 @@ video {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.opacity-40 {
-  opacity: 0.4;
-}
-
 .shadow-2xl {
   --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
-.shadow-lg {
-  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+.outline {
+  outline-style: solid;
 }
 
-.shadow-limeAccent\/20 {
-  --tw-shadow-color: rgb(var(--c-lime) / 0.2);
-  --tw-shadow: var(--tw-shadow-colored);
+.ring-2 {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+
+.ring-white\/40 {
+  --tw-ring-color: rgb(var(--c-ink) / 0.4);
 }
 
 .blur {
@@ -1905,6 +2073,10 @@ input[type=number]::-webkit-inner-spin-button{
   margin:0
 }
 
+.first-letter\:uppercase::first-letter {
+  text-transform: uppercase;
+}
+
 .placeholder\:font-normal::-moz-placeholder {
   font-weight: 400;
 }
@@ -1927,23 +2099,6 @@ input[type=number]::-webkit-inner-spin-button{
   padding-top: 0px;
 }
 
-.hover\:border-limeAccent\/50:hover {
-  border-color: rgb(var(--c-lime) / 0.5);
-}
-
-.hover\:border-limeAccent\/60:hover {
-  border-color: rgb(var(--c-lime) / 0.6);
-}
-
-.hover\:border-white\/20:hover {
-  border-color: rgb(var(--c-ink) / 0.2);
-}
-
-.hover\:bg-red-500:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(239 68 68 / var(--tw-bg-opacity, 1));
-}
-
 .hover\:bg-white\/10:hover {
   background-color: rgb(var(--c-ink) / 0.1);
 }
@@ -1957,13 +2112,14 @@ input[type=number]::-webkit-inner-spin-button{
   color: rgb(var(--c-ink) / var(--tw-text-opacity, 1));
 }
 
-.hover\:opacity-90:hover {
-  opacity: 0.9;
+.focus\:border-act:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(var(--c-act) / var(--tw-border-opacity, 1));
 }
 
-.focus\:border-limeAccent:focus {
+.focus\:border-white:focus {
   --tw-border-opacity: 1;
-  border-color: rgb(var(--c-lime) / var(--tw-border-opacity, 1));
+  border-color: rgb(var(--c-ink) / var(--tw-border-opacity, 1));
 }
 
 .focus\:border-white\/70:focus {
@@ -1973,12 +2129,6 @@ input[type=number]::-webkit-inner-spin-button{
 .focus\:outline-none:focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
-}
-
-.active\:scale-95:active {
-  --tw-scale-x: .95;
-  --tw-scale-y: .95;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
 .disabled\:opacity-30:disabled {
@@ -2001,12 +2151,9 @@ input[type=number]::-webkit-inner-spin-button{
 }
 
 @media (min-width: 640px) {
-  .sm\:inline {
-    display: inline;
-  }
-
-  .sm\:h-20 {
-    height: 5rem;
+  .sm\:mx-0 {
+    margin-left: 0px;
+    margin-right: 0px;
   }
 
   .sm\:h-\[210px\] {
@@ -2015,18 +2162,6 @@ input[type=number]::-webkit-inner-spin-button{
 
   .sm\:flex-none {
     flex: none;
-  }
-
-  .sm\:gap-2 {
-    gap: 0.5rem;
-  }
-
-  .sm\:gap-4 {
-    gap: 1rem;
-  }
-
-  .sm\:p-2 {
-    padding: 0.5rem;
   }
 
   .sm\:p-4 {
@@ -2063,27 +2198,34 @@ input[type=number]::-webkit-inner-spin-button{
 }
 
   </style>
-  <!-- Chart.js CDN -->
-  <script src="chart.umd.js"></script>
   <style>
     /* Colores de cada modo (R G B). Los textos «accent» se oscurecen en claro para que se lean. */
+    @font-face { font-family: 'Barlow'; font-weight: 400 500; font-display: swap; src: url(fonts/barlow-500.woff2) format('woff2'); }
+    @font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format('woff2'); }
+    @font-face { font-family: 'Barlow'; font-weight: 700 900; font-display: swap; src: url(fonts/barlow-700.woff2) format('woff2'); }
+    @font-face { font-family: 'Barlow Condensed'; font-weight: 600 900; font-display: swap; src: url(fonts/barlow-condensed-700.woff2) format('woff2'); }
+    /* lime, cyan, orange y purple son los discos de fuerza, resistencia, power e Hyrox; act es el botón principal */
     :root {
       color-scheme: light;
-      --c-bg: 243 244 246; --c-card: 255 255 255; --c-hover: 249 250 251; --c-ink: 17 24 39; --c-raised: 255 255 255;
-      --c-g100: 17 24 39; --c-g200: 31 41 55; --c-g300: 55 65 81; --c-muted: 75 85 99; --c-onaccent: 255 255 255;
-      --c-lime: 63 110 12; --c-cyan: 12 95 117; --c-orange: 194 65 12; --c-purple: 126 34 206; --c-danger: 185 28 28;
+      --c-bg: 237 241 247; --c-card: 255 255 255; --c-hover: 246 248 251; --c-ink: 18 26 43; --c-raised: 255 255 255; --c-btn: 221 228 239;
+      --c-g100: 18 26 43; --c-g200: 37 48 72; --c-g300: 62 75 101; --c-muted: 84 97 122; --c-steel: 148 160 182;
+      --c-act: 255 198 41; --c-onact: 18 26 43; --c-ok: 128 78 0; --c-line: 36 98 196; --c-danger: 176 28 32;
+      --c-lime: 196 40 43; --c-cyan: 36 98 196; --c-orange: 255 198 41; --c-purple: 18 26 43;
+      --c-onlime: 255 255 255; --c-oncyan: 255 255 255; --c-onorange: 18 26 43; --c-onpurple: 255 255 255;
     }
     :root.dark {
       color-scheme: dark;
-      --c-bg: 15 17 21; --c-card: 24 27 33; --c-hover: 31 35 43; --c-ink: 255 255 255; --c-raised: 35 40 51;
-      --c-g100: 243 244 246; --c-g200: 229 231 235; --c-g300: 209 213 219; --c-muted: 156 163 175; --c-onaccent: 3 7 18;
-      --c-lime: 163 230 53; --c-cyan: 34 211 238; --c-orange: 251 146 60; --c-purple: 192 132 252; --c-danger: 248 113 113;
+      --c-bg: 18 26 43; --c-card: 28 39 64; --c-hover: 35 48 77; --c-ink: 243 245 248; --c-raised: 43 56 83; --c-btn: 45 59 89;
+      --c-g100: 243 245 248; --c-g200: 222 228 238; --c-g300: 190 201 219; --c-muted: 164 177 200; --c-steel: 134 147 171;
+      --c-ok: 255 198 41; --c-line: 125 178 255; --c-danger: 255 138 138;
+      --c-lime: 211 44 47; --c-cyan: 45 113 220; --c-purple: 243 245 248; --c-onpurple: 18 26 43;
     }
     summary::-webkit-details-marker { display: none; }
     body {
       background-color: rgb(var(--c-bg));
       color: rgb(var(--c-g100));
-      font-family: 'Inter', sans-serif;
+      font-family: 'Barlow', sans-serif;
+      font-weight: 500;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
@@ -2091,11 +2233,29 @@ input[type=number]::-webkit-inner-spin-button{
     ::-webkit-scrollbar-track { background: rgb(var(--c-bg)); }
     ::-webkit-scrollbar-thumb { background: rgb(var(--c-ink) / 0.2); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgb(var(--c-ink) / 0.4); }
-    .fade-in { animation: fadeIn 0.25s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    /* El disco recién guardado entra en la barra */
+    .plate-in { animation: plateIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both; }
+    @keyframes plateIn { from { transform: translateX(110vw); } to { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .plate-in { animation: none; } }
+    /* Con la pantalla baja (barras del navegador), que quepan los botones */
+    @media (max-height: 740px) { #guide .g-next { display: none; } #guide .g-title { font-size: 26px; } #guide .g-num { height: 68px; font-size: 62px; } }
+    .plate-lime { background: rgb(var(--c-lime)); color: rgb(var(--c-onlime)); }
+    .plate-cyan { background: rgb(var(--c-cyan)); color: rgb(var(--c-oncyan)); }
+    .plate-orange { background: rgb(var(--c-orange)); color: rgb(var(--c-onorange)); }
+    .plate-purple { background: rgb(var(--c-purple)); color: rgb(var(--c-onpurple)); }
+    /* Títulos y cifras */
+    #content h2, #content h3, .font-black, #builder h2, #info-modal h3 { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0; }
+    #content h2, #info-modal h3 { font-size: 1.75rem; line-height: 1.1; }
+    #content h3, #builder h3 { font-size: 1.5rem; line-height: 1.15; }
+    .font-black.text-2xl { font-size: 2.125rem; line-height: 1.1; }
+    .font-black.text-3xl { font-size: 2.625rem; line-height: 1; }
+    .font-black.text-4xl { font-size: 3.5rem; line-height: 1; }
+    .font-black.text-lg { font-size: 1.5rem; line-height: 1.15; }
+    .font-black.text-base { font-size: 1.25rem; line-height: 1.2; }
+    .font-black.text-sm { font-size: 1.125rem; line-height: 1.2; }
+    #builder h2 { font-size: 1.5rem; }
+    main .text-\[13px\], #builder .text-\[13px\], #info-modal .text-\[13px\], #guide .text-\[13px\] { font-size: 14px; }
+    :focus-visible { outline: 3px solid rgb(var(--c-line)); outline-offset: 2px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -2103,42 +2263,25 @@ input[type=number]::-webkit-inner-spin-button{
 <body class="min-h-screen flex flex-col bg-bg text-gray-100 antialiased">
 
   <!-- Header -->
-  <header class="border-b border-white/10" style="padding-top:env(safe-area-inset-top)">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-1.5 flex items-center justify-between gap-3">
-      <!-- Brand Logo -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#181b21">
-          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="4" y="23" width="8" height="18" rx="3" fill="#22d3ee"/>
-            <rect x="52" y="23" width="8" height="18" rx="3" fill="#22d3ee"/>
-            <rect x="13" y="17" width="7" height="30" rx="3" fill="#a3e635"/>
-            <rect x="44" y="17" width="7" height="30" rx="3" fill="#a3e635"/>
-            <rect x="20" y="29" width="24" height="6" rx="2" fill="#e5e7eb"/>
-            <path d="M35.5 9L22 34h9l-2.5 21L42 30h-9l2.5-21z" fill="#a3e635" stroke="#0f1115" stroke-width="2.5" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base font-black tracking-tight text-white leading-none truncate">
-            VIVAGYM <span class="text-limeAccent">PROGRAM</span>
-          </h1>
-        </div>
-      </div>
+  <header style="padding-top:env(safe-area-inset-top)">
+    <div class="max-w-2xl mx-auto px-3 sm:px-4 pt-1 flex items-center justify-between gap-3">
+      <p id="head-text" class="min-w-0 truncate text-base font-semibold text-gray-300">Vivagym Program</p>
       <button id="theme-btn" onclick="toggleTheme()" class="w-11 h-11 -mr-1 shrink-0 rounded-xl text-gray-200 flex items-center justify-center"></button>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-3 pb-44">
+  <main id="content" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-1 pb-44">
 
     <!-- ==================== INICIO ==================== -->
-    <section id="tab-home" class="fade-in space-y-3 max-w-2xl mx-auto"></section>
+    <section id="tab-home" class="space-y-7 max-w-2xl mx-auto"></section>
 
     <!-- ==================== TAB 1: ENTRENOS ==================== -->
-    <section id="tab-workouts" class="hidden fade-in space-y-3">
+    <section id="tab-workouts" class="hidden space-y-3">
       <div id="retro-bar" class="hidden max-w-2xl mx-auto"></div>
       <div id="no-plan" class="hidden max-w-2xl mx-auto"></div>
       <!-- Mesociclo, semana y sesión en una sola franja -->
-      <div id="plan-box" class="bg-card border border-white/10 rounded-2xl p-2 space-y-1.5 max-w-2xl mx-auto">
+      <div id="plan-box" class="bg-card rounded-2xl p-2 space-y-1.5 max-w-2xl mx-auto">
         <div class="grid grid-cols-3 gap-1.5" id="plan-selector"></div>
         <div class="flex items-center gap-1.5" id="week-selector"></div>
         <div class="grid gap-1.5" id="session-selector"></div>
@@ -2153,14 +2296,14 @@ input[type=number]::-webkit-inner-spin-button{
       </div>
 
       <!-- Mark Workout Complete Action -->
-      <div id="finish-box" class="bg-card border border-white/10 rounded-2xl p-4 flex flex-col items-stretch gap-3 max-w-2xl mx-auto">
+      <div id="finish-box" class="bg-card rounded-2xl p-4 flex flex-col items-stretch gap-3 max-w-2xl mx-auto">
         <div class="">
           <h3 class="text-sm font-bold text-white">¿Terminaste la sesión?</h3>
           <p class="text-[13px] text-gray-400">Se guarda en el calendario con el peso y las reps de cada serie.</p>
         </div>
         <div class="grid gap-2 w-full">
-          <input type="date" id="complete-date-input" aria-label="Fecha del entreno" class="h-12 w-full min-w-0 bg-bg border border-white/15 rounded-xl px-3 text-base text-white focus:outline-none focus:border-limeAccent" />
-          <button id="mark-complete-btn" class="h-12 px-5 rounded-xl bg-limeAccent hover:opacity-90 text-gray-950 font-bold text-base transition-all flex items-center justify-center gap-2 shadow-lg shadow-limeAccent/20 active:scale-95">
+          <input type="date" id="complete-date-input" aria-label="Fecha del entreno" class="h-12 w-full min-w-0 bg-bg border border-white/15 rounded-xl px-3 text-base text-white focus:outline-none focus:border-white" />
+          <button id="mark-complete-btn" class="h-12 px-5 rounded-xl bg-act text-onact font-bold text-base transition-all flex items-center justify-center gap-2">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             <span>Guardar entreno</span>
           </button>
@@ -2169,66 +2312,52 @@ input[type=number]::-webkit-inner-spin-button{
     </section>
 
     <!-- ==================== HYROX ==================== -->
-    <section id="tab-hyrox" class="hidden fade-in space-y-3 max-w-2xl mx-auto"></section>
+    <section id="tab-hyrox" class="hidden space-y-3 max-w-2xl mx-auto"></section>
 
     <!-- ==================== TAB 2: CALENDARIO ==================== -->
-    <section id="tab-calendar" class="hidden fade-in space-y-5">
-      <div class="bg-card border border-white/10 rounded-2xl p-4 sm:p-6">
+    <section id="tab-calendar" class="hidden space-y-5">
+      <div>
         <div class="flex items-center justify-between gap-2 mb-5">
-          <div>
-            <h2 id="calendar-month-title" class="text-lg sm:text-xl font-bold text-white capitalize"></h2>
-            <p class="text-[13px] text-gray-400"><span id="calendar-count"></span></p>
+          <div class="min-w-0">
+            <h2 id="calendar-month-title" class="!text-[38px] !leading-none text-white"></h2>
+            <p class="text-base text-gray-300 mt-1"><span id="calendar-count"></span></p>
           </div>
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <button id="cal-prev-btn" aria-label="Mes anterior" class="w-11 h-11 flex items-center justify-center rounded-xl bg-bg border border-white/10 hover:border-limeAccent/50 text-gray-300 hover:text-white transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            </button>
-            <button id="cal-today-btn" class="h-11 px-3 rounded-xl bg-bg border border-white/10 hover:border-limeAccent/50 text-[13px] font-semibold text-gray-300 hover:text-white transition">
-              Hoy
-            </button>
-            <button id="cal-next-btn" aria-label="Mes siguiente" class="w-11 h-11 flex items-center justify-center rounded-xl bg-bg border border-white/10 hover:border-limeAccent/50 text-gray-300 hover:text-white transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="cal-prev-btn" aria-label="Mes anterior" class="w-11 h-11 flex items-center justify-center rounded-xl bg-btn text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+            <button id="cal-today-btn" class="h-11 px-3 rounded-xl bg-btn text-sm font-bold text-white">Hoy</button>
+            <button id="cal-next-btn" aria-label="Mes siguiente" class="w-11 h-11 flex items-center justify-center rounded-xl bg-btn text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
           </div>
         </div>
 
-        <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[13px] font-semibold text-gray-400 uppercase mb-2">
-          <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
-        </div>
-        <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
-
-        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-5 pt-4 border-t border-white/10 text-[13px] text-gray-400">
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-limeAccent"></span>Fuerza</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyanAccent"></span>Conditioning y Endurance</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orangeAccent"></span>Power Aerobic</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purpleAccent"></span>Hyrox</span>
-        </div>
+        <div class="grid grid-cols-7 text-center text-sm font-semibold text-gray-300 mb-1" aria-hidden="true"><div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div></div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-y-1.5 justify-items-center"></div>
+        <div id="calendar-legend" class="grid grid-cols-4 gap-2 mt-5"></div>
       </div>
 
-      <div id="calendar-day-detail" class="bg-card border border-white/10 rounded-2xl p-4 sm:p-5">
-        <p class="text-sm text-gray-400">Selecciona un día del calendario para consultar los entrenamientos completados.</p>
+      <div id="calendar-day-detail" class="border-t-2 border-white/15 pt-4">
+        <p class="text-base text-gray-400">Selecciona un día del calendario para consultar los entrenamientos completados.</p>
       </div>
     </section>
 
     <!-- ==================== TAB 3: ESTADÍSTICAS ==================== -->
-    <section id="tab-stats" class="hidden fade-in space-y-3 max-w-2xl mx-auto">
+    <section id="tab-stats" class="hidden space-y-3 max-w-2xl mx-auto">
       <div id="insights" class="space-y-3"></div>
 
       <!-- Progression Chart Controls -->
-      <div id="stats-table" class="bg-card border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div id="stats-table" class="bg-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white">Tabla por programa</h2>
             <p class="text-[13px] text-gray-400">Elige programa, sesión y ejercicio para comparar todas las series semana a semana.</p>
           </div>
           <div class="grid grid-cols-1 gap-2 w-full">
-            <select id="stats-meso-filter" aria-label="Programación" class="bg-bg border border-white/15 rounded-xl px-3 h-12 text-base text-white focus:outline-none focus:border-limeAccent">
+            <select id="stats-meso-filter" aria-label="Programación" class="bg-bg border border-white/15 rounded-xl px-3 h-12 text-base text-white focus:outline-none focus:border-white">
               <option value="M5">Mesociclo 5</option>
               <option value="M4">Mesociclo 4</option>
               <option value="HY">Hybrid</option>
             </select>
-            <select id="stats-session-filter" aria-label="Sesión" class="bg-bg border border-white/15 rounded-xl px-3 h-12 text-base text-white focus:outline-none focus:border-limeAccent"></select>
-            <select id="stats-exercise-filter" aria-label="Ejercicio" class="bg-bg border border-white/15 rounded-xl px-3 h-12 text-base text-white focus:outline-none focus:border-limeAccent w-full">
+            <select id="stats-session-filter" aria-label="Sesión" class="bg-bg border border-white/15 rounded-xl px-3 h-12 text-base text-white focus:outline-none focus:border-white"></select>
+            <select id="stats-exercise-filter" aria-label="Ejercicio" class="bg-bg border border-white/15 rounded-xl px-3 h-12 text-base text-white focus:outline-none focus:border-white w-full">
               <!-- Populated dynamically -->
             </select>
           </div>
@@ -2241,7 +2370,7 @@ input[type=number]::-webkit-inner-spin-button{
       </div>
 
       <!-- Distribution Chart -->
-      <div id="stats-types" class="bg-card border border-white/10 rounded-2xl p-4 sm:p-5">
+      <div id="stats-types" class="bg-card rounded-2xl p-4 sm:p-5">
         <h3 class="text-sm sm:text-base font-bold text-white mb-1">Tipos de sesión</h3>
         <p class="text-[13px] text-gray-400 mb-4">Balance entre fuerza, resistencia, Power Aerobic y Hyrox.</p>
         <div class="relative w-full h-[220px]">
@@ -2251,30 +2380,30 @@ input[type=number]::-webkit-inner-spin-button{
     </section>
 
     <!-- ==================== CUERPO ==================== -->
-    <section id="tab-body" class="hidden fade-in space-y-3 max-w-2xl mx-auto"></section>
+    <section id="tab-body" class="hidden space-y-3 max-w-2xl mx-auto"></section>
 
   </main>
 
   <!-- Aviso si el navegador no deja guardar -->
-  <div id="save-warning" class="hidden fixed inset-x-0 z-40 px-3" style="top:calc(4rem + env(safe-area-inset-top))"><div class="max-w-md mx-auto bg-raised border-2 border-red-400 rounded-2xl p-4 shadow-2xl space-y-2"><p class="text-base font-bold text-white">No se está guardando</p><p class="text-sm text-gray-200">El navegador no deja guardar más datos. Descarga una copia antes de cerrar para no perder lo de hoy.</p><button onclick="downloadBackup()" class="h-11 w-full rounded-xl bg-white/15 border border-white/30 text-sm font-bold text-white">Descargar copia</button></div></div>
+  <div id="save-warning" class="hidden fixed inset-x-0 z-50 px-3" style="top:calc(4rem + env(safe-area-inset-top))"><div class="max-w-md mx-auto bg-raised border-2 border-red-400 rounded-2xl p-4 shadow-2xl space-y-2"><p class="text-base font-bold text-white">No se está guardando</p><p class="text-sm text-gray-200">El navegador no deja guardar más datos. Descarga una copia antes de cerrar para no perder lo de hoy.</p><button onclick="downloadBackup()" class="h-11 w-full rounded-xl bg-white/15 border border-white/30 text-sm font-bold text-white">Descargar copia</button></div></div>
 
   <!-- Temporizador de descanso -->
   <div id="rest-bar" class="hidden fixed inset-x-0 z-40 px-3" style="bottom:calc(5rem + env(safe-area-inset-bottom))">
-    <div class="max-w-md mx-auto bg-raised border border-white/20 rounded-2xl shadow-2xl overflow-hidden">
-      <div class="flex items-center gap-2 pl-4 pr-2 py-2">
+    <div class="max-w-md mx-auto bg-act text-onact rounded-2xl shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 pl-4 pr-2.5 pt-2.5 pb-2">
         <div class="flex-1 min-w-0">
-          <p id="rest-label" class="text-[13px] text-gray-300 truncate" aria-live="polite">Descanso</p>
-          <p id="rest-time" class="text-3xl font-black text-white leading-none tabular-nums">0:00</p>
+          <p id="rest-label" class="text-sm font-semibold truncate" aria-live="polite">Descanso</p>
+          <p id="rest-time" class="font-cond font-bold text-[64px] leading-[0.9] tabular-nums">0:00</p>
         </div>
-        <button id="rest-more" onclick="addRest(15)" class="h-11 px-3 rounded-xl bg-white/10 text-sm font-semibold text-white">+15 s</button>
-        <button id="rest-skip" onclick="stopRest()" class="h-11 px-3 rounded-xl bg-white/10 text-sm font-semibold text-white">Saltar</button>
+        <div class="grid gap-1.5"><button id="rest-more" onclick="addRest(15)" class="h-11 px-4 rounded-xl border-2 border-onact text-sm font-bold">+15 s</button>
+        <button id="rest-skip" onclick="stopRest()" class="h-11 px-4 rounded-xl border-2 border-onact text-sm font-bold">Saltar</button></div>
       </div>
-      <div class="h-1.5 bg-white/10"><div id="rest-progress" class="h-full bg-cyanAccent" style="width:100%"></div></div>
+      <div class="h-2 bg-onact/20"><div id="rest-progress" class="h-full bg-onact" style="width:100%"></div></div>
     </div>
   </div>
 
   <!-- Menú inferior -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-card border-t border-white/10" style="padding-bottom:env(safe-area-inset-bottom)" aria-label="Secciones">
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-card" style="padding-bottom:env(safe-area-inset-bottom)" aria-label="Secciones">
     <div class="flex max-w-md mx-auto gap-0.5 p-1.5">
       <button data-tab="home" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8M5 9.500V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.500"/></svg>
@@ -2294,7 +2423,7 @@ input[type=number]::-webkit-inner-spin-button{
       </button>
       <button data-tab="stats" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M8 17v-5M13 17V7M18 17v-8"/></svg>
-        <span>Estadísticas</span>
+        <span>Datos</span>
       </button>
       <button data-tab="body" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>
@@ -2303,9 +2432,12 @@ input[type=number]::-webkit-inner-spin-button{
     </div>
   </nav>
 
+  <!-- Entreno serie a serie -->
+  <div id="guide" class="hidden fixed inset-0 z-40 bg-bg overflow-y-auto overscroll-contain" role="dialog" aria-modal="true" aria-label="Entreno serie a serie"></div>
+
   <!-- Exercise Info Modal with Wireframe Biomechanical Canvas -->
   <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-    <div class="bg-card border border-white/15 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl fade-in relative my-auto">
+    <div class="bg-card border border-white/15 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl relative my-auto">
       <button id="close-modal-btn" class="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition" aria-label="Cerrar">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
@@ -2319,7 +2451,7 @@ input[type=number]::-webkit-inner-spin-button{
       <div class="mt-3 space-y-3 text-sm text-gray-300 leading-relaxed">
         <!-- Technical Description -->
         <div>
-          <h4 class="text-[13px] font-bold uppercase tracking-wider text-gray-300 mb-1">Técnica y Claves</h4>
+          <h4 class="text-base font-bold text-white mb-1">Técnica</h4>
           <p id="modal-description" class="text-[13px]"></p>
         </div>
 
@@ -2327,20 +2459,19 @@ input[type=number]::-webkit-inner-spin-button{
         <div id="wf-panel" class="bg-bg border border-white/10 rounded-xl p-3">
           <div class="flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-cyanAccent animate-pulse"></span>
-              <h4 class="text-[13px] font-bold uppercase tracking-wider text-gray-300">Animación Alámbrica</h4>
+                            <h4 class="text-base font-bold text-white">Cómo se hace</h4>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="wf-toggle-btn" class="h-11 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-[13px] font-semibold text-white transition">
                 Pausar
               </button>
-              <button id="wf-speed-btn" class="h-11 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-[13px] font-semibold text-cyanAccent transition">
+              <button id="wf-speed-btn" class="h-11 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-[13px] font-semibold text-white transition">
                 1x
               </button>
             </div>
           </div>
           <div id="wf-moves" class="hidden flex-wrap gap-1.5 mb-2"></div>
-          <div class="relative w-full h-[190px] sm:h-[210px] rounded-lg overflow-hidden bg-[#0a0c10] border border-white/5">
+          <div class="relative w-full h-[190px] sm:h-[210px] rounded-lg overflow-hidden bg-[#0E1524]">
             <canvas id="wireframe-canvas" class="w-full h-full block"></canvas>
             <span id="wf-pattern-label" class="absolute bottom-0.5 left-1 right-1 truncate text-[13px] font-medium text-[#d1d5db] px-2"></span>
           </div>
@@ -2348,13 +2479,13 @@ input[type=number]::-webkit-inner-spin-button{
 
         <!-- Notation Glossary -->
         <div class="bg-bg/70 border border-white/10 rounded-xl p-3">
-          <h4 class="text-[13px] font-bold uppercase tracking-wider text-gray-300 mb-1">Glosario de Siglas</h4>
+          <h4 class="text-base font-bold text-white mb-1">Siglas</h4>
           <p id="modal-notation" class="text-[13px] text-gray-300"></p>
         </div>
       </div>
 
       <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
-        <a id="modal-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none justify-center h-11 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-[#fff] text-[13px] font-bold flex items-center gap-2 transition">
+        <a id="modal-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none justify-center h-11 px-4 rounded-xl bg-red-600 text-[#fff] text-[13px] font-bold flex items-center gap-2 transition">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
           <span>Ver tutorial en YouTube</span>
         </a>
@@ -2367,10 +2498,9 @@ input[type=number]::-webkit-inner-spin-button{
   <div id="builder" class="hidden fixed inset-0 z-50 bg-bg overflow-y-auto overscroll-contain" role="dialog" aria-modal="true" aria-label="Editor de programaciones"></div>
 
   <!-- Toast Notification -->
-  <div id="toast" style="margin-top:env(safe-area-inset-top)" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-raised border border-limeAccent/50 text-white text-[13px] font-semibold shadow-2xl items-center gap-2 w-max max-w-[calc(100vw-1.5rem)]" role="status">
-    <span class="w-2 h-2 rounded-full bg-limeAccent"></span>
+  <div id="toast" style="margin-top:env(safe-area-inset-top)" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-white text-bg text-base font-semibold shadow-2xl items-center gap-2 w-max max-w-[calc(100vw-1.5rem)]" role="status">
     <span id="toast-msg">Guardado</span>
-    <button id="toast-act" class="hidden shrink-0 h-11 -my-2 -mr-2 px-3 text-sm font-bold text-limeAccent underline underline-offset-4"></button>
+    <button id="toast-act" class="hidden shrink-0 h-11 -my-2 -mr-2 px-3 text-base font-bold underline underline-offset-4"></button>
   </div>
 
   <script>
@@ -2378,12 +2508,12 @@ input[type=number]::-webkit-inner-spin-button{
     // SESSION METADATA & GLOSSARY
     // =========================================================================
     const SESSION_META = {
-      S1: { code: 'S1', name: 'Full Bodybuilding', type: 'bodybuilding', color: '#a3e635', badgeClass: 'bg-limeAccent/15 text-limeAccent border-limeAccent/30', dotClass: 'bg-limeAccent', desc: 'Fuerza máxima en sentadilla y banca + hipertrofia tren inferior y superior.' },
-      S2: { code: 'S2', name: 'Conditioning + Core', type: 'conditioning', color: '#22d3ee', badgeClass: 'bg-cyanAccent/15 text-cyanAccent border-cyanAccent/30', dotClass: 'bg-cyanAccent', desc: 'Acondicionamiento metabólico de alta intensidad y bloque de core.' },
-      S3: { code: 'S3', name: 'Full Bodybuilding', type: 'bodybuilding', color: '#a3e635', badgeClass: 'bg-limeAccent/15 text-limeAccent border-limeAccent/30', dotClass: 'bg-limeAccent', desc: 'Hipertrofia con superseries, megaseries y volumen analítico.' },
-      S4: { code: 'S4', name: 'Power Aerobic', type: 'power', color: '#fb923c', badgeClass: 'bg-orangeAccent/15 text-orangeAccent border-orangeAccent/30', dotClass: 'bg-orangeAccent', desc: 'Potencia aeróbica, intervalos de ergómetro/carrera y capacidad de trabajo.' },
-      HX: { code: 'HX', name: 'Hyrox', type: 'hyrox', color: '#c084fc', badgeClass: 'bg-purpleAccent/10 text-purpleAccent border-purpleAccent/30', dotClass: 'bg-purpleAccent', desc: 'Preparación Hyrox.' },
-      S5: { code: 'S5', name: 'Full Bodybuilding', type: 'bodybuilding', color: '#a3e635', badgeClass: 'bg-limeAccent/15 text-limeAccent border-limeAccent/30', dotClass: 'bg-limeAccent', desc: 'Fuerza en peso muerto + hipertrofia de espalda, hombro y brazos.' }
+      S1: { code: 'S1', name: 'Full Bodybuilding', type: 'bodybuilding', color: '#a3e635', badgeClass: 'plate-lime border-transparent', dotClass: 'bg-limeAccent', desc: 'Fuerza máxima en sentadilla y banca + hipertrofia tren inferior y superior.' },
+      S2: { code: 'S2', name: 'Conditioning + Core', type: 'conditioning', color: '#22d3ee', badgeClass: 'plate-cyan border-transparent', dotClass: 'bg-cyanAccent', desc: 'Acondicionamiento metabólico de alta intensidad y bloque de core.' },
+      S3: { code: 'S3', name: 'Full Bodybuilding', type: 'bodybuilding', color: '#a3e635', badgeClass: 'plate-lime border-transparent', dotClass: 'bg-limeAccent', desc: 'Hipertrofia con superseries, megaseries y volumen analítico.' },
+      S4: { code: 'S4', name: 'Power Aerobic', type: 'power', color: '#fb923c', badgeClass: 'plate-orange border-transparent', dotClass: 'bg-orangeAccent', desc: 'Potencia aeróbica, intervalos de ergómetro/carrera y capacidad de trabajo.' },
+      HX: { code: 'HX', name: 'Hyrox', type: 'hyrox', color: '#c084fc', badgeClass: 'plate-purple border-transparent', dotClass: 'bg-purpleAccent', desc: 'Preparación Hyrox.' },
+      S5: { code: 'S5', name: 'Full Bodybuilding', type: 'bodybuilding', color: '#a3e635', badgeClass: 'plate-lime border-transparent', dotClass: 'bg-limeAccent', desc: 'Fuerza en peso muerto + hipertrofia de espalda, hombro y brazos.' }
     };
 
     const NOTATION_DICT = {
@@ -2856,7 +2986,7 @@ input[type=number]::-webkit-inner-spin-button{
       // Un día que ya no está en una programación propia, pero sigue en el historial
       return PROGRAMS[meso].days ? Object.assign({}, SESSION_META.S1, { code: `D${session.slice(1)}`, name: `Día ${session.slice(1)}` }) : SESSION_META[session];
     }
-    const shortName = meso => PROGRAMS[meso].days ? PROGRAMS[meso].label : meso;
+    const shortName = meso => !PROGRAMS[meso] ? 'Antiguo' : PROGRAMS[meso].days ? PROGRAMS[meso].label : meso;
     const tagOf = (meso, session) => meso === 'Psuelta' ? 'Suelta' : meso === HYX ? 'Hyrox' : `${shortName(meso)} · ${getMeta(meso, session).code}`; // texto sin escapar
     const hasSets = ex => ex.mode === 'bodybuilding' || !!ex.laps;
 
@@ -3141,14 +3271,14 @@ input[type=number]::-webkit-inner-spin-button{
     // =========================================================================
     // RENDER WORKOUTS VIEW
     // =========================================================================
-    const pickClass = on => on ? 'bg-white/15 text-white border-white/40' : 'bg-bg text-gray-300 border-white/10';
+    const pickClass = on => on ? 'bg-white text-bg border-transparent' : 'bg-btn text-white border-transparent';
 
     function renderPlanSelector() {
       const btn = (fn, label, name, on) => `<button onclick="${fn}" aria-label="${name}" aria-pressed="${on}" class="h-11 px-2 truncate rounded-xl text-sm font-bold border transition-colors ${pickClass(on)}">${label}</button>`;
       document.getElementById('plan-selector').style.gridTemplateColumns = `repeat(${{ 1: 2, 3: 4 }[visiblePrograms().length] || 3}, minmax(0, 1fr))`;
       document.getElementById('plan-selector').innerHTML = visiblePrograms().map(m => btn(`selectMeso('${m}')`, PROGRAMS[m].days ? esc(PROGRAMS[m].label) : `Meso ${m[1]}`, esc(PROGRAMS[m].label), m === currentMeso)).join('') +
         '<button onclick="openBuilder()" class="h-11 rounded-xl text-sm font-bold border border-dashed border-white/40 text-white">+ Nueva</button>';
-      const step = (d, label, path, off) => `<button onclick="selectWeek(${currentWeek + d})" aria-label="${label}" ${off ? 'disabled' : ''} class="w-14 h-11 rounded-xl border bg-bg border-white/10 text-gray-200 flex items-center justify-center disabled:opacity-30"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
+      const step = (d, label, path, off) => `<button onclick="selectWeek(${currentWeek + d})" aria-label="${label}" ${off ? 'disabled' : ''} class="w-14 h-11 rounded-xl bg-btn text-gray-200 flex items-center justify-center disabled:opacity-30"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
       const max = lastWeek(currentMeso);
       document.getElementById('plan-selector').className = `grid gap-1.5`;
       if (currentMeso === HYX) {
@@ -3163,7 +3293,7 @@ input[type=number]::-webkit-inner-spin-button{
       document.getElementById('week-selector').innerHTML = step(-1, 'Semana anterior', 'M15 19l-7-7 7-7', currentWeek === 1) +
         `<span class="flex-1 text-center text-base font-bold text-white" aria-live="polite">Semana ${currentWeek}${max < 99 ? `<span class="text-gray-400 font-medium"> de ${max}</span>` : ''}</span>` +
         step(1, 'Semana siguiente', 'M9 5l7 7-7 7', currentWeek === max) +
-        (PROGRAMS[currentMeso].custom ? `<button onclick="openBuilder('${currentMeso}')" class="h-11 px-3 rounded-xl border bg-bg border-white/10 text-sm font-semibold text-gray-200">Editar</button>` : '');
+        (PROGRAMS[currentMeso].custom ? `<button onclick="openBuilder('${currentMeso}')" class="h-11 px-3 rounded-xl bg-btn text-sm font-semibold text-gray-200">Editar</button>` : '');
     }
 
     const SHORT_NAME = { bodybuilding: 'Fuerza', conditioning: 'Cond.', power: 'Power', hyrox: 'Hyrox' };
@@ -3176,8 +3306,8 @@ input[type=number]::-webkit-inner-spin-button{
         const m = sessionMuscles(sessionOf(currentMeso, currentWeek, code)), top = m.rows.length ? m.rows.slice(0, 2).map(r => `${shortMuscle(r.name)} ${r.pct} %`) : m.wod.slice(0, 2);
         const saved = appState.completed.some(c => (c.meso || 'M5') === currentMeso && c.week === currentWeek && c.session === code);
         return `<button onclick="selectSession('${code}')" aria-pressed="${on}" aria-label="Sesión ${code[1]}, ${esc(meta.name)}${saved ? ', guardada' : ''}. ${top.join(', ')}" class="min-h-[3.75rem] py-1.5 rounded-xl border transition-colors flex flex-col items-center justify-center ${pickClass(on)}">
-            <span class="flex items-center gap-1.5 text-sm font-black">${saved ? '<span class="text-limeAccent">✓</span>' : `<span class="w-2 h-2 rounded-full ${meta.dotClass}"></span>`}${meta.code}${hybrid ? '' : `<span class="text-[13px] font-medium">${SHORT_NAME[meta.type]}</span>`}</span>
-            <span class="text-[13px] leading-snug max-w-full truncate px-1 ${hybrid ? '' : 'font-semibold text-cyanAccent'}">${hybrid ? esc(meta.name) : top[0] || ''}</span>
+            <span class="flex items-center gap-1.5 text-sm font-black">${saved ? '<span>✓</span>' : `<span class="w-2 h-2 rounded-full ${meta.dotClass}"></span>`}${meta.code}${hybrid ? '' : `<span class="text-[13px] font-medium">${SHORT_NAME[meta.type]}</span>`}</span>
+            <span class="text-[13px] leading-snug max-w-full truncate px-1 ${hybrid ? '' : ''}">${hybrid ? esc(meta.name) : top[0] || ''}</span>
           </button>`;
       }).join('');
     }
@@ -3190,10 +3320,10 @@ input[type=number]::-webkit-inner-spin-button{
       const done = exercises.filter(ex => logOf(ex).done).length;
       document.getElementById('session-header').innerHTML = `
         <div class="flex items-baseline justify-between gap-3 pt-1">
-          <h2 class="text-lg font-black text-white">${esc(getMeta(currentMeso, currentSession).name)}</h2>
-          <span class="text-[13px] text-gray-300 whitespace-nowrap">${exercises.length && exercises.every(e => e.def) ? `≈ ${estimateMinutes(exercises.map(e => e.def))} min · ` : ''}${done} de ${exercises.length} hechos</span>
+          <h2 class="!text-[32px] text-white">${esc(getMeta(currentMeso, currentSession).name)}</h2>
+          <span class="text-[13px] text-gray-300 text-right">${exercises.length && exercises.every(e => e.def) ? `≈ ${estimateMinutes(exercises.map(e => e.def))} min · ` : ''}${done} de ${exercises.length} hechos</span>
         </div>
-        <div class="w-full h-1.5 mt-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full rounded-full bg-limeAccent transition-all duration-300" style="width:${done / (exercises.length || 1) * 100}%"></div></div>${musclePanel()}`;
+        <div class="w-full h-1.5 mt-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full rounded-full bg-act transition-all duration-300" style="width:${done / (exercises.length || 1) * 100}%"></div></div>${appState.retro || !exercises.length ? '' : `<button onclick="openGuide()" class="${BIG} mt-3">${done === exercises.length ? 'Ver resumen y guardar' : done ? `Continuar serie a serie (${done} de ${exercises.length})` : 'Empezar serie a serie'}</button>`}${musclePanel()}`;
     }
 
     // Mismo ejercicio la semana anterior
@@ -3289,7 +3419,7 @@ input[type=number]::-webkit-inner-spin-button{
           return `<span class="text-base font-black text-white leading-tight">${esc(l.d)}<br><span class="text-[13px] font-normal text-gray-300">${i < count - 1 && l.rest !== 0 ? rest : ''}</span></span>
             ${ex.load ? `<input type="number" inputmode="decimal" step="any" min="0" data-lap-kg="${i}" value="${esc(s.w)}" placeholder="${esc((saved[i - 1] && saved[i - 1].w) || ex.kg || (before && before.w) || '')}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, peso en kg" oninput="updateSet('${key}', 0, ${i}, 'w', this.value)" class="${FIELD} px-2.5" />` : ''}
             <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before && before.t ? `${currentMeso === HYX ? 'Antes' : `Sem ${currentWeek - 1}`}: ${esc(before.t)}` : ex.load ? '2:45' : '138 = 1:38'}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value)" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value)" class="${FIELD} px-3" />
-            <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar intervalo ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
+            <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar intervalo ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-act border-act text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
         }).join('')}
       </div>
       <div class="flex flex-wrap gap-2"><button onclick="addSet('${key}', 0, ${count})" class="${ACTION}">Añadir intervalo</button>${count > 1 ? `<button onclick="removeSet('${key}', 0, ${count})" class="${ACTION}">Quitar intervalo</button>` : ''}</div>
@@ -3316,7 +3446,7 @@ input[type=number]::-webkit-inner-spin-button{
     const CHECK = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
     const FIELD = 'h-12 w-full min-w-0 bg-bg border border-white/20 rounded-xl text-base text-white font-bold placeholder:text-gray-400 placeholder:font-normal focus:outline-none focus:border-white/70';
     const videoLink = ex => ex.yt || `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.orig ? `${ex.orig} exercise tutorial` : `${ex.name} técnica`)}`;
-    const ACTION = 'h-11 px-3 rounded-xl bg-white/5 border border-white/10 text-sm font-semibold text-gray-200 flex items-center justify-center gap-1.5';
+    const ACTION = 'h-11 px-3 rounded-xl bg-btn text-sm font-bold text-white flex items-center justify-center gap-1.5';
 
     function setRow(ex, idx, key, pi, s, i, partName, head, title) {
               const timed = isTimed(ex), name = `${partName || ex.name}, serie ${s.label}`, ok = !!s.set.ok, before = shortSet(s.before).replace(/reps$/, timed ? 's' : 'reps');
@@ -3324,7 +3454,7 @@ input[type=number]::-webkit-inner-spin-button{
               return `<span class="text-base font-black text-white">${head || s.label}</span>
                 <span class="text-[13px] leading-snug text-gray-200 whitespace-nowrap">${title ? `${esc(title)}<br>` : ''}${esc(/^(\d[\d\/-]*|m[áa]x)$/i.test(s.target) ? s.target + ' reps' : s.target)}${s.tag && !title ? `<br>${s.tag}` : ''}${before ? `<br><span class="text-gray-400" title="Semana ${currentWeek - 1}">${before}</span>` : ''}</span>
                 ${input('w', 'decimal')}${input('r', 'numeric')}
-                <button onclick="confirmSet(${idx}, ${pi}, ${i})" aria-pressed="${ok}" aria-label="Confirmar ${esc(name)}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
+                <button onclick="confirmSet(${idx}, ${pi}, ${i})" aria-pressed="${ok}" aria-label="Confirmar ${esc(name)}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${ok ? 'bg-act border-act text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
     }
 
     const isTimed = ex => !!(ex.def && ex.def.kind === 'sets' && ex.def.time);
@@ -3370,14 +3500,15 @@ input[type=number]::-webkit-inner-spin-button{
     }
 
     function renderExercises() {
+      if (guideOn) { document.getElementById('exercises-container').innerHTML = ''; renderGuide(); return; }
       const exercises = sessionExercises();
       document.getElementById('exercises-container').innerHTML = exercises.map((ex, idx) => {
         const key = getLogKey(currentMeso, currentWeek, ex.id), done = !!logOf(ex).done, open = idx === openIdx, rest = restSeconds(ex);
         return `
-          <article id="ex-${idx}" class="scroll-mt-2 bg-card border rounded-2xl ${open ? 'border-white/30' : 'border-white/10'}">
+          <article id="ex-${idx}" class="scroll-mt-2 bg-card rounded-2xl ${open ? 'ring-2 ring-white/40' : ''}">
             <div class="flex items-center gap-1 p-1.5">
               <button onclick="toggleDone(${idx})" aria-pressed="${done}" aria-label="Marcar ${esc(ex.name)} como hecho" class="w-11 h-11 shrink-0 flex items-center justify-center">
-                <span class="w-7 h-7 rounded-full border-2 flex items-center justify-center ${done ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-transparent'}">${CHECK}</span>
+                <span class="w-7 h-7 rounded-full border-2 flex items-center justify-center ${done ? 'bg-act border-act text-gray-950' : 'border-white/30 text-transparent'}">${CHECK}</span>
               </button>
               <button onclick="toggleOpen(${idx})" aria-expanded="${open}" class="flex-1 min-w-0 min-h-[3rem] text-left flex items-center gap-2 pr-2">
                 <span class="flex-1 min-w-0">
@@ -3423,10 +3554,11 @@ input[type=number]::-webkit-inner-spin-button{
       const key = getLogKey(currentMeso, currentWeek, sessionExercises()[idx].id);
       Object.assign(appState.logs[key] || (appState.logs[key] = {}), { done, at: Date.now() });
       saveState();
-      if (done && (openIdx === idx || openIdx === null)) openIdx = firstPending();
+      if (done && (openIdx === idx || openIdx === null)) openIdx = guideOn ? pendingAfter(idx) : firstPending();
       renderSessionHeader();
       renderExercises();
-      if (done && openIdx !== null) document.getElementById(`ex-${openIdx}`).scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (done && guideOn) guideEl.scrollTop = 0;
+      else if (done && openIdx !== null) document.getElementById(`ex-${openIdx}`).scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
     function toggleDone(idx) { setDone(idx, !logOf(sessionExercises()[idx]).done); }
 
@@ -3476,7 +3608,7 @@ input[type=number]::-webkit-inner-spin-button{
       try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {}
       restTotal = seconds;
       restEnd = Date.now() + seconds * 1000;
-      document.getElementById('rest-bar').classList.remove('hidden');
+      document.getElementById('rest-bar').classList.toggle('hidden', guideOn);
       document.getElementById('rest-more').classList.remove('hidden');
       document.getElementById('rest-skip').textContent = 'Saltar';
       restLabel = label;
@@ -3484,17 +3616,21 @@ input[type=number]::-webkit-inner-spin-button{
       clearInterval(restTick);
       restTick = setInterval(drawRest, 200);
       drawRest();
+      if (guideOn) { renderGuide(); guideEl.scrollTop = 0; }
     }
     function addRest(seconds) { restEnd += seconds * 1000; restTotal += seconds; drawRest(); }
     function stopRest() {
       clearInterval(restTick);
       restTick = null;
       document.getElementById('rest-bar').classList.add('hidden');
+      if (guideOn) renderGuide();
     }
     function drawRest() {
       const left = Math.max(0, restEnd - Date.now());
       document.getElementById('rest-time').textContent = clock(Math.ceil(left / 1000));
       document.getElementById('rest-progress').style.width = `${left / (restTotal * 1000) * 100}%`;
+      const big = document.getElementById('guide-time');
+      if (big) { big.textContent = clock(Math.ceil(left / 1000)); document.getElementById('guide-level').style.height = `${left / (restTotal * 1000) * 100}%`; }
       if (left > 0) return;
       clearInterval(restTick);
       restTick = null;
@@ -3502,6 +3638,7 @@ input[type=number]::-webkit-inner-spin-button{
       document.getElementById('rest-time').textContent = '0:00';
       document.getElementById('rest-more').classList.add('hidden');
       document.getElementById('rest-skip').textContent = 'Cerrar';
+      if (guideOn) { renderGuide(); showToast(restLabel === 'Descanso' ? 'Descanso terminado' : 'Tiempo cumplido'); }
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
       try {
         [0, 0.25, 0.5].forEach(t => {
@@ -3617,6 +3754,7 @@ input[type=number]::-webkit-inner-spin-button{
         saveState();
         if (appState.retro) { retroEnd(true); return; }
         showToast(`Historial del ${dateStr} actualizado`);
+        guideSaved();
         return;
       }
       appState.completed.push({
@@ -3633,6 +3771,7 @@ input[type=number]::-webkit-inner-spin-button{
       if (appState.retro) { retroEnd(true); return; }
       renderSessionSelector();
       showToast(currentMeso === HYX ? 'Hyrox guardado en el calendario' : currentMeso === LOOSE ? 'Sesión suelta guardada' : `${tagOf(currentMeso, currentSession)} (Sem ${currentWeek}) guardado`);
+      guideSaved();
     });
 
     // =========================================================================
@@ -3647,7 +3786,7 @@ input[type=number]::-webkit-inner-spin-button{
     const BONE = { shin: 40, thigh: 42, torso: 48, upper: 27, fore: 27, neck: 17, foot: 11 };
     const VIEW = { w: 340, h: 250, top: 14 };
     const FLOOR = 200, ANK = 196;
-    const WF = { bone: '#e5e7eb', far: '#6b7280', accent: '#22d3ee', load: '#a3e635', gear: '#475569', cable: '#fb923c' };
+    const WF = { bone: '#F3F5F8', far: '#6E7F9E', accent: '#7DB2FF', load: '#FFC629', gear: '#4A5B7D', cable: '#FF8A8A', joint: '#FFC629', pad: '#34456A', box: '#1C2740', fill: '#0E1524', tint: 'rgba(255,198,41,0.14)', grid: 'rgba(255,255,255,0.04)', floor: 'rgba(125,178,255,0.45)', w: 1 };
 
     const wfDir = deg => { const r = deg * Math.PI / 180; return { x: Math.sin(r), y: Math.cos(r) }; };
     const wfAdd = (p, d, l) => ({ x: p.x + d.x * l, y: p.y + d.y * l });
@@ -3745,33 +3884,33 @@ input[type=number]::-webkit-inner-spin-button{
     function wfLine(c, pts, color, width) {
       c.beginPath();
       pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
-      c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
+      c.strokeStyle = color; c.lineWidth = width * WF.w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
     }
     function wfRing(c, x, y, r, color, width = 3, fill = null) {
       c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
       if (fill) { c.fillStyle = fill; c.fill(); }
-      c.strokeStyle = color; c.lineWidth = width; c.stroke();
+      c.strokeStyle = color; c.lineWidth = width * WF.w; c.stroke();
     }
     const gear = {
-      plate: (c, p, r = 12) => { wfRing(c, p.x, p.y, r, WF.load, 3, 'rgba(163,230,53,0.12)'); wfRing(c, p.x, p.y, 2, WF.load, 3); },
+      plate: (c, p, r = 12) => { wfRing(c, p.x, p.y, r, WF.load, 3, WF.tint); wfRing(c, p.x, p.y, 2, WF.load, 3); },
       db: (c, p, vertical) => {
         const d = vertical ? [0, 1] : [1, 0];
         wfLine(c, [[p.x - d[0] * 8, p.y - d[1] * 8], [p.x + d[0] * 8, p.y + d[1] * 8]], WF.load, 3);
         [-8, 8].forEach(o => wfLine(c, [[p.x + d[0] * o - d[1] * 5, p.y + d[1] * o - d[0] * 5], [p.x + d[0] * o + d[1] * 5, p.y + d[1] * o + d[0] * 5]], WF.load, 5));
       },
-      kb: (c, J, hand) => { const p = wfAdd(hand || J.hand, J.foreDir, 13); wfLine(c, [[(hand || J.hand).x, (hand || J.hand).y], [p.x, p.y]], WF.load, 3); wfRing(c, p.x, p.y, 8, WF.load, 2, '#4d7c0f'); },
+      kb: (c, J, hand) => { const p = wfAdd(hand || J.hand, J.foreDir, 13); wfLine(c, [[(hand || J.hand).x, (hand || J.hand).y], [p.x, p.y]], WF.load, 3); wfRing(c, p.x, p.y, 8, WF.load, 2, WF.tint); },
       cable: (c, x, y, p) => { wfLine(c, [[x, y], [p.x, p.y]], WF.cable, 1.5); wfRing(c, x, y, 5, WF.gear, 3); wfRing(c, p.x, p.y, 3, WF.load, 3); },
       column: (c, x) => wfLine(c, [[x, -4], [x, FLOOR]], WF.gear, 5),
-      bar: (c, x, y) => { wfLine(c, [[x - 32, y], [x + 32, y]], WF.gear, 2); wfRing(c, x, y, 4, WF.load, 3, '#0a0c10'); },
-      pad: (c, x1, y1, x2, y2, w = 8) => wfLine(c, [[x1, y1], [x2, y2]], '#334155', w),
+      bar: (c, x, y) => { wfLine(c, [[x - 32, y], [x + 32, y]], WF.gear, 2); wfRing(c, x, y, 4, WF.load, 3, WF.fill); },
+      pad: (c, x1, y1, x2, y2, w = 8) => wfLine(c, [[x1, y1], [x2, y2]], WF.pad, w),
       seat: (c, x, y, back = 180, len = 58) => {
         const d = wfDir(back), n = { x: -d.y, y: d.x };
         const bx = x - n.x * 9, by = y - n.y * 9;
-        wfLine(c, [[bx, by], [bx + d.x * len, by + d.y * len]], '#334155', 8);
-        wfLine(c, [[x - 6, y + 10], [x + 30, y + 10]], '#334155', 8);
+        wfLine(c, [[bx, by], [bx + d.x * len, by + d.y * len]], WF.pad, 8);
+        wfLine(c, [[x - 6, y + 10], [x + 30, y + 10]], WF.pad, 8);
         wfLine(c, [[x + 8, y + 14], [x + 8, FLOOR]], WF.gear, 4);
       },
-      box: (c, x, y, w) => { c.fillStyle = '#1f2937'; c.fillRect(x, y, w, FLOOR - y); c.strokeStyle = WF.gear; c.lineWidth = 2; c.strokeRect(x, y, w, FLOOR - y); }
+      box: (c, x, y, w) => { c.fillStyle = WF.box; c.fillRect(x, y, w, FLOOR - y); c.strokeStyle = WF.gear; c.lineWidth = 2; c.strokeRect(x, y, w, FLOOR - y); }
     };
     const onBack = (c, J) => gear.plate(c, wfAdd(wfAdd(J.shoulder, J.u, 2), J.front, -5), 13);
     const inHand = r => (c, J) => gear.plate(c, J.hand, r);
@@ -3831,7 +3970,7 @@ input[type=number]::-webkit-inner-spin-button{
     // ---------- Catálogo de movimientos ----------
     const MOVES = {
       backSquat: { n: 'Sentadilla trasera con barra', T: 3, base: { ...STAND, wr: [6, 4] }, k: [[0, {}], [0.5, SQUAT], [1, {}]], post: onBack },
-      gobletSquat: { n: 'Sentadilla goblet con kettlebell', T: 2.8, base: { ...STAND, wr: [16, 12] }, k: [[0, {}], [0.5, { h: [144, 164], t: 156 }], [1, {}]], post: (c, J) => wfRing(c, J.hand.x + 3, J.hand.y + 5, 9, WF.load, 3, '#4d7c0f') },
+      gobletSquat: { n: 'Sentadilla goblet con kettlebell', T: 2.8, base: { ...STAND, wr: [16, 12] }, k: [[0, {}], [0.5, { h: [144, 164], t: 156 }], [1, {}]], post: (c, J) => wfRing(c, J.hand.x + 3, J.hand.y + 5, 9, WF.load, 3, WF.tint) },
       dbSquat: { n: 'Sentadilla con mancuernas al hombro', T: 2.8, base: { ...STAND, wa: DBRACK }, k: [[0, {}], [0.5, { h: [143, 164], t: 154 }], [1, {}]], post: dbHand() },
       hackSquat: {
         n: 'Hack squat 1 + ½', T: 5, base: { h: [168, 117], t: 208, a: [212, 184], ft: 112, wr: [14, 10] },
@@ -3871,10 +4010,10 @@ input[type=number]::-webkit-inner-spin-button{
       barbellRow: { n: 'Remo con barra inclinado', T: 2.6, base: { h: [142, 126], t: 122, a: [165, ANK], w: [182, 153] }, k: [[0, {}], [0.45, { w: [160, 127] }], [1, {}]], post: inHand(15) },
       cableRow: { n: 'Remo Gironda, agarre neutro', T: 2.8, base: { h: [130, 160], t: 160, a: [200, 168], ft: 165, w: [197, 131] }, k: [[0, {}], [0.45, { t: 183, w: [148, 142] }], [1, {}]], pre: (c, J) => { gear.pad(c, 105, 171, 170, 171); wfLine(c, [[120, 176], [120, FLOOR]], WF.gear, 4); wfLine(c, [[206, 150], [206, 186]], WF.gear, 5); gear.column(c, 278); gear.cable(c, 270, 150, J.hand); }, post: (c, J) => wfLine(c, [[J.hand.x, J.hand.y - 7], [J.hand.x, J.hand.y + 7]], WF.load, 4) },
       proneCableRow: { n: 'Remo en polea baja, agarre prono', T: 2.8, base: { h: [130, 160], t: 160, a: [200, 168], ft: 165, w: [198, 126] }, k: [[0, {}], [0.45, { t: 180, w: [151, 124] }], [1, {}]], pre: (c, J) => { gear.pad(c, 105, 171, 170, 171); wfLine(c, [[120, 176], [120, FLOOR]], WF.gear, 4); wfLine(c, [[206, 150], [206, 186]], WF.gear, 5); gear.column(c, 278); gear.cable(c, 270, 150, J.hand); }, post: (c, J) => wfRing(c, J.hand.x, J.hand.y, 4, WF.load, 4) },
-      rowMachine: { n: 'Remo en máquina, pecho apoyado', T: 2.8, base: { h: [145, 146], t: 174, a: [186, 188], w: [200, 112] }, k: [[0, {}], [0.45, { w: [164, 124] }], [1, {}]], pre: (c, J) => { wfLine(c, [[140, 157], [172, 157]], '#334155', 8); wfLine(c, [[152, 161], [152, FLOOR]], WF.gear, 4); gear.pad(c, 162, 100, 159, 128, 7); wfLine(c, [[162, 114], [225, 114], [225, FLOOR]], WF.gear, 3); wfLine(c, [[222, FLOOR], [J.hand.x + 8, 70], [J.hand.x, J.hand.y]], WF.gear, 4); }, post: (c, J) => wfRing(c, J.hand.x, J.hand.y, 4, WF.load, 4) },
+      rowMachine: { n: 'Remo en máquina, pecho apoyado', T: 2.8, base: { h: [145, 146], t: 174, a: [186, 188], w: [200, 112] }, k: [[0, {}], [0.45, { w: [164, 124] }], [1, {}]], pre: (c, J) => { wfLine(c, [[140, 157], [172, 157]], WF.pad, 8); wfLine(c, [[152, 161], [152, FLOOR]], WF.gear, 4); gear.pad(c, 162, 100, 159, 128, 7); wfLine(c, [[162, 114], [225, 114], [225, FLOOR]], WF.gear, 3); wfLine(c, [[222, FLOOR], [J.hand.x + 8, 70], [J.hand.x, J.hand.y]], WF.gear, 4); }, post: (c, J) => wfRing(c, J.hand.x, J.hand.y, 4, WF.load, 4) },
       facePull: { n: 'Face pull en polea alta', T: 2.8, base: { h: [150, 115], t: 183, a: [156, ANK], b: [138, 195], ed: 1, al: [1, 1], w: [199, 58] }, k: [[0, {}], [0.45, { al: [0.35, 0.75], w: [153, 47] }], [1, {}]], pre: (c, J) => { gear.column(c, 278); gear.cable(c, 270, 56, J.hand); } },
       pullover: { n: 'Pullover en polea (brazos casi rectos)', T: 3, base: { h: [150, 120], t: 155, a: [166, ANK], wa: [138, 128] }, k: [[0, {}], [0.45, { wa: [-6, 8] }], [1, {}]], pre: (c, J) => { gear.column(c, 278); gear.cable(c, 270, 18, J.hand); } },
-      latPulldown: { n: 'Jalón al pecho en polea', T: 2.8, base: { ...seated, t: 186, w: [160, 46] }, k: [[0, {}], [0.45, { t: 192, w: [162, 95] }], [1, {}]], pre: (c, J) => { wfLine(c, [[138, 157], [176, 157]], '#334155', 8); wfLine(c, [[156, 161], [156, FLOOR]], WF.gear, 4); wfLine(c, [[168, -4], [278, -4], [278, FLOOR]], WF.gear, 5); gear.pad(c, 176, 134, 192, 134, 8); gear.cable(c, 168, 2, J.hand); } },
+      latPulldown: { n: 'Jalón al pecho en polea', T: 2.8, base: { ...seated, t: 186, w: [160, 46] }, k: [[0, {}], [0.45, { t: 192, w: [162, 95] }], [1, {}]], pre: (c, J) => { wfLine(c, [[138, 157], [176, 157]], WF.pad, 8); wfLine(c, [[156, 161], [156, FLOOR]], WF.gear, 4); wfLine(c, [[168, -4], [278, -4], [278, FLOOR]], WF.gear, 5); gear.pad(c, 176, 134, 192, 134, 8); gear.cable(c, 168, 2, J.hand); } },
       seatedPressBar: { n: 'Press militar sentado a 60° con barra', T: 2.8, base: { h: [150, 148], t: 208, n: -14, a: [192, 188], w: [141, 97] }, k: [[0, {}], [0.45, { w: [132, 53] }], [1, {}]], pre: c => gear.seat(c, 150, 148, 208), post: inHand(13) },
       seatedPressDb: { n: 'Press de hombro a 60° con mancuernas', T: 2.8, base: { h: [150, 148], t: 208, n: -14, a: [192, 188], w: [138, 92] }, k: [[0, {}], [0.45, { w: [131, 53] }], [1, {}]], pre: c => gear.seat(c, 150, 148, 208), post: dbHand() },
       standPressDb: { n: 'Press de hombro de pie con mancuernas', T: 2.8, base: { ...STAND, w: [180, 60] }, k: [[0, {}], [0.45, { w: [171, 14] }], [1, {}]], post: dbHand() },
@@ -3886,14 +4025,14 @@ input[type=number]::-webkit-inner-spin-button{
       kipPullup: { n: 'Dominada con kipping', T: 2.4, base: HANG, k: [[0, { s: [180, 82], t: 163, la: [-22, -68] }], [0.3, { s: [156, 81], t: 200, la: [50, -40] }], [0.55, { s: [160, 36], t: 176, la: [12, -30] }], [0.75, { s: [160, 80], t: 188, la: [15, -55] }], [1, { s: [180, 82], t: 163, la: [-22, -68] }]], pre: pullBar },
       t2b: { n: 'Toes to bar (pies a la barra)', T: 3, base: HANG, k: [[0, { la: [8, -58] }], [0.45, { s: [150, 78], t: 240, la: [184, 198], ft: 250 }], [1, { la: [8, -58] }]], pre: pullBar },
       k2e: { n: 'Rodillas a los codos, estricto', T: 3, base: HANG, k: [[0, { la: [10, -60] }], [0.45, { s: [152, 78], t: 247, la: [212, 60] }], [1, { la: [10, -60] }]], pre: pullBar },
-      legExt: { n: 'Extensión de cuádriceps a una pierna', T: 2.6, base: { ...seated, t: 192, la: [90, -8], lb: [90, -8], w: [146, 150] }, k: [[0, {}], [0.45, { la: [92, 88], ft: 170 }], [1, {}]], pre: c => { gear.seat(c, 150, 146, 192); wfRing(c, 190, 152, 6, WF.gear, 3); }, post: (c, J) => { const p = wfAdd(J.ankle, { x: J.ankle.x - J.knee.x, y: J.ankle.y - J.knee.y }, -0.12); const q = { x: -(J.ankle.y - J.knee.y) / 40, y: (J.ankle.x - J.knee.x) / 40 }; wfRing(c, p.x - q.x * 9, p.y - q.y * 9, 6, WF.load, 4, '#0a0c10'); } },
-      legCurl: { n: 'Curl femoral sentado', T: 2.6, base: { ...seated, t: 192, la: [90, 84], ft: 172, w: [146, 150] }, k: [[0, {}], [0.45, { la: [90, -22], ft: 70 }], [1, {}]], pre: c => { gear.seat(c, 150, 146, 192); wfRing(c, 190, 152, 6, WF.gear, 3); }, post: (c, J) => { gear.pad(c, 172, 136, 186, 136, 8); const p = wfAdd(J.ankle, { x: J.ankle.x - J.knee.x, y: J.ankle.y - J.knee.y }, -0.12); const q = { x: -(J.ankle.y - J.knee.y) / 40, y: (J.ankle.x - J.knee.x) / 40 }; wfRing(c, p.x + q.x * 9, p.y + q.y * 9, 6, WF.load, 4, '#0a0c10'); } },
+      legExt: { n: 'Extensión de cuádriceps a una pierna', T: 2.6, base: { ...seated, t: 192, la: [90, -8], lb: [90, -8], w: [146, 150] }, k: [[0, {}], [0.45, { la: [92, 88], ft: 170 }], [1, {}]], pre: c => { gear.seat(c, 150, 146, 192); wfRing(c, 190, 152, 6, WF.gear, 3); }, post: (c, J) => { const p = wfAdd(J.ankle, { x: J.ankle.x - J.knee.x, y: J.ankle.y - J.knee.y }, -0.12); const q = { x: -(J.ankle.y - J.knee.y) / 40, y: (J.ankle.x - J.knee.x) / 40 }; wfRing(c, p.x - q.x * 9, p.y - q.y * 9, 6, WF.load, 4, WF.fill); } },
+      legCurl: { n: 'Curl femoral sentado', T: 2.6, base: { ...seated, t: 192, la: [90, 84], ft: 172, w: [146, 150] }, k: [[0, {}], [0.45, { la: [90, -22], ft: 70 }], [1, {}]], pre: c => { gear.seat(c, 150, 146, 192); wfRing(c, 190, 152, 6, WF.gear, 3); }, post: (c, J) => { gear.pad(c, 172, 136, 186, 136, 8); const p = wfAdd(J.ankle, { x: J.ankle.x - J.knee.x, y: J.ankle.y - J.knee.y }, -0.12); const q = { x: -(J.ankle.y - J.knee.y) / 40, y: (J.ankle.x - J.knee.x) / 40 }; wfRing(c, p.x + q.x * 9, p.y + q.y * 9, 6, WF.load, 4, WF.fill); } },
       cableCurl: { n: 'Curl de bíceps en polea media', T: 2.6, base: { ...STAND, h: [150, 115], a: [150, ANK], wa: [58, 78] }, k: [[0, {}], [0.45, { wa: [62, 212] }], [1, {}]], pre: (c, J) => { gear.column(c, 278); gear.cable(c, 270, 92, J.hand); } },
       bayesianCurl: { n: 'Curl bayesian (polea por detrás)', T: 2.8, base: { h: [180, 116], t: 170, a: [198, ANK], b: [160, 193], ft2: 60, wa: [-32, -26] }, k: [[0, {}], [0.45, { wa: [-22, 128] }], [1, {}]], pre: (c, J) => { gear.column(c, 62); gear.cable(c, 70, 182, J.hand); } },
       katana: { n: 'Extensión de tríceps katana en polea', T: 2.8, base: { h: [175, 116], t: 172, a: [192, ANK], b: [154, 193], ft2: 60, wa: [160, 296] }, k: [[0, {}], [0.45, { wa: [138, 134] }], [1, {}]], pre: (c, J) => { gear.column(c, 62); gear.cable(c, 70, 112, J.hand); } },
       pushdown: { n: 'Extensión de tríceps en polea, doble pausa', T: 3.6, base: { h: [160, 116], t: 172, a: [162, ANK], wa: [6, 122] }, k: [[0, {}], [0.2, {}], [0.45, { wa: [2, 6] }], [0.7, { wa: [2, 6] }], [1, {}]], pre: (c, J) => { gear.column(c, 238); wfLine(c, [[238, 0], [205, 0]], WF.gear, 5); gear.cable(c, 205, 4, J.hand); } },
       swing: { n: 'Swing americano con kettlebell', T: 2, base: { h: [144, 131], t: 122, a: [166, ANK], wa: [-36, -36] }, k: [[0, {}], [0.28, { h: [169, 115], t: 183, wa: [70, 72] }], [0.5, { h: [168, 115], t: 180, wa: [172, 176] }], [0.72, { h: [168, 115], t: 180, wa: [70, 72] }], [1, {}]], post: (c, J) => gear.kb(c, J) },
-      kbSnatch: { n: 'Snatch con kettlebells', T: 2.4, base: { h: [144, 131], t: 122, a: [166, ANK], wa: [-36, -36] }, k: [[0, {}], [0.24, { h: [169, 115], t: 183, wa: [40, 60] }], [0.36, { h: [168, 115], t: 180, wa: [105, 150] }], [0.5, { h: [168, 115], t: 180, wa: [177, 181] }], [0.64, { h: [168, 115], t: 180, wa: [177, 181] }], [0.8, { h: [166, 116], t: 176, wa: [60, 70] }], [1, {}]], post: (c, J) => { const p = { x: J.hand.x - J.foreDir.y * 3 + (J.foreDir.y < -0.5 ? -10 : J.foreDir.x * 13), y: J.hand.y + (J.foreDir.y < -0.5 ? 8 : J.foreDir.y * 13) }; wfLine(c, [[J.hand.x, J.hand.y], [p.x, p.y]], WF.load, 3); wfRing(c, p.x, p.y, 8, WF.load, 2, '#4d7c0f'); } },
+      kbSnatch: { n: 'Snatch con kettlebells', T: 2.4, base: { h: [144, 131], t: 122, a: [166, ANK], wa: [-36, -36] }, k: [[0, {}], [0.24, { h: [169, 115], t: 183, wa: [40, 60] }], [0.36, { h: [168, 115], t: 180, wa: [105, 150] }], [0.5, { h: [168, 115], t: 180, wa: [177, 181] }], [0.64, { h: [168, 115], t: 180, wa: [177, 181] }], [0.8, { h: [166, 116], t: 176, wa: [60, 70] }], [1, {}]], post: (c, J) => { const p = { x: J.hand.x - J.foreDir.y * 3 + (J.foreDir.y < -0.5 ? -10 : J.foreDir.x * 13), y: J.hand.y + (J.foreDir.y < -0.5 ? 8 : J.foreDir.y * 13) }; wfLine(c, [[J.hand.x, J.hand.y], [p.x, p.y]], WF.load, 3); wfRing(c, p.x, p.y, 8, WF.load, 2, WF.tint); } },
       dbSnatch: { n: 'Snatch con mancuerna desde el suelo', T: 2.4, base: { a: [165, ANK] }, k: [[0, FROM_FLOOR[0][1]], [0.18, FROM_FLOOR[1][1]], [0.34, { h: [168, 114], t: 183, wa: [60, 0] }], [0.5, { h: [164, 122], t: 176, wa: [176, 181] }], [0.64, { h: [168, 115], t: 180, wa: [176, 181] }], [0.82, { h: [150, 124], t: 138, wa: [20, 20] }], [1, FROM_FLOOR[0][1]]], post: dbHand() },
       powerClean: { n: 'Power clean con barra', T: 2.8, base: {}, k: cleanKeys(FROM_FLOOR, RACK, DOWN_FLOOR), post: inHand(20) },
       hangClean: { n: 'Hang power clean', T: 2.6, base: {}, k: cleanKeys(FROM_HANG, RACK, DOWN_HANG), post: inHand(17) },
@@ -3959,7 +4098,7 @@ input[type=number]::-webkit-inner-spin-button{
     const chestPad = (c, J, from, to) => { const a = wfAdd(wfAdd(J.hip, J.u, from), J.front, 11), b = wfAdd(wfAdd(J.hip, J.u, to), J.front, 11); gear.pad(c, a.x, a.y, b.x, b.y, 9); wfLine(c, [[(a.x + b.x) / 2, (a.y + b.y) / 2 + 5], [(a.x + b.x) / 2, FLOOR]], WF.gear, 4); };
     const incline = { base: { h: [176, 156], t: 238, a: [222, ANK], w: [142, 80] }, k: [[0, {}], [0.5, { w: [150, 117] }], [1, {}]], pre: c => gear.seat(c, 176, 156, 238) };
     const militar = { base: { h: [150, 148], t: 190, a: [192, 188], w: [154, 90] }, k: [[0, {}], [0.45, { w: [146, 47] }], [1, {}]], pre: c => gear.seat(c, 150, 148, 190) };
-    const heelRoller = (c, J, side) => { const d = { x: (J.ankle.x - J.knee.x) / 40, y: (J.ankle.y - J.knee.y) / 40 }; wfRing(c, J.ankle.x - d.x * 5 - side * d.y * 9, J.ankle.y - d.y * 5 + side * d.x * 9, 6, WF.load, 4, '#0a0c10'); };
+    const heelRoller = (c, J, side) => { const d = { x: (J.ankle.x - J.knee.x) / 40, y: (J.ankle.y - J.knee.y) / 40 }; wfRing(c, J.ankle.x - d.x * 5 - side * d.y * 9, J.ankle.y - d.y * 5 + side * d.x * 9, 6, WF.load, 4, WF.fill); };
     Object.assign(MOVES, {
       dbBenchPause: { ...MOVES.dbBench, n: 'Press banca con mancuernas, pausa abajo', T: 3.8, k: hold({ w: [136, 101] }, { w: [142, 139] }) },
       inclineBar: { ...incline, n: 'Press inclinado con barra', T: 2.8, post: inHand(14) },
@@ -4032,7 +4171,7 @@ input[type=number]::-webkit-inner-spin-button{
       lateralRaiseDb: { n: 'Elevación lateral con mancuernas (vista frontal)', T: 2.8, front: 'stand', free: true, k: [[0, { ang: [6, 3] }], [0.45, { ang: [88, 82] }], [1, { ang: [6, 3] }]] },
       shrug: { n: 'Encogimientos de trapecio con mancuernas (vista frontal)', T: 2.2, front: 'stand', free: true, k: [[0, { ang: [7, 2], up: 0 }], [0.4, { ang: [7, 2], up: 11 }], [0.6, { ang: [7, 2], up: 11 }], [1, { ang: [7, 2], up: 0 }]] },
       stepUp: { n: 'Subida al cajón con mancuernas', T: 3, base: { t: 172, a: [186, 154], wa: [0, 0] }, k: [[0, { h: [148, 118], b: [138, ANK], ft2: 80 }], [0.16, { h: [156, 112], b: [140, 190], ft2: 60 }], [0.34, { h: [178, 88], b: [160, 158], ft2: 70 }], [0.48, { h: [184, 74], t: 178, b: [186, 154], ft2: 90 }], [0.6, { h: [184, 74], t: 178, b: [186, 154], ft2: 90 }], [0.8, { h: [166, 102], b: [152, 168], ft2: 60 }], [1, { h: [148, 118], b: [138, ANK], ft2: 80 }]], pre: c => gear.box(c, 166, 158, 52), post: dbHand() },
-      wristCurl: { n: 'Curl de muñeca con barra', T: 2.2, base: { h: [150, 146], t: 150, a: [190, 188], w: [204, 138], cu: 0 }, k: [[0, { cu: -45 }], [0.45, { cu: 50 }], [1, { cu: -45 }]], pre: c => { wfLine(c, [[132, 157], [172, 157]], '#334155', 9); wfLine(c, [[150, 161], [150, FLOOR]], WF.gear, 4); }, post: (c, J) => { const a = J.pose.cu * Math.PI / 180, p = { x: J.hand.x + 12 * Math.cos(a), y: J.hand.y - 12 * Math.sin(a) }; wfLine(c, [[J.hand.x, J.hand.y], [p.x, p.y]], WF.bone, 4); gear.plate(c, p, 10); } },
+      wristCurl: { n: 'Curl de muñeca con barra', T: 2.2, base: { h: [150, 146], t: 150, a: [190, 188], w: [204, 138], cu: 0 }, k: [[0, { cu: -45 }], [0.45, { cu: 50 }], [1, { cu: -45 }]], pre: c => { wfLine(c, [[132, 157], [172, 157]], WF.pad, 9); wfLine(c, [[150, 161], [150, FLOOR]], WF.gear, 4); }, post: (c, J) => { const a = J.pose.cu * Math.PI / 180, p = { x: J.hand.x + 12 * Math.cos(a), y: J.hand.y - 12 * Math.sin(a) }; wfLine(c, [[J.hand.x, J.hand.y], [p.x, p.y]], WF.bone, 4); gear.plate(c, p, 10); } },
       jumpRope: { n: 'Salto a la comba', T: 0.8, base: { t: 178 }, fn: p => { const up = Math.max(0, Math.sin(p * 2 * Math.PI)) * 12; return { h: [168, 116 - up], a: [168, ANK - up], ft: up > 1 ? 62 : 84, w: [184, 116 - up], ph: p }; }, pre: () => {}, post: (c, J) => { const a = J.pose.ph * 2 * Math.PI, x = 168 - Math.sin(a) * 34, y = 104 + Math.cos(a - Math.PI / 2 + 1.57) * 0; const low = 104 + Math.sin(a) * 98; c.strokeStyle = WF.cable; c.lineWidth = 2; c.beginPath(); c.moveTo(J.hand.x, J.hand.y); c.quadraticCurveTo(J.hand.x + Math.cos(a) * 60, (J.hand.y + low) / 2, 168 + Math.cos(a) * 46, low); c.stroke(); } },
       elliptical: { n: 'Elíptica', T: 1.5, base: { t: 176 }, fn: p => { const q = p * 2 * Math.PI, x = Math.cos(q) * 26, y = Math.sin(q) * 9; return { h: [160, 104 + Math.sin(q * 2) * 1.5], a: [164 + x, 178 + y], b: [164 - x, 178 - y], w: [194 - Math.cos(q) * 12, 88], v: [194 + Math.cos(q) * 12, 88], ft: 80, ft2: 80 }; }, pre: (c, J) => { wfRing(c, 104, 172, 24, WF.gear, 4); wfLine(c, [[90, 204], [250, 204]], WF.gear, 5); wfLine(c, [[222, 204], [214, 96]], WF.gear, 4); [J.ankle, J.ankle2].forEach((a, i) => { wfLine(c, [[104 + (a.x - 164) * 0.8, 172 + (a.y - 178) * 2], [a.x - 14, a.y + 8], [a.x + 16, a.y + 8]], i ? WF.gear : WF.load, 4); }); wfLine(c, [[210, 150], [J.hand2.x, J.hand2.y - 8]], WF.gear, 3); wfLine(c, [[210, 150], [J.hand.x, J.hand.y - 8]], WF.load, 3); } }
     });
@@ -4045,7 +4184,7 @@ input[type=number]::-webkit-inner-spin-button{
     Object.assign(MOVES, {
       abductor: { n: 'Abductores en máquina, apertura (vista frontal)', T: 2.8, front: 'sit', legs: 'out', base: handles, k: [[0, { sp: -4 }], [0.45, { sp: 28 }], [1, { sp: -4 }]] },
       adductor: { n: 'Aductores en máquina, cierre (vista frontal)', T: 2.8, front: 'sit', legs: 'in', base: handles, k: [[0, { sp: 28 }], [0.45, { sp: -4 }], [1, { sp: 28 }]] },
-      seatedCalf: { n: 'Elevación de gemelos sentado', T: 2.4, base: { h: [150, 146], t: 178, a: [186, 190], ft: 95, w: [186, 138] }, k: [[0, {}], [0.4, { a: [187, 180], ft: 45 }], [0.62, { a: [187, 180], ft: 45 }], [1, {}]], pre: c => { wfLine(c, [[136, 157], [166, 157]], '#334155', 8); wfLine(c, [[150, 161], [150, FLOOR]], WF.gear, 4); }, post: (c, J) => { gear.pad(c, J.knee.x - 10, J.knee.y - 9, J.knee.x + 8, J.knee.y - 9, 8); gear.plate(c, { x: J.knee.x + 20, y: J.knee.y - 12 }, 10); } },
+      seatedCalf: { n: 'Elevación de gemelos sentado', T: 2.4, base: { h: [150, 146], t: 178, a: [186, 190], ft: 95, w: [186, 138] }, k: [[0, {}], [0.4, { a: [187, 180], ft: 45 }], [0.62, { a: [187, 180], ft: 45 }], [1, {}]], pre: c => { wfLine(c, [[136, 157], [166, 157]], WF.pad, 8); wfLine(c, [[150, 161], [150, FLOOR]], WF.gear, 4); }, post: (c, J) => { gear.pad(c, J.knee.x - 10, J.knee.y - 9, J.knee.x + 8, J.knee.y - 9, 8); gear.plate(c, { x: J.knee.x + 20, y: J.knee.y - 12 }, 10); } },
       sledPush: { n: 'Empuje de trineo (sled push)', T: 1.3, base: { h: [140, 128], t: 119, w: [228, 112] }, fn: p => Object.assign(wfPose({ base: {}, k: drive }, p), { roll: p }), pre: (c, J) => { groundMarks(c, J.pose.roll * 100); sled(c, 230); } },
       sledPull: { n: 'Arrastre de trineo con cuerda (sled pull)', T: 1.8, base: { a: [172, ANK], b: [126, ANK], ed: -1 }, k: [[0, { h: [138, 132], t: 162, w: [203, 104], v: [166, 116] }], [0.5, { h: [134, 134], t: 170, w: [160, 118], v: [194, 104] }], [1, { h: [138, 132], t: 162, w: [203, 104], v: [166, 116] }]], pre: (c, J) => { const far = J.hand.x > J.hand2.x ? J.hand : J.hand2, near = far === J.hand ? J.hand2 : J.hand; wfLine(c, [[near.x, near.y], [far.x, far.y], [268, 172]], WF.cable, 2); wfLine(c, [[near.x, near.y], [150, 180], [138, 200], [112, 200]], WF.cable, 2); sled(c, 272); } },
       burpeeBroad: {
@@ -4069,7 +4208,7 @@ input[type=number]::-webkit-inner-spin-button{
         },
         pre: (c, J) => groundMarks(c, J.pose.roll * 100), post: (c, J) => { gear.kb(c, J); }
       },
-      sandbagLunge: { ...MOVES.lungeBarbell, n: 'Zancadas con saco (sandbag lunges)', post: (c, J) => { const p = wfAdd(wfAdd(J.shoulder, J.u, 3), J.front, -7); wfRing(c, p.x, p.y, 11, WF.load, 3, '#4d7c0f'); } },
+      sandbagLunge: { ...MOVES.lungeBarbell, n: 'Zancadas con saco (sandbag lunges)', post: (c, J) => { const p = wfAdd(wfAdd(J.shoulder, J.u, 3), J.front, -7); wfRing(c, p.x, p.y, 11, WF.load, 3, WF.tint); } },
       wallBall: {
         n: 'Wall ball (sentadilla y lanzamiento)', T: 2.6, base: { ...STAND },
         fn: p => Object.assign(wfPose({ base: { ...STAND, w: [186, 70] }, k: [[0, { w: [184, 66] }], [0.26, { h: [143, 163], t: 154, w: [182, 114] }], [0.46, { w: [182, 58] }], [0.54, { w: [180, 15] }], [0.72, { w: [182, 20] }], [0.9, { w: [184, 40] }], [1, { w: [184, 66] }]] }, p), { ph: p }),
@@ -4077,7 +4216,7 @@ input[type=number]::-webkit-inner-spin-button{
         post: (c, J) => {
           const p = J.pose.ph, held = { x: J.hand.x + 7, y: J.hand.y - 6 }, up = p > 0.54 && p < 0.67, down = p >= 0.67 && p < 0.84, u = up ? (p - 0.54) / 0.13 : (p - 0.67) / 0.17;
           const ball = up ? { x: 187 + 60 * u, y: 9 - 6 * u } : down ? { x: 247 + (held.x - 247) * u, y: 3 + (held.y - 3) * u * u } : held;
-          wfRing(c, ball.x, ball.y, 9, WF.load, 3, '#4d7c0f');
+          wfRing(c, ball.x, ball.y, 9, WF.load, 3, WF.tint);
         }
       }
     });
@@ -4119,9 +4258,9 @@ input[type=number]::-webkit-inner-spin-button{
     }
 
     // ---------- Dibujo ----------
-    function wfJoint(c, p, r = 3.5, color = WF.load) {
+    function wfJoint(c, p, r = 3.5, color = WF.joint) {
       c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2);
-      c.fillStyle = color; c.fill(); c.strokeStyle = '#0f1115'; c.lineWidth = 1.2; c.stroke();
+      c.fillStyle = color; c.fill(); c.strokeStyle = WF.fill; c.lineWidth = 1.2; c.stroke();
     }
     const wfSeg = (c, a, b, color, w = 3.5) => wfLine(c, [[a.x, a.y], [b.x, b.y]], color, w);
 
@@ -4134,14 +4273,14 @@ input[type=number]::-webkit-inner-spin-button{
       const mid = wfAdd(wfAdd(J.hip, J.u, BONE.torso / 2), J.front, -(p.c || 0) * 2);
       c.beginPath(); c.moveTo(J.hip.x, J.hip.y); c.quadraticCurveTo(mid.x, mid.y, J.shoulder.x, J.shoulder.y);
       c.strokeStyle = WF.accent; c.lineWidth = 5; c.lineCap = 'round'; c.stroke();
-      wfRing(c, J.head.x, J.head.y, 9, WF.accent, 2.2, '#0f1115');
+      wfRing(c, J.head.x, J.head.y, 9, WF.accent, 2.2, WF.fill);
       wfSeg(c, J.shoulder, J.elbow, WF.bone); wfSeg(c, J.elbow, J.hand, WF.bone);
       [J.hip, J.knee, J.ankle, J.shoulder, J.elbow].forEach(q => wfJoint(c, q));
     }
 
     function drawFront(c, mv, p) {
       const cx = 170, sit = mv.front === 'sit', hy = sit ? 146 : 115, up = p.up || 0, sy = hy - BONE.torso - up;
-      if (sit) { gear.pad(c, cx, hy - 62, cx, hy, 30); wfLine(c, [[cx - 20, hy + 9], [cx + 20, hy + 9]], '#334155', 9); wfLine(c, [[cx, hy + 14], [cx, FLOOR]], WF.gear, 5); }
+      if (sit) { gear.pad(c, cx, hy - 62, cx, hy, 30); wfLine(c, [[cx - 20, hy + 9], [cx + 20, hy + 9]], WF.pad, 9); wfLine(c, [[cx, hy + 14], [cx, FLOOR]], WF.gear, 5); }
       const arms = [-1, 1].map(sd => {
         const s = { x: cx + sd * 17, y: sy };
         if (p.ang) {
@@ -4166,22 +4305,22 @@ input[type=number]::-webkit-inner-spin-button{
         wfSeg(c, h, k, WF.bone); wfSeg(c, k, a, WF.bone); wfSeg(c, a, { x: a.x + sd * 6, y: a.y + 3 }, WF.bone); wfJoint(c, k); wfJoint(c, a);
       });
       wfLine(c, [[cx - 9, hy], [cx + 9, hy], [cx + 17, sy], [cx - 17, sy], [cx - 9, hy]], WF.accent, 3.5);
-      wfRing(c, cx, sy + up - 17 - up * 0.2, 9, WF.accent, 2.2, '#0f1115');
+      wfRing(c, cx, sy + up - 17 - up * 0.2, 9, WF.accent, 2.2, WF.fill);
       arms.forEach(a => { wfSeg(c, a.s, a.e, WF.bone); wfSeg(c, a.e, a.w, WF.bone); wfJoint(c, a.s); wfJoint(c, a.e); wfRing(c, a.w.x, a.w.y, 4, WF.load, 4); });
     }
 
-    function drawWireframeFrame(ctx, w, h, moveId, phase) {
+    function drawWireframeFrame(ctx, w, h, moveId, phase, view) {
       const mv = MOVES[moveId];
       ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.strokeStyle = WF.grid;
       ctx.lineWidth = 1;
       for (let gx = 0; gx < w; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
       for (let gy = 0; gy < h; gy += 24) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
-      const k = Math.min(w / (mv.vw || VIEW.w), h / VIEW.h);
+      const k = view ? view.k : Math.min(w / (mv.vw || VIEW.w), h / VIEW.h);
       ctx.save();
-      ctx.translate(w / 2, h - VIEW.h * k);
+      ctx.translate(w / 2 + (view ? view.x * k : 0), h - (view ? FLOOR + VIEW.top + 5 : VIEW.h) * k);
       ctx.scale(k, k);
-      wfLine(ctx, [[-w / 2 / k + 16, FLOOR + VIEW.top], [w / 2 / k - 16, FLOOR + VIEW.top]], 'rgba(34,211,238,0.35)', 2);
+      wfLine(ctx, [[-w / k, FLOOR + VIEW.top], [w / k, FLOOR + VIEW.top]], WF.floor, 2);
       ctx.translate(-(mv.cx || 170), VIEW.top);
       const p = wfPose(mv, phase);
       if (mv.front) drawFront(ctx, mv, p);
@@ -4261,7 +4400,7 @@ input[type=number]::-webkit-inner-spin-button{
       const many = modalMoves.length > 1;
       box.classList.toggle('hidden', !many);
       box.classList.toggle('flex', many);
-      box.innerHTML = modalMoves.map((m, j) => `<button onclick="selectModalMove(${j})" class="min-h-[2.75rem] px-3 rounded-lg text-[13px] font-semibold border transition ${j === i ? 'bg-white/15 text-white border-white/40' : 'bg-white/5 text-gray-300 border-white/10'}">${j + 1}. ${MOVES[m].n}</button>`).join('');
+      box.innerHTML = modalMoves.map((m, j) => `<button onclick="selectModalMove(${j})" class="min-h-[2.75rem] px-3 rounded-lg text-[13px] font-semibold border transition ${j === i ? 'bg-white text-bg border-transparent' : 'bg-btn text-white border-transparent'}">${j + 1}. ${MOVES[m].n}</button>`).join('');
       startWireframe(modalMoves[i]);
       if (many) document.getElementById('modal-yt-link').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(MOVES[modalMoves[i]].n + ' técnica')}`;
     }
@@ -4270,7 +4409,7 @@ input[type=number]::-webkit-inner-spin-button{
       const ex = sessionExercises()[idx];
       const meta = getMeta(currentMeso, currentSession);
       const badge = document.getElementById('modal-badge');
-      badge.className = `text-[13px] font-bold uppercase px-2 py-0.5 rounded-full border ${meta.badgeClass}`;
+      badge.className = `text-[13px] font-bold px-2 py-0.5 rounded-md border ${meta.badgeClass}`;
       badge.textContent = `${tagOf(currentMeso, currentSession)} · ${meta.name}`;
       document.getElementById('modal-prescription').textContent = ex.rx;
       document.getElementById('modal-title').textContent = `${ex.letter}) ${ex.name}`;
@@ -4306,46 +4445,30 @@ input[type=number]::-webkit-inner-spin-button{
     // =========================================================================
     function renderCalendar() {
       const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-      document.getElementById('calendar-month-title').textContent = `${monthNames[calMonth]} ${calYear}`;
+      document.getElementById('calendar-month-title').textContent = monthNames[calMonth] + (calYear === new Date().getFullYear() ? '' : ` ${calYear}`);
 
       const grid = document.getElementById('calendar-grid');
       const firstDay = new Date(calYear, calMonth, 1);
       const startDayIdx = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayStr = localDate();
-      const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`, trained = new Set(appState.completed.filter(c => c.date.startsWith(prefix)).map(c => c.date)).size;
-      document.getElementById('calendar-count').textContent = `${trained} ${trained === 1 ? 'día entrenado' : 'días entrenados'}. Toca un día para verlo.`;
+      const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+      const month = appState.completed.filter(c => c.date.startsWith(prefix)), prev = new Date(calYear, calMonth - 1, 1), before = appState.completed.filter(c => c.date.startsWith(localDate(prev).slice(0, 7))).length, more = month.length - before;
+      document.getElementById('calendar-count').textContent = month.length ? `${month.length} ${month.length === 1 ? 'entreno' : 'entrenos'}${before && more > 0 ? `, ${more} más que en ${monthNames[prev.getMonth()].toLowerCase()}` : ''}` : 'Sin entrenos este mes';
+      document.getElementById('calendar-legend').innerHTML = [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power'], ['hyrox', 'Hyrox']].map(([t, name]) => `<div class="min-w-0"><div class="h-2 rounded-full" style="background:rgb(var(--c-${plateOf(t)}))"></div><p class="font-black text-2xl text-white mt-1">${month.filter(c => itemType(c) === t).length}</p><p class="text-sm text-gray-300">${name}</p></div>`).join('');
 
       let cells = '';
       for (let i = 0; i < startDayIdx; i++) {
-        cells += `<div class="h-14 sm:h-20 rounded-xl bg-bg/30 border border-white/5 opacity-40"></div>`;
+        cells += '<div></div>';
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const dayWorkouts = appState.completed.filter(c => c.date === dateStr);
-        const isToday = dateStr === todayStr, hyroxDay = dayWorkouts.some(isHyroxItem);
-
-        const tags = dayWorkouts.slice(0, 3).map(w => {
-          const hyrox = isHyroxItem(w), dotColor = hyrox ? 'bg-purpleAccent' : w.type === 'bodybuilding' ? 'bg-limeAccent' : w.type === 'conditioning' ? 'bg-cyanAccent' : 'bg-orangeAccent';
-          const extra = !hyrox && itemMarks(w).length ? '<span class="w-1.5 h-1.5 rounded-full bg-purpleAccent"></span>' : '';
-          return `<span class="inline-flex items-center gap-0.5 text-[9px] font-bold text-gray-200"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>${extra}<span class="hidden sm:inline">${esc(shortName(w.meso || 'M5'))}</span></span>`;
-        }).join('');
-
-        cells += `
-          <button onclick="showDayDetail('${dateStr}')" class="h-14 sm:h-20 rounded-xl p-1.5 sm:p-2 border text-left flex flex-col justify-between transition-all ${
-            hyroxDay
-              ? `bg-purpleAccent/20 ${isToday ? 'border-cyanAccent' : 'border-purpleAccent/60'}`
-              : isToday
-              ? 'bg-cyanAccent/10 border-cyanAccent/60'
-              : dayWorkouts.length > 0
-                ? 'bg-bg border-white/20 hover:border-limeAccent/60'
-                : 'bg-bg/60 border-white/5 hover:border-white/20'
-          }">
-            <span class="text-[13px] font-bold ${isToday ? 'text-cyanAccent' : 'text-gray-200'}">${d}</span>
-            <div class="flex flex-wrap gap-1">${tags}</div>
-          </button>
-        `;
+        // Un disco por día; con dos tipos de entreno, el segundo va en el centro
+        const types = [...new Set(dayWorkouts.flatMap(w => [itemType(w), ...(itemType(w) !== 'hyrox' && itemMarks(w).length ? ['hyrox'] : [])]))].map(plateOf), [outer, inner] = types, top = inner || outer;
+        cells += `<button data-day="${dateStr}" data-plates="${types.join(' ')}" onclick="showDayDetail('${dateStr}')" aria-label="${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long' })}${dayWorkouts.length ? `: ${dayWorkouts.map(w => esc(w.title || getMeta(w.meso || 'M5', w.session).name)).join(', ')}` : ''}" ${dateStr === todayStr ? 'aria-current="date"' : ''} class="relative w-full max-w-[52px] aspect-square flex items-center justify-center text-base font-bold ${outer ? '' : 'text-gray-300'}" ${outer ? `style="color:rgb(var(--c-on${top}))"` : ''}>
+            <svg viewBox="0 0 46 46" class="absolute inset-0 w-full h-full" aria-hidden="true">${outer ? `<circle cx="23" cy="23" r="20" fill="rgb(var(--c-${outer}))"/>${inner ? `<circle cx="23" cy="23" r="14" fill="rgb(var(--c-${inner}))" stroke="rgb(var(--c-bg))" stroke-width="1.5"/>` : `<circle cx="23" cy="23" r="16" fill="none" stroke="rgb(var(--c-on${outer}) / 0.45)" stroke-width="1.4"/>`}` : ''}${dateStr === todayStr ? '<circle cx="23" cy="23" r="21.500" fill="none" stroke="rgb(var(--c-ok))" stroke-width="2.500"/>' : ''}</svg><span class="relative">${d}</span></button>`;
       }
       grid.innerHTML = cells;
     }
@@ -4378,21 +4501,21 @@ input[type=number]::-webkit-inner-spin-button{
       const add = dateStr <= localDate() ? `<button onclick="addToDay('${dateStr}')" class="${items.length ? `${ACTION} w-full` : BIG} mt-3">${items.length ? 'Añadir otro entreno' : 'Añadir entreno'}</button>` : '';
       if (items.length === 0) {
         container.innerHTML = `
-          <h3 class="text-base font-bold text-white">${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
+          <h3 class="text-white first-letter:uppercase">${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
           <p class="text-[13px] text-gray-400 mt-0.5">No hay entrenamientos registrados en este día.</p>${add}`;
         return;
       }
 
       container.innerHTML = `
-        <h3 class="text-sm font-bold text-white mb-3">${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
+        <h3 class="text-white mb-3 first-letter:uppercase">${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
         <div class="space-y-2">
           ${items.map(item => {
             const meta = Object.assign({}, getMeta(item.meso || 'M5', item.session), { badgeClass: SESSION_META[isHyroxItem(item) ? 'HX' : TYPE_META[item.type] || 'S1'].badgeClass });
             return `
-              <div class="bg-bg border border-white/10 rounded-xl p-3">
+              <div class="bg-card rounded-2xl p-4">
                 <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                  <span class="text-[13px] font-bold uppercase px-2 py-0.5 rounded-md border ${meta.badgeClass}">${esc(tagOf(item.meso || 'M5', item.session))}</span>
+                  <span class="text-[13px] font-bold px-2 py-0.5 rounded-md border ${meta.badgeClass}">${esc(tagOf(item.meso || 'M5', item.session))}</span>
                   <div>
                     <div class="text-sm font-bold text-white">${esc(item.title || meta.name)}</div>
                     <div class="text-[13px] text-gray-400">${item.meso === LOOSE ? 'Sesión suelta' : item.meso === HYX ? 'Preparación' : `Semana ${item.week}`}</div>
@@ -4777,7 +4900,7 @@ input[type=number]::-webkit-inner-spin-button{
     const bSelect = (attrs, options, value) => `<select ${attrs} class="${B_INPUT}">${options.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
     const bHead = (left, title, right) => `<div class="sticky top-0 z-10 bg-bg border-b border-white/10" style="padding-top:env(safe-area-inset-top)"><div class="max-w-2xl mx-auto px-3 h-14 grid grid-cols-[1fr_auto_1fr] items-center gap-2"><div>${left}</div><h2 class="text-base font-black text-white">${title}</h2><div class="text-right">${right}</div></div></div>`;
     const B_LINK = 'h-11 px-2 text-sm font-semibold text-gray-200';
-    const B_MAIN = 'h-11 px-4 rounded-xl bg-limeAccent text-gray-950 text-sm font-bold';
+    const B_MAIN = 'h-11 px-4 rounded-xl bg-act text-onact text-sm font-bold';
     const RESTS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300].map(s => [s, s ? clock(s) : 'Sin descanso']);
 
     function renderBuilder(top) {
@@ -4806,7 +4929,7 @@ input[type=number]::-webkit-inner-spin-button{
               </div></div>
             ${bLabel('Duración', bSelect('onchange="draft.weeks = +this.value; saveDraft()"', [[0, 'Sin límite'], ...Array.from({ length: 16 }, (_, i) => [i + 1, `${i + 1} semana${i ? 's' : ''}`])], draft.weeks))}
           </div>
-          ${lost ? `<p class="text-sm text-orangeAccent">Al guardar se quitará${lost > 1 ? 'n' : ''} ${lost} ${lost > 1 ? 'sesiones' : 'sesión'} con ejercicios. Sube el número para recuperarla${lost > 1 ? 's' : ''}.</p>` : ''}
+          ${lost ? `<p class="text-sm text-ok">Al guardar se quitará${lost > 1 ? 'n' : ''} ${lost} ${lost > 1 ? 'sesiones' : 'sesión'} con ejercicios. Sube el número para recuperarla${lost > 1 ? 's' : ''}.</p>` : ''}
           <div class="grid gap-1.5" style="grid-template-columns:repeat(${draft.n}, minmax(0, 1fr))">
             ${draft.days.slice(0, draft.n).map((d, i) => `<button onclick="bDay = ${i}; renderBuilder()" aria-pressed="${i === bDay}" class="h-14 rounded-xl border flex flex-col items-center justify-center ${pickClass(i === bDay)}"><span class="text-sm font-black">D${i + 1}</span><span class="text-[13px] leading-tight">${d.ex.length} ej.</span></button>`).join('')}
           </div>`}
@@ -4816,7 +4939,7 @@ input[type=number]::-webkit-inner-spin-button{
             ${bLabel('Tipo', bSelect('onchange="draft.days[bDay].type = this.value; saveDraft()"', [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power Aerobic'], ['hyrox', 'Hyrox']], day.type))}
           </div>
           <div class="space-y-2">
-            ${day.ex.map((e, i) => `<div class="bg-card border border-white/10 rounded-2xl p-2">
+            ${day.ex.map((e, i) => `<div class="bg-card rounded-2xl p-2">
               <button onclick="editItem(${i})" class="w-full min-h-[2.75rem] text-left px-1"><span class="block text-base font-bold text-white leading-snug">${letterOf(i)}) ${esc(e.name)}</span><span id="b-sum-${i}" class="block text-[13px] text-gray-300">${esc(defSummary(e))}</span></button>
               ${e.kind === 'wod' ? '' : `<div class="grid grid-cols-2 gap-2 mt-1.5">
                 <div><p class="text-[13px] text-gray-300 px-1">${e.kind === 'laps' ? 'Intervalos' : 'Series'}</p><div class="mt-1 flex items-center justify-between h-12 bg-bg border border-white/20 rounded-xl">${bIcon(`stepSets(${i}, -1)`, `Quitar una serie de ${esc(e.name)}`, 'M5 12h14', e.sets <= 1)}<span class="text-lg font-black text-white" aria-live="polite">${e.sets}</span>${bIcon(`stepSets(${i}, 1)`, `Añadir una serie a ${esc(e.name)}`, 'M12 5v14M5 12h14', e.sets >= 20)}</div></div>
@@ -4907,7 +5030,7 @@ input[type=number]::-webkit-inner-spin-button{
         const sub = d.sub ? d.sub : d.group === 'Hyrox' ? [d.kind === 'wod' ? '8 carreras y 8 pruebas' : d.dist, d.note].filter(Boolean).join(' · ') : d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : d.kind === 'sets' ? [...defMuscles(d).rows.slice(0, 2).map(r => r.name), MATERIAL[d.mv[0]]].filter(Boolean).join(' · ') : d.kind === 'laps' ? d.dist : defSummary(d);
         return `<div class="flex items-center gap-1.5"><button onclick="addItem(${i})" class="flex-1 min-w-0 min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
           <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 ${d.sub || d.group === 'Hyrox' ? '' : 'truncate'}">${esc(sub)}</span></span>
-          <span class="shrink-0 text-sm font-bold ${inDay.has(d.name) ? 'text-limeAccent' : 'text-gray-200'}">${draft.swap ? 'Elegir' : inDay.has(d.name) ? '✓ Quitar' : 'Añadir'}</span></button>${!draft.swap && inDay.has(d.name) ? bIcon(`addItem(${i}, true)`, `Añadir ${esc(d.name)} otra vez`, 'M12 5v14M5 12h14') : ''}${d.mine ? bIcon(`forgetItem(${i})`, `Borrar ${esc(d.name)} de mis ejercicios`, 'M6 6l12 12M18 6L6 18') : ''}</div>`;
+          <span class="shrink-0 text-sm font-bold ${inDay.has(d.name) ? 'text-ok' : 'text-gray-200'}">${draft.swap ? 'Elegir' : inDay.has(d.name) ? '✓ Quitar' : 'Añadir'}</span></button>${!draft.swap && inDay.has(d.name) ? bIcon(`addItem(${i}, true)`, `Añadir ${esc(d.name)} otra vez`, 'M12 5v14M5 12h14') : ''}${d.mine ? bIcon(`forgetItem(${i})`, `Borrar ${esc(d.name)} de mis ejercicios`, 'M6 6l12 12M18 6L6 18') : ''}</div>`;
       }).join('') || '<p class="text-base text-gray-300 py-4">No está en la lista. Puedes crearlo con el botón de arriba.</p>');
       document.getElementById('b-done').textContent = draft.swap ? 'Cancelar' : bAdded ? `Hecho (${bAdded})` : 'Hecho';
     }
@@ -5056,14 +5179,14 @@ input[type=number]::-webkit-inner-spin-button{
       return { sets, rows: toPercent(totals), wod: Object.entries(wod).sort((a, b) => b[1] - a[1]).map(x => x[0]) };
     }
     const shortMuscle = n => n === 'Cuádriceps' ? 'Cuádr.' : n;
-    const muscleBar = (name, value, width) => `<div class="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] gap-2.5 items-center text-sm"><span class="text-gray-200">${name}</span><span class="h-3 rounded bg-white/10 flex"><span class="rounded bg-cyanAccent" style="width:${width}%"></span></span><span class="min-w-[2.75rem] text-right font-bold text-white">${value}</span></div>`;
+    const muscleBar = (name, value, width) => `<div class="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] gap-2.5 items-center text-sm"><span class="text-gray-200">${name}</span><span class="h-3 rounded bg-white/10 flex"><span class="rounded bg-white" style="width:${width}%"></span></span><span class="min-w-[2.75rem] text-right font-bold text-white">${value}</span></div>`;
 
     function musclePanel() {
       const m = sessionMuscles(sessionExercises(), (ex, i) => rowCount(ex, i));
       if (!m.rows.length && !m.wod.length) return '';
       const top = m.rows.length ? m.rows[0].pct : 0;
       const extra = m.wod.filter(x => !m.rows.some(r => r.name === x));
-      return `<details ${appState.showMuscles ? 'open' : ''} ontoggle="if (!!appState.showMuscles !== this.open) { appState.showMuscles = this.open; saveState(); }" class="group mt-3 bg-card border border-white/10 rounded-2xl">
+      return `<details ${appState.showMuscles ? 'open' : ''} ontoggle="if (!!appState.showMuscles !== this.open) { appState.showMuscles = this.open; saveState(); }" class="group mt-3 bg-card rounded-2xl">
         <summary class="list-none cursor-pointer min-h-[2.75rem] px-3.5 py-2 flex items-center justify-between gap-2"><span class="text-base font-bold text-white">Trabajo por músculo</span><span class="flex items-center gap-2 text-[13px] text-gray-300">${m.sets ? `${m.sets} series` : 'WOD'}<svg class="w-5 h-5 text-gray-400 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></span></summary>
         <div class="px-3.5 pb-3.5 space-y-2">
           ${m.rows.map(r => muscleBar(r.name, `${r.pct} %`, r.pct / top * 100)).join('')}
@@ -5116,17 +5239,17 @@ input[type=number]::-webkit-inner-spin-button{
     const charts = {};
     function drawChart(id, type, labels, data, options = {}) {
       if (charts[id]) charts[id].destroy();
-      const color = options.color || 'cyan', colors = options.colors;
+      const color = options.color || 'line', colors = options.colors;
       charts[id] = new Chart(document.getElementById(id).getContext('2d'), {
         type,
-        data: { labels, datasets: [Object.assign({ label: options.label || '', data, borderColor: colors ? colors.map(c => tone(c)) : tone(color), backgroundColor: colors ? colors.map(c => tone(c, 0.75)) : tone(color, type === 'bar' ? 0.75 : 0.15) },
+        data: { labels, datasets: [Object.assign({ label: options.label || '', data, borderColor: colors ? colors.map(c => tone(c)) : tone(color), backgroundColor: colors ? colors.map(c => tone(c)) : tone(color, type === 'bar' ? 1 : 0.18) },
           type === 'line' ? { borderWidth: 3, pointRadius: 5, pointBackgroundColor: tone(color), pointBorderColor: tone('card'), pointBorderWidth: 2, tension: 0.25, fill: true, spanGaps: true } : { borderRadius: 6, maxBarThickness: 48 })] },
         options: {
           responsive: true, maintainAspectRatio: false, animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 300 },
-          plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: c => c.parsed.y === null ? '' : options.format ? options.format(c.parsed.y) : `${fmt(c.parsed.y, 2)} ${options.unit || ''}`.trim() } } },
+          plugins: { legend: { display: false }, tooltip: { titleFont: { family: 'Barlow', size: 14 }, bodyFont: { family: 'Barlow', size: 16, weight: 700 }, displayColors: false, callbacks: { label: c => c.parsed.y === null ? '' : options.format ? options.format(c.parsed.y) : `${fmt(c.parsed.y, 2)} ${options.unit || ''}`.trim() } } },
           scales: {
-            x: { ticks: { color: tone('muted'), maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false } },
-            y: { ticks: { color: tone('muted'), maxTicksLimit: 6, stepSize: options.format ? [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800].find(v => v >= (Math.max(...data) - Math.min(...data)) * 1.2 / 4) : undefined, precision: options.whole ? 0 : undefined, callback: v => options.format ? options.format(v) : fmt(v, 1) }, grid: { color: tone('ink', 0.08) }, beginAtZero: !!options.zero, grace: options.zero ? 0 : '10%' }
+            x: { ticks: { font: { family: 'Barlow', size: 13, weight: 600 }, color: tone('g300'), maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false } },
+            y: { ticks: { font: { family: 'Barlow', size: 13, weight: 600 }, color: tone('g300'), maxTicksLimit: 6, stepSize: options.format ? [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800].find(v => v >= (Math.max(...data) - Math.min(...data)) * 1.2 / 4) : undefined, precision: options.whole ? 0 : undefined, callback: v => options.format ? options.format(v) : fmt(v, 1) }, grid: { color: tone('ink', 0.08) }, beginAtZero: !!options.zero, grace: options.zero ? 0 : '10%' }
           }
         }
       });
@@ -5135,7 +5258,7 @@ input[type=number]::-webkit-inner-spin-button{
     // =========================================================================
     // INICIO
     // =========================================================================
-    const CARD = 'bg-card border border-white/10 rounded-2xl p-4';
+    const CARD = 'bg-card rounded-2xl p-4';
     function renderHome() {
       const now = new Date(), today = localDate(), monday = mondayOf(now), days = Array.from({ length: 7 }, (_, i) => localDate(addDays(monday, i)));
       const all = allWorkouts(), week = all.filter(x => x.date >= days[0] && x.date <= days[6]);
@@ -5151,27 +5274,23 @@ input[type=number]::-webkit-inner-spin-button{
       const top = toPercent(totals).slice(0, 4), body = bodyLog(), weight = [...body].reverse().find(b => b.kg);
       const names = muscles.rows.length ? muscles.rows.slice(0, 3).map(r => `${r.name} ${r.pct} %`) : muscles.wod.slice(0, 3);
       const planCard = noPlan() ? noPlanHtml() : `
-        <div class="${CARD} space-y-3">
-          <div><p class="text-sm text-gray-300">${esc(PROGRAMS[currentMeso].label)}${isLoose(currentMeso) ? '' : ` · Semana ${currentWeek}`}</p>
+        <div class="space-y-3">
+          <div><p class="text-base text-gray-300">${savedToday ? 'Lo último' : started ? 'A medias' : 'Lo siguiente'} en ${esc(PROGRAMS[currentMeso].label)}${isLoose(currentMeso) ? '' : `, semana ${currentWeek}`}</p>
           <h2 class="text-2xl font-black text-white leading-tight">${isLoose(currentMeso) ? '' : `${meta.code} · `}${esc(meta.name)}</h2>
-          <p class="text-sm text-gray-200 mt-1">${names.join(' · ')}</p></div>
-          ${savedToday ? `<p class="text-base font-bold text-limeAccent">✓ Entreno de hoy guardado</p>
+          <p class="text-base text-gray-200 mt-1">${names.join(', ')}</p></div>
+          ${savedToday ? `<p class="text-base font-bold text-ok">✓ Entreno de hoy guardado</p>
             ${next ? `<button onclick="goToSession('${next.meso}', ${next.week}, '${next.session}')" class="${ACTION} w-full h-12 text-base">Ver la siguiente: ${getMeta(next.meso, next.session).code} · ${esc(getMeta(next.meso, next.session).name)}</button>` : ''}`
-            : `<button onclick="showTab('workouts')" class="h-12 w-full rounded-xl bg-limeAccent text-gray-950 text-base font-bold">${started ? `Continuar (${done} de ${exercises.length})` : 'Empezar entreno'}</button>`}
+            : `<button onclick="openGuide()" class="${BIG} !h-[60px] !text-xl">${started ? `Continuar (${done} de ${exercises.length})` : 'Empezar entreno'}</button>`}
           <button onclick="openGenerator('genSession')" class="${ACTION} w-full">Generar una sesión suelta</button>
         </div>`;
-      document.getElementById('tab-home').innerHTML = `${backupReminder()}${planCard}
-        <div class="${CARD}">
-          <div class="flex items-baseline justify-between"><h3 class="text-base font-bold text-white">Esta semana</h3><span class="text-sm text-gray-300">${week.length} ${week.length === 1 ? 'entreno' : 'entrenos'}</span></div>
-          <div class="grid grid-cols-7 gap-1.5 mt-3">${days.map((d, i) => { const n = week.some(x => x.date === d); return `<button onclick="openDay('${d}')" aria-label="${dayText(d, { weekday: 'long', day: 'numeric', month: 'long' })}${n ? ', entrenado' : ''}" class="flex flex-col items-center gap-1 py-1"><span class="text-[13px] ${d === today ? 'text-white font-bold' : 'text-gray-300'}">${'LMXJVSD'[i]}</span><span class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold ${n ? 'bg-limeAccent text-gray-950' : d === today ? 'border-2 border-white/50 text-white' : 'bg-white/5 text-gray-300'}">${n ? '✓' : +d.slice(8)}</span></button>`; }).join('')}</div>
+      document.getElementById('tab-home').innerHTML = `${backupReminder()}${weekBar(week)}${planCard}
+        <div class="grid grid-cols-2 gap-5 border-y-2 border-white/15 py-4">
+          <button onclick="showTab('stats')" class="text-left flex flex-col justify-start"><span class="block text-3xl font-black text-white">${weekStreak()}</span><span class="block text-sm text-gray-300 mt-1">${weekStreak() === 1 ? 'semana seguida' : 'semanas seguidas'}</span></button>
+          <button onclick="showTab('stats')" class="text-left min-w-0 flex flex-col justify-start"><span class="block text-3xl font-black text-white whitespace-nowrap">${fmt(vol)}<span class="text-xl"> kg</span></span><span class="block text-sm text-gray-300 mt-1">levantados esta semana${before ? `. La anterior: ${fmt(before)}` : ''}</span></button>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="showTab('stats')" class="${CARD} text-left"><span class="block text-sm text-gray-300">Semanas seguidas</span><span class="block text-3xl font-black text-white mt-1">${weekStreak()}</span><span class="block text-[13px] text-gray-300 mt-1">con algún entreno</span></button>
-          <button onclick="showTab('stats')" class="${CARD} text-left"><span class="block text-sm text-gray-300">Volumen semanal</span><span class="block text-3xl font-black text-white mt-1 whitespace-nowrap">${fmt(vol)}<span class="text-base font-bold"> kg</span></span><span class="block text-[13px] text-gray-300 mt-1">${before ? `La anterior: ${fmt(before)} kg` : 'Peso por repeticiones'}</span></button>
-        </div>
-        ${top.length ? `<div class="${CARD} space-y-2"><h3 class="text-base font-bold text-white mb-1">Músculos de esta semana</h3>${top.map(r => muscleBar(r.name, `${r.pct} %`, r.pct / top[0].pct * 100)).join('')}</div>` : ''}
-        <div class="${CARD} flex items-center justify-between gap-3"><div class="min-w-0"><h3 class="text-base font-bold text-white">Peso y medidas</h3><p class="text-sm text-gray-300">${weight ? `${fmt(weight.kg, 1)} kg · ${dayText(weight.date)}` : 'Todavía sin registros'}</p></div><button onclick="openProfile('measures')" class="${ACTION} shrink-0">Apuntar</button></div>
-        ${all.length ? `<div class="${CARD}"><h3 class="text-base font-bold text-white">Últimos entrenos</h3><div class="mt-1 divide-y divide-white/10">${all.slice(-3).reverse().map(x => `<button onclick="openDay('${x.date}')" class="w-full min-h-[3.25rem] py-2 text-left flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white truncate">${esc(tagOf(x.item.meso || 'M5', x.item.session))} · ${esc(x.item.title || getMeta(x.item.meso || 'M5', x.item.session).name)}</span><span class="block text-[13px] text-gray-300">${dayText(x.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span></span><span class="shrink-0 text-sm text-gray-200">${x.rows.length ? `${x.rows.length} series` : ''}</span></button>`).join('')}</div></div>` : ''}`;
+        ${top.length ? `<div class="space-y-2"><h3 class="text-base font-bold text-white mb-2">Músculos de esta semana</h3>${top.map(r => muscleBar(r.name, `${r.pct} %`, r.pct / top[0].pct * 100)).join('')}</div>` : ''}
+        <div class="flex items-center justify-between gap-3"><div class="min-w-0"><h3 class="text-base font-bold text-white">Peso y medidas</h3><p class="text-sm text-gray-300">${weight ? `${fmt(weight.kg, 1)} kg · ${dayText(weight.date)}` : 'Todavía sin registros'}</p></div><button onclick="openProfile('measures')" class="${ACTION} shrink-0">Apuntar</button></div>
+        ${all.length ? `<div><h3 class="text-base font-bold text-white">Últimos entrenos</h3><div class="mt-1 divide-y divide-white/10">${all.slice(-3).reverse().map(x => `<button onclick="openDay('${x.date}')" class="w-full min-h-[3.25rem] py-2 text-left flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white truncate">${esc(tagOf(x.item.meso || 'M5', x.item.session))} · ${esc(x.item.title || getMeta(x.item.meso || 'M5', x.item.session).name)}</span><span class="block text-[13px] text-gray-300">${dayText(x.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span></span><span class="shrink-0 text-sm text-gray-200">${x.rows.length ? `${x.rows.length} series` : ''}</span></button>`).join('')}</div></div>` : ''}`;
     }
     function goToSession(meso, week, session) {
       if (retroBusy()) return;
@@ -5196,7 +5315,7 @@ input[type=number]::-webkit-inner-spin-button{
     function setView(v) { sView = v; showTab('stats'); }
     function setPeriod(v) { sPeriod = +v; renderInsights(); }
     function setWeekly(v) { sWeekly = v; renderInsights(); }
-    function setMetric(v) { sMetric = v; renderInsights(); }
+    function setMetric(v) { sMetric = v; sPoint = -1; renderInsights(); }
 
     function exerciseHistory(all) {
       const map = new Map();
@@ -5224,7 +5343,7 @@ input[type=number]::-webkit-inner-spin-button{
       document.getElementById('stats-table').classList.toggle('hidden', !part('table') || !visibleStats().length);
       document.getElementById('stats-types').classList.toggle('hidden', !part('summary') || !all.length);
       if (!all.length) {
-        box.innerHTML = `<div class="${CARD}"><h2 class="text-lg font-black text-white">Aún no hay entrenos guardados</h2><p class="text-base text-gray-300 mt-1">Al terminar una sesión, pulsa «Guardar entreno». Aquí verás tu progresión, los músculos más trabajados y tus récords.</p><button onclick="showTab('workouts')" class="mt-3 h-12 w-full rounded-xl bg-limeAccent text-gray-950 text-base font-bold">Ir a entrenar</button></div>`;
+        box.innerHTML = `<div class="${CARD}"><h2 class="text-lg font-black text-white">Aún no hay entrenos guardados</h2><p class="text-base text-gray-300 mt-1">Al terminar una sesión, pulsa «Guardar entreno». Aquí verás tu progresión, los músculos más trabajados y tus récords.</p><button onclick="showTab('workouts')" class="mt-3 h-12 w-full rounded-xl bg-act text-onact text-base font-bold">Ir a entrenar</button></div>`;
         return;
       }
       const today = new Date(), from = sPeriod ? localDate(addDays(today, 1 - sPeriod)) : '', prevFrom = sPeriod ? localDate(addDays(today, 1 - sPeriod * 2)) : '';
@@ -5253,12 +5372,12 @@ input[type=number]::-webkit-inner-spin-button{
           ${muscles.length && idle.length ? `<p class="text-sm text-gray-300">Sin series en este periodo: ${idle.join(', ')}.</p>` : ''}
           <p class="text-[13px] text-gray-300">Reparto aproximado: cada serie suma 1 al músculo principal y 0,5 a los secundarios. Los WOD no cuentan.</p></div>` : `
         ${chosen ? '' : `<div class="${CARD}"><p class="text-base text-gray-200">Anota pesos o repeticiones y aquí verás tu progresión y tus récords.</p></div>`}
-        ${chosen ? `<div class="${CARD} space-y-3"><h2 class="text-lg font-black text-white">Progresión de un ejercicio</h2>
-          <select aria-label="Ejercicio" onchange="sExercise = this.value; renderInsights()" class="h-12 w-full min-w-0 bg-bg border border-white/20 rounded-xl px-3 text-base text-white">${[...history].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(h => `<option ${h.name === sExercise ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select>
+        ${chosen ? `<div class="space-y-3 pb-3"><h2 class="sr-only">Progresión de un ejercicio</h2>
+          <select aria-label="Ejercicio" onchange="sExercise = this.value; sPoint = -1; renderInsights()" class="h-12 w-full min-w-0 bg-bg border border-white/20 rounded-xl px-3 text-base text-white">${[...history].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(h => `<option ${h.name === sExercise ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select>
           ${segment([['max', 'Peso'], ['rm', '1RM est.'], ['volume', 'Volumen'], ['reps', 'Reps']], sMetric, 'setMetric')}
-          ${points.length ? `<div class="relative h-[220px]"><canvas id="exercise-chart" role="img" aria-label="Evolución de ${esc(chosen.name)}"></canvas></div>
-            <p class="text-sm text-gray-200">${points.length === 1 ? 'Un solo día anotado: con el siguiente verás la evolución.' : `Desde el ${dayText(points[0].date)}: ${change > 0 ? '+' : ''}${fmt(change, 1)} ${unit}.`}${sMetric === 'rm' ? ' El 1RM es una estimación con series de 12 reps o menos.' : ''}</p>` : `<p class="text-base text-gray-300">Este ejercicio no tiene datos para esta gráfica.</p>`}</div>` : ''}
-        ${records.length ? `<div class="${CARD}"><h2 class="text-lg font-black text-white">Récords de peso</h2><div class="mt-1 divide-y divide-white/10">${records.slice(0, sAllRecords ? 200 : 5).map(h => `<div class="py-2.5 flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white leading-snug">${esc(h.name)}</span><span class="block text-[13px] text-gray-300">${dayText(h.best.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span></span><span class="shrink-0 text-base font-bold text-white whitespace-nowrap">${fmt(h.best.w, 2)} kg × ${fmt(h.best.r)}</span></div>`).join('')}</div>${records.length > 5 ? `<button onclick="sAllRecords = !sAllRecords; renderInsights()" class="${ACTION} w-full mt-2">${sAllRecords ? 'Ver menos' : `Ver los ${records.length}`}</button>` : ''}</div>` : ''}`);
+          ${points.length ? `${recordHtml(chosen.name, points, unit)}
+            <p class="text-sm text-gray-300">${points.length > 1 ? `Último día frente al primero (${dayText(points[0].date)}): ${change > 0 ? '+' : change < 0 ? '−' : ''}${fmt(Math.abs(change), 1)} ${unit}. Toca un escalón para ver su dato.` : ''}${sMetric === 'rm' ? ' El 1RM es una estimación con series de 12 reps o menos.' : ''}</p>` : `<p class="text-base text-gray-300">Este ejercicio no tiene datos para esta gráfica.</p>`}</div>` : ''}
+        ${records.length ? `<div class="${CARD}"><h2 class="text-lg font-black text-white">Récords de peso</h2><div class="mt-1 divide-y divide-white/10">${records.slice(0, sAllRecords ? 200 : 5).map(h => `<button data-ex="${esc(h.name)}" onclick="sExercise = this.dataset.ex; sMetric = 'max'; sPoint = -1; renderInsights(); window.scrollTo(0, 0)" class="w-full min-h-[3.5rem] py-2 text-left flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white leading-snug">${esc(h.name)}</span><span class="block text-[13px] text-gray-300">${dayText(h.best.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span></span><span class="shrink-0 font-cond font-bold text-2xl text-white whitespace-nowrap">${fmt(h.best.w, 2)} kg × ${fmt(h.best.r)}</span></button>`).join('')}</div>${records.length > 5 ? `<button onclick="sAllRecords = !sAllRecords; renderInsights()" class="${ACTION} w-full mt-2">${sAllRecords ? 'Ver menos' : `Ver los ${records.length}`}</button>` : ''}</div>` : ''}`);
       // Semanas del periodo (en «Todo», desde el primer entreno, máximo un año)
       const last = mondayOf(today), first = mondayOf(parseDay(sPeriod ? from : all[0].date)), weeks = [];
       for (let d = first; d <= last; d = addDays(d, 7)) weeks.push(localDate(d));
@@ -5267,7 +5386,6 @@ input[type=number]::-webkit-inner-spin-button{
         const end = localDate(addDays(parseDay(w), 7)), list = now.filter(x => x.date >= w && x.date < end);
         return sWeekly === 'count' ? list.length : sWeekly === 'sets' ? list.flatMap(x => x.rows).length : Math.round(volumeOf(list.flatMap(x => x.rows)));
       }), { zero: true, whole: true, unit: { volume: 'kg', sets: 'series', count: 'entrenos' }[sWeekly] });
-      if (part('exercises') && points.length) drawChart('exercise-chart', 'line', points.map(p => dayText(p.date)), points.map(p => +p[sMetric].toFixed(1)), { unit });
     }
 
     // =========================================================================
@@ -5299,7 +5417,7 @@ input[type=number]::-webkit-inner-spin-button{
           <label class="block text-sm text-gray-300">Fecha<input id="body-date" type="date" max="${localDate()}" value="${date}" onchange="bodyDate = this.value; renderBody()" class="${FIELD} px-3 mt-1" /></label>
           <div class="grid grid-cols-2 gap-3">${BODY_FIELDS.map(([k, name, unit]) => { const last = [...log].reverse().find(b => b[k] && b.date < date); return `<label class="block text-sm text-gray-300">${name} (${unit})<input id="body-${k}" type="text" inputmode="decimal" autocomplete="off" value="${current[k] ? String(current[k]).replace('.', ',') : ''}" placeholder="${last ? `Antes ${fmt(last[k], 1)}` : ''}" class="${FIELD} px-3 mt-1" /></label>`; }).join('')}</div>
           <p class="text-[13px] text-gray-300">Rellena solo lo que quieras. Mídete siempre a la misma hora para poder comparar.</p>
-          <button class="h-12 w-full rounded-xl bg-limeAccent text-gray-950 text-base font-bold">Guardar</button>
+          <button class="h-12 w-full rounded-xl bg-act text-onact text-base font-bold">Guardar</button>
         </form>
         ${used.length ? `<div class="${CARD} space-y-3"><h2 class="text-lg font-black text-white">Evolución</h2>
           <div class="flex flex-wrap gap-1.5">${used.map(([k, name]) => `<button onclick="bodyMetric = '${k}'; renderBody()" aria-pressed="${k === bodyMetric}" class="h-11 px-4 rounded-xl border text-sm font-bold ${pickClass(k === bodyMetric)}">${name}</button>`).join('')}</div>
@@ -5338,7 +5456,7 @@ input[type=number]::-webkit-inner-spin-button{
     // =========================================================================
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#0f1115' : '#f3f4f6';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#121A2B' : '#EDF1F7';
       const btn = document.getElementById('theme-btn');
       btn.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
       btn.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">${dark ? '<circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>' : '<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800z"/>'}</svg>`;
@@ -5349,7 +5467,7 @@ input[type=number]::-webkit-inner-spin-button{
       applyTheme(dark);
       if (activeTab === 'stats') showTab('stats');
       if (activeTab === 'hyrox') renderHyrox();
-      if (activeTab === 'body' && pSection === 'measures' && charts['body-chart'] && document.getElementById('body-chart')) { const s = charts['body-chart']; Object.assign(s.data.datasets[0], { borderColor: tone('cyan'), backgroundColor: tone('cyan', 0.15), pointBackgroundColor: tone('cyan'), pointBorderColor: tone('card') }); s.options.scales.x.ticks.color = s.options.scales.y.ticks.color = tone('muted'); s.options.scales.y.grid.color = tone('ink', 0.08); s.update('none'); }
+      if (activeTab === 'body' && pSection === 'measures' && charts['body-chart'] && document.getElementById('body-chart')) { const s = charts['body-chart']; Object.assign(s.data.datasets[0], { borderColor: tone('line'), backgroundColor: tone('line', 0.18), pointBackgroundColor: tone('line'), pointBorderColor: tone('card') }); s.options.scales.x.ticks.color = s.options.scales.y.ticks.color = tone('muted'); s.options.scales.y.grid.color = tone('ink', 0.08); s.update('none'); }
     }
 
     // =========================================================================
@@ -5358,11 +5476,12 @@ input[type=number]::-webkit-inner-spin-button{
     const TABS = ['home', 'workouts', 'hyrox', 'calendar', 'stats', 'body'];
     let activeTab = 'home';
     function showTab(target) {
+      if (guideOn) closeGuide();
       activeTab = target;
+      document.getElementById('head-text').textContent = target === 'home' ? dayText(localDate(), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, m => m.toUpperCase()) : 'Vivagym Program';
       document.querySelectorAll('.tab-btn').forEach(b => {
         const on = b.dataset.tab === target;
-        b.classList.toggle('bg-white/10', on);
-        b.classList.toggle('text-white', on);
+        b.classList.toggle('text-ok', on);
         b.classList.toggle('text-gray-400', !on);
         if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       });
@@ -5574,7 +5693,7 @@ input[type=number]::-webkit-inner-spin-button{
     // ---------- Pantallas ----------
     const chip = (fn, label, on) => `<button onclick="${fn}" aria-pressed="${on}" class="h-11 px-4 rounded-xl border text-sm font-bold ${pickClass(on)}">${label}</button>`;
     const genSegment = (label, field, options, value) => `<div><p class="text-sm text-gray-300 mb-1">${label}</p><div class="grid gap-1.5" style="grid-template-columns:repeat(${options.length}, minmax(0, 1fr))">${options.map(([v, t]) => `<button onclick="setGen('${field}', ${typeof v === 'number' ? v : `'${v}'`}); " aria-pressed="${v === value}" class="h-11 rounded-xl border text-sm font-bold ${pickClass(v === value)}">${t}</button>`).join('')}</div></div>`;
-    const BIG = 'w-full h-12 rounded-xl bg-limeAccent text-gray-950 text-base font-bold';
+    const BIG = 'w-full h-12 rounded-xl bg-act text-onact text-base font-bold';
     const bBody = html => `<div class="max-w-2xl mx-auto px-3 py-4 space-y-5" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">${html}</div>`;
     const bBack = (fn, label) => `<button onclick="${fn}" class="${B_LINK} -ml-2">${label}</button>`;
     function startHtml() {
@@ -5597,7 +5716,7 @@ input[type=number]::-webkit-inner-spin-button{
         ${genSegment('Nivel', 'level', LEVELS, o.level)}
         ${genSegment('Cardio suave al final', 'cardio', [[0, 'No'], [10, "10'"], [15, "15'"], [20, "20'"]], o.cardio)}
         <p class="text-sm text-gray-200">Reparto: ${SPLITS[o.days].map(t => DAY_TYPES[t][0]).join(' · ')}.</p>
-        ${saved && !appState.programs.some(p => p.id === saved.id) ? '<p class="text-sm text-orangeAccent">Tienes un borrador sin guardar. Al generar, se sustituye.</p>' : ''}
+        ${saved && !appState.programs.some(p => p.id === saved.id) ? '<p class="text-sm text-ok">Tienes un borrador sin guardar. Al generar, se sustituye.</p>' : ''}
         <button onclick="generateProgram()" class="${BIG}">Generar</button>
         <p class="text-[13px] text-gray-300">Podrás cambiar cualquier ejercicio antes de guardarla. Es una propuesta general: si tienes una lesión o dolor, consulta antes con un profesional.</p>`);
     }
@@ -5614,7 +5733,7 @@ input[type=number]::-webkit-inner-spin-button{
         <div id="gen-result" class="scroll-mt-16 space-y-2">${genList ? `
           <div class="flex items-baseline justify-between gap-3"><h3 class="text-lg font-black text-white">Tu sesión</h3><span class="text-sm text-gray-200">≈ ${minutes} min con calentamiento</span></div>
           ${minutes < o.minutes - 12 ? '<p class="text-sm text-gray-300">Sale más corta de lo pedido: más series para tan pocos músculos aportarían poco. Añade otro grupo si quieres alargarla.</p>' : ''}
-          ${genList.map((d, i) => `<div class="bg-card border border-white/10 rounded-2xl p-3"><p class="text-base font-bold text-white leading-snug">${letterOf(i)}) ${esc(d.name)}</p><p class="text-[13px] text-gray-300">${esc(defSummary(d))}</p>${d.note ? `<p class="text-[13px] text-gray-200 mt-1">${esc(d.note)}</p>` : ''}<div class="flex gap-1.5 mt-2">${d.slot ? `<button onclick="swapGenerated(${i})" class="${ACTION} flex-1">Cambiar</button>` : ''}<button onclick="dropGenerated(${i})" class="${ACTION} flex-1">Quitar</button></div></div>`).join('')}
+          ${genList.map((d, i) => `<div class="bg-card rounded-2xl p-3"><p class="text-base font-bold text-white leading-snug">${letterOf(i)}) ${esc(d.name)}</p><p class="text-[13px] text-gray-300">${esc(defSummary(d))}</p>${d.note ? `<p class="text-[13px] text-gray-200 mt-1">${esc(d.note)}</p>` : ''}<div class="flex gap-1.5 mt-2">${d.slot ? `<button onclick="swapGenerated(${i})" class="${ACTION} flex-1">Cambiar</button>` : ''}<button onclick="dropGenerated(${i})" class="${ACTION} flex-1">Quitar</button></div></div>`).join('')}
           ${genList.length ? `<button onclick="startGenerated()" class="${BIG} mt-3">Empezar esta sesión</button>` : ''}` : ''}</div>`);
     }
     // Aviso sobre la programación recién generada
@@ -5777,7 +5896,7 @@ input[type=number]::-webkit-inner-spin-button{
         ${many ? '' : `<div><p class="text-sm text-gray-300 mb-1">Empieza con una plantilla o añade pruebas sueltas</p><div class="grid grid-cols-2 gap-2"><button onclick="hyPreset(1)" class="${ACTION}">Carrera completa</button><button onclick="hyPreset(0.5)" class="${ACTION}">Media carrera</button></div></div>`}
         ${many ? `<div class="space-y-2">${hyDraft.ex.map((d, i) => {
           const st = d.mv[0], S = STATIONS[st];
-          return `<div class="bg-card border border-white/10 rounded-2xl p-3" data-hy-block="${i}">
+          return `<div class="bg-card rounded-2xl p-3" data-hy-block="${i}">
             <div class="flex items-center justify-between gap-2"><p class="text-base font-bold text-white leading-snug min-w-0">${letterOf(i)}) ${S.n}</p><div class="flex gap-1 shrink-0">${bIcon(`hyMove(${i}, -1)`, `Subir ${S.n}`, 'M12 19V5M5 12l7-7 7 7', i === 0)}${bIcon(`hyMove(${i}, 1)`, `Bajar ${S.n}`, 'M12 5v14M5 12l7 7 7-7', i === many - 1)}${bIcon(`hyDrop(${i})`, `Quitar ${S.n}`, 'M6 6l12 12M18 6L6 18')}</div></div>
             <div class="grid ${S.w ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mt-2">${field(i, 'sets', 'Series', d.sets, 'numeric')}${field(i, 'dist', S.reps ? 'Reps' : 'Metros', hyDistance(st, d.dist), 'decimal')}${S.w ? field(i, 'kg', st === 'farmerCarry' ? 'Kg por mano' : 'Kg', d.kg, 'decimal') : ''}</div>
             ${d.sets > 1 ? `<div class="mt-2">${bLabel('Descanso entre series', bSelect(`onchange="hySet(${i}, 'lapRest', this.value)"`, RESTS, d.lapRest))}</div>` : ''}
@@ -5796,7 +5915,7 @@ input[type=number]::-webkit-inner-spin-button{
       const list = hyRows(ex.def, st, saved).map(r => hyEstimate(st, r.d, r.w, r.t)).filter(Boolean);
       if (!list.length) return '';
       const best = list.reduce((a, b) => b.s < a.s ? b : a);
-      return `<p class="text-sm text-white bg-purpleAccent/10 border border-purpleAccent/30 rounded-xl px-3 py-2">${best.exact ? 'Marca oficial' : 'En oficial'} (${hySpec(st, STATIONS[st].d, hyKg(st))}): <b>${best.exact ? '' : '≈\u00a0'}${hms(best.s)}</b>${best.weak ? '. Orientativo: está lejos de lo oficial.' : ''}</p>`;
+      return `<p class="text-sm text-white bg-white/10 rounded-xl px-3 py-2">${best.exact ? 'Marca oficial' : 'En oficial'} (${hySpec(st, STATIONS[st].d, hyKg(st))}): <b>${best.exact ? '' : '≈\u00a0'}${hms(best.s)}</b>${best.weak ? '. Orientativo: está lejos de lo oficial.' : ''}</p>`;
     }
 
     // ---------- Pestaña Hyrox ----------
@@ -5822,7 +5941,7 @@ input[type=number]::-webkit-inner-spin-button{
       box.innerHTML = `
         ${cats}
         <div class="${CARD} space-y-3"><h2 class="text-lg font-black text-white">Mis sesiones</h2>
-          ${h.sessions.length ? `<div class="divide-y divide-white/10">${h.sessions.map(s => `<div class="py-3 first:pt-0"><p class="text-base font-bold text-white">${esc(s.name)}</p><p class="text-sm text-gray-300">${s.ex.map(d => `${STATIONS[d.mv[0]].n} ${d.sets > 1 ? `${d.sets}×` : ''}${esc(d.dist)}${d.kg ? ` ${hyKgText(d.mv[0], d.kg)}` : ''}`).slice(0, 5).join(' · ')}${s.ex.length > 5 ? ` y ${s.ex.length - 5} más` : ''}</p><div class="grid grid-cols-2 gap-2 mt-2"><button onclick="openHyrox('${s.id}')" class="${ACTION}">Editar</button><button onclick="startHyrox('${s.id}')" class="h-11 rounded-xl bg-limeAccent text-gray-950 text-sm font-bold">Empezar</button></div></div>`).join('')}</div>` : '<p class="text-base text-gray-300">Crea la primera: por ejemplo, 50 m de sled push con 150 kg y 500 m de SkiErg.</p>'}
+          ${h.sessions.length ? `<div class="divide-y divide-white/10">${h.sessions.map(s => `<div class="py-3 first:pt-0"><p class="text-base font-bold text-white">${esc(s.name)}</p><p class="text-sm text-gray-300">${s.ex.map(d => `${STATIONS[d.mv[0]].n} ${d.sets > 1 ? `${d.sets}×` : ''}${esc(d.dist)}${d.kg ? ` ${hyKgText(d.mv[0], d.kg)}` : ''}`).slice(0, 5).join(' · ')}${s.ex.length > 5 ? ` y ${s.ex.length - 5} más` : ''}</p><div class="grid grid-cols-2 gap-2 mt-2"><button onclick="openHyrox('${s.id}')" class="${ACTION}">Editar</button><button onclick="startHyrox('${s.id}')" class="h-11 rounded-xl bg-act text-onact text-sm font-bold">Empezar</button></div></div>`).join('')}</div>` : '<p class="text-base text-gray-300">Crea la primera: por ejemplo, 50 m de sled push con 150 kg y 500 m de SkiErg.</p>'}
           <button onclick="openHyrox()" class="${h.sessions.length ? `${ACTION} w-full` : BIG}">Crear sesión Hyrox</button></div>
         <div class="${CARD} space-y-3"><div><h2 class="text-lg font-black text-white">Tu carrera estimada</h2>
           ${total ? `<p class="text-4xl font-black text-white mt-1">≈ ${hms(total)}</p><p class="text-sm text-gray-300 mt-1">8 carreras de 1 km y las 8 pruebas, sin contar las transiciones.${history.length > 1 ? ` Desde el ${dayText(history[0][0])}: ${gain > 0 ? '+' : gain < 0 ? '−' : ''}${hms(Math.abs(gain))}.` : ''}</p>` : `<p class="text-base text-gray-200 mt-1">${9 - missing.length} de 9 pruebas con tiempo. ${missing.length === 9 ? 'Anota alguna para empezar.' : `Faltan: ${missing.map(st => STATIONS[st].n).join(', ')}.`}</p>`}</div>
@@ -5964,7 +6083,7 @@ input[type=number]::-webkit-inner-spin-button{
     }
     function renderRetro() {
       const r = appState.retro;
-      document.getElementById('retro-bar').innerHTML = r ? `<div class="bg-card border border-cyanAccent/60 rounded-2xl p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] text-gray-300">${r.edit ? 'Corrigiendo el entreno del' : 'Anotando otro día'}</p><p class="text-base font-bold text-white">${retroText(r.date)}</p></div><button onclick="retroEnd(false)" class="${ACTION} shrink-0">Cancelar</button></div>` : '';
+      document.getElementById('retro-bar').innerHTML = r ? `<div class="bg-card border-2 border-act rounded-2xl p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] text-gray-300">${r.edit ? 'Corrigiendo el entreno del' : 'Anotando otro día'}</p><p class="text-base font-bold text-white">${retroText(r.date)}</p></div><button onclick="retroEnd(false)" class="${ACTION} shrink-0">Cancelar</button></div>` : '';
       document.getElementById('retro-bar').classList.toggle('hidden', !r);
       document.getElementById('plan-box').classList.toggle('hidden', !!r);
       document.getElementById('complete-date-input').classList.toggle('hidden', !!r);
@@ -6002,7 +6121,7 @@ input[type=number]::-webkit-inner-spin-button{
           ${box(i, 'd', s.d ?? '', i || num(s.d) === null ? r.d : '', unit.toLowerCase(), 'data-lap-d')}
           ${S.w ? box(i, 'w', s.w, r.w, 'peso en kg', 'data-lap-kg') : ''}
           <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before[i] && before[i].t ? `Antes: ${esc(before[i].t)}` : '2:45'}" aria-label="Serie ${i + 1}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value); hySync(${idx})" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value); hySync(${idx})" class="${FIELD} px-2" />
-          <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar serie ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`; }).join('')}
+          <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar serie ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-act border-act text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`; }).join('')}
       </div>
       <div class="flex flex-wrap gap-2"><button onclick="addSet('${key}', 0, ${n})" class="${ACTION}">Añadir serie</button>${n > 1 ? `<button onclick="removeSet('${key}', 0, ${n})" class="${ACTION}">Quitar serie</button>` : ''}</div>
       <p data-hy-total class="text-sm text-gray-200">${hyTotal(ex, st)}</p><div data-hy-live>${hyLive(ex, saved)}</div>
@@ -6147,7 +6266,7 @@ input[type=number]::-webkit-inner-spin-button{
       return `<div class="${CARD}"><h2 class="text-lg font-black text-white">Mis programaciones</h2><p class="text-sm text-gray-300">Activa las que quieras ver en Entreno. Las ocultas conservan sus datos.</p>
         <div class="mt-2 divide-y divide-white/10">${planList().map(id => {
           const on = isActive(id), own = !BUILTIN[id], p = own && appState.programs.find(x => x.id === id), text = own ? `${p.days.length} ${p.days.length === 1 ? 'día' : 'días'} · creada por ti` : BUILTIN[id];
-          return `<div class="py-3"><button role="switch" aria-checked="${on}" onclick="togglePlan('${id}')" class="w-full min-h-[2.75rem] flex items-center justify-between gap-3 text-left"><span class="min-w-0"><span class="block text-base font-bold text-white">${esc(PROGRAMS[id].label)}</span><span class="block text-[13px] text-gray-300">${text}</span></span><span class="shrink-0 w-14 h-8 rounded-full p-1 border ${on ? 'bg-limeAccent border-limeAccent' : 'bg-white/10 border-white/40'}"><span class="block w-5 h-5 rounded-full ${on ? 'bg-gray-950 ml-auto' : 'bg-white/60'}" style="margin-top:1px"></span></span></button>
+          return `<div class="py-3"><button role="switch" aria-checked="${on}" onclick="togglePlan('${id}')" class="w-full min-h-[2.75rem] flex items-center justify-between gap-3 text-left"><span class="min-w-0"><span class="block text-base font-bold text-white">${esc(PROGRAMS[id].label)}</span><span class="block text-[13px] text-gray-300">${text}</span></span><span class="shrink-0 w-14 h-8 rounded-full p-1 border ${on ? 'bg-act border-act' : 'bg-white/10 border-white/40'}"><span class="block w-5 h-5 rounded-full ${on ? 'bg-gray-950 ml-auto' : 'bg-white/60'}" style="margin-top:1px"></span></span></button>
             ${own ? `<button onclick="openBuilder('${id}')" class="${ACTION} mt-2">Editar</button>` : ''}</div>`;
         }).join('')}</div>
         <button onclick="openBuilder()" class="${BIG} mt-3">Crear un plan</button></div>`;
@@ -6164,7 +6283,7 @@ input[type=number]::-webkit-inner-spin-button{
     function backupReminder() {
       const now = Date.now(), month = 30 * 86400000;
       if (appState.completed.length < 3 || (appState.lastBackup || 0) > now - month || (appState.backupLater || 0) > now) return '';
-      return `<div class="${CARD} space-y-3 !border-orangeAccent/60"><div><h3 class="text-base font-bold text-white">Haz una copia de tus datos</h3><p class="text-sm text-gray-200">${appState.lastBackup ? 'Hace más de un mes de la última.' : `Tienes ${appState.completed.length} entrenos solo en este navegador.`} Si se borra, se pierden.</p></div><div class="grid grid-cols-2 gap-2"><button onclick="downloadBackup(); renderHome()" class="${ACTION}">Descargar copia</button><button onclick="appState.backupLater = Date.now() + 7 * 86400000; saveState(); renderHome()" class="${ACTION}">Más tarde</button></div></div>`;
+      return `<div class="${CARD} space-y-3 border-2 border-act"><div><h3 class="text-base font-bold text-white">Haz una copia de tus datos</h3><p class="text-sm text-gray-200">${appState.lastBackup ? 'Hace más de un mes de la última.' : `Tienes ${appState.completed.length} entrenos solo en este navegador.`} Si se borra, se pierden.</p></div><div class="grid grid-cols-2 gap-2"><button onclick="downloadBackup(); renderHome()" class="${ACTION}">Descargar copia</button><button onclick="appState.backupLater = Date.now() + 7 * 86400000; saveState(); renderHome()" class="${ACTION}">Más tarde</button></div></div>`;
     }
 
     // =========================================================================
@@ -6334,6 +6453,280 @@ input[type=number]::-webkit-inner-spin-button{
       if (!m.rows.length) return '';
       const top = m.rows[0].sets, missing = Object.keys(NEEDED).filter(x => !m.rows.some(r => r.name === x));
       return `<details ${bWeekOpen ? 'open' : ''} ontoggle="bWeekOpen = this.open" class="${CARD}"><summary class="cursor-pointer min-h-[2.75rem] flex items-center justify-between gap-2 list-none"><span class="text-base font-bold text-white">Músculos de la semana</span><span class="text-[13px] text-gray-300">${m.sets} series · ver</span></summary><div class="space-y-2 pt-2">${m.rows.map(r => muscleBar(r.name, fmt(r.sets, 1), r.sets / top * 100)).join('')}<p class="text-[13px] text-gray-300">Series por músculo: 1 si es el principal y 0,5 si ayuda.${missing.length ? ` Sin trabajo: ${missing.join(', ')}.` : ''}</p></div></details>`;
+    }
+
+    // =========================================================================
+    // ENTRENO SERIE A SERIE: pantalla completa con una serie cada vez.
+    // Usa los mismos datos y funciones que la lista; openIdx es el ejercicio (null = final).
+    // =========================================================================
+    let guideOn = false, gSel = null, gRaf = null, gLock = 0, freshPlate = false;
+    const guideEl = document.getElementById('guide');
+    const HERO = {
+      bodybuilding: ['196 40 43', '255 255 255'], conditioning: ['36 98 196', '255 255 255'], power: ['255 198 41', '18 26 43'], hyrox: ['243 245 248', '18 26 43']
+    };
+    const plateOf = type => ({ conditioning: 'cyan', power: 'orange', hyrox: 'purple' }[type] || 'lime');
+    const itemType = item => isHyroxItem(item) ? 'hyrox' : item.type;
+    const comma = v => String(v ?? '').replace('.', ',');
+
+    function openGuide() {
+      if (noPlan() || !sessionExercises().length) { showTab('workouts'); return; }
+      showTab('workouts');
+      guideOn = true; gSel = null;
+      if (openIdx === null) openIdx = firstPending();
+      guideEl.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('rest-bar').classList.add('hidden');
+      renderExercises();
+      guideEl.scrollTop = 0;
+    }
+    function closeGuide(tab) {
+      if (!guideOn) return;
+      guideOn = false;
+      cancelAnimationFrame(gRaf);
+      guideEl.classList.add('hidden');
+      guideEl.innerHTML = '';
+      document.body.style.overflow = '';
+      if (restTick) document.getElementById('rest-bar').classList.remove('hidden');
+      renderSessionHeader();
+      renderExercises();
+      if (tab) showTab(tab);
+    }
+    function guideGo(i) {
+      gSel = null;
+      openIdx = i < 0 ? 0 : i >= sessionExercises().length ? null : i;
+      renderExercises();
+      guideEl.scrollTop = 0;
+    }
+    // Siguiente sin hacer; si no queda ninguno por delante, vuelve al primero que falte
+    function pendingAfter(idx) {
+      const list = sessionExercises(), i = list.findIndex((ex, k) => k > idx && !logOf(ex).done);
+      return i < 0 ? firstPending() : i;
+    }
+    // En las superseries se alternan los ejercicios de cada ronda
+    function guideSteps(ex) {
+      const counts = getSetPlan(ex).map((_, pi) => rowCount(ex, pi)), out = [];
+      for (let i = 0; i < Math.max(...counts); i++) counts.forEach((n, pi) => { if (i < n) out.push({ pi, i }); });
+      return out;
+    }
+    function guideStep(ex) {
+      const steps = guideSteps(ex), rows = getSetPlan(ex).map((_, pi) => suggestions(ex, pi));
+      steps.forEach(s => { s.row = rows[s.pi][s.i]; s.ok = !!s.row.set.ok; });
+      const picked = gSel && steps.find(s => s.pi === gSel.pi && s.i === gSel.i);
+      return { steps, step: picked || steps.find(s => !s.ok) || null };
+    }
+    function guidePick(pi, i) { gSel = { pi, i }; renderExercises(); }
+    function guideInput(el, pi, i, f) {
+      let v = el.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+      if (num(v) > 999) v = v.slice(0, 3);
+      if (comma(v) !== el.value) el.value = comma(v);
+      updateSet(getLogKey(currentMeso, currentWeek, sessionExercises()[openIdx].id), pi, i, f, v);
+    }
+    function guideNudge(pi, i, f, d) {
+      const el = guideEl.querySelector(`[data-set="${pi}-${i}-${f}"]`), v = Math.min(999, Math.max(0, Math.round(((num(el.value.replace(',', '.')) || 0) + d) * 100) / 100));
+      el.value = comma(v);
+      guideInput(el, pi, i, f);
+    }
+    function guideDone(pi, i) {
+      if (Date.now() < gLock) return;
+      const ex = sessionExercises()[openIdx], idx = openIdx, set = () => (getParts(logOf(ex))[pi] || [])[i] || {};
+      if (set().ok) { gSel = null; renderExercises(); return; }
+      const hadPick = gSel;
+      gSel = null;
+      gLock = Date.now() + 700; // un doble toque no debe saltarse el descanso
+      confirmSet(idx, pi, i);
+      if (!set().ok) { gSel = hadPick; gLock = 0; }
+    }
+    function guideSkipRest() { if (Date.now() >= gLock) stopRest(); }
+
+    const setLabel = (ex, step, total) => {
+      const label = step.row.label, name = getSetPlan(ex)[step.pi].name, kind = /^DS/.test(label) ? 'Drop set' : /^RP/.test(label) ? 'Rest-pause' : `Serie ${step.i + 1} de ${total}`;
+      return name ? `${kind}: ${spanish(name.replace(/^C\d · /, ''))}` : kind;
+    };
+    const guideNav = (hero, exercises) => `
+      <div class="flex items-center justify-between gap-1 h-12 -mx-2">
+        <button onclick="closeGuide('home')" class="h-11 px-2 text-base font-bold">Salir</button>
+        <div class="flex items-center">
+          <button onclick="guideGo(openIdx - 1)" ${openIdx === 0 ? 'disabled' : ''} aria-label="Ejercicio anterior" class="w-11 h-11 flex items-center justify-center disabled:opacity-30"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+          <span class="text-base font-bold tabular-nums whitespace-nowrap"><span class="sr-only">Ejercicio </span>${openIdx + 1} de ${exercises.length}</span>
+          <button onclick="guideGo(openIdx + 1)" aria-label="${openIdx === exercises.length - 1 ? 'Terminar' : 'Ejercicio siguiente'}" class="w-11 h-11 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <button onclick="closeGuide('workouts')" class="h-11 px-2 text-base font-bold">Ver lista</button>
+      </div>
+      <div class="flex gap-1" aria-hidden="true">${exercises.map((ex, i) => `<span class="flex-1 rounded-full ${i === openIdx ? 'h-2 -mt-px' : 'h-1.5'}" style="background:rgb(${hero} / ${logOf(ex).done || i === openIdx ? 1 : 0.3})"></span>`).join('')}</div>`;
+
+    function renderGuide() {
+      cancelAnimationFrame(gRaf);
+      const exercises = sessionExercises(), done = exercises.filter(ex => logOf(ex).done).length;
+      if (restTick) { renderGuideRest(exercises); return; }
+      if (openIdx === null) { renderGuideEnd(exercises, done); return; }
+      const ex = exercises[openIdx], idx = openIdx, key = getLogKey(currentMeso, currentWeek, ex.id), [bg, fg] = HERO[getMeta(currentMeso, currentSession).type] || HERO.bodybuilding;
+      const bySet = ex.mode === 'bodybuilding' && !ex.laps, { steps, step } = bySet ? guideStep(ex) : { steps: [], step: null };
+      const moves = movesOf(ex), move = moves[bySet && step && moves.length > 1 ? Math.min(step.pi, moves.length - 1) : 0];
+      const after = exercises[pendingAfter(idx)], next = after && after !== ex ? after.name : '';
+      const keep = guideEl.scrollTop;
+      let body = '', main = '';
+      if (step) {
+        const { pi, i, row } = step, timed = isTimed(ex), total = rowCount(ex, pi), before = row.before || {}, W = `Semana ${currentWeek - 1}`;
+        const field = (f, label, hint, d) => {
+          const v = comma(row.set[f] || row[f]);
+          return `<div class="min-w-0">
+            <input data-set="${pi}-${i}-${f}" type="text" inputmode="${f === 'w' ? 'decimal' : 'numeric'}" maxlength="6" autocomplete="off" value="${esc(v)}" placeholder="0" aria-label="${label}" onfocus="this.select()" oninput="guideInput(this, ${pi}, ${i}, '${f}')" class="block w-full min-w-0 g-num h-[90px] bg-transparent border-b-2 border-white/25 focus:border-act focus:outline-none font-cond font-bold text-[76px] leading-none text-white placeholder:text-gray-400 p-0" />
+            <p class="text-[13px] leading-snug text-gray-300 mt-1.5 min-h-[2.75em]">${hint}</p>
+            <div class="grid grid-cols-2 gap-2 mt-1.5">${[[-d, 'Bajar', '−'], [d, 'Subir', '+']].map(([n, t, s]) => `<button onclick="guideNudge(${pi}, ${i}, '${f}', ${n})" aria-label="${t} ${label.toLowerCase()}" class="h-14 rounded-xl bg-btn text-white text-3xl font-semibold leading-none">${s}</button>`).join('')}</div></div>`;
+        };
+        const target = /^\d[\d\/-]*$/.test(row.target) ? row.target : '';
+        body = `
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 py-0.5" role="group" aria-label="Series">${steps.map(s => `<button onclick="guidePick(${s.pi}, ${s.i})" aria-current="${s === step}" aria-label="${esc(setLabel(ex, s, rowCount(ex, s.pi)))}${s.ok ? `, hecha, ${shortSet(s.row.set)}` : ''}" class="h-11 min-w-[2.75rem] px-3 shrink-0 rounded-xl text-base font-bold whitespace-nowrap ${s === step ? 'bg-white text-bg' : s.ok ? 'bg-btn text-white' : 'border border-white/30 text-gray-300'}">${s.ok ? shortSet(s.row.set).replace(/ reps$/, timed ? ' s' : ' reps') : (getSetPlan(ex)[s.pi].name && getSetPlan(ex).length > 1 ? `${'ABCD'[s.pi]}${s.i + 1}` : s.row.label)}</button>`).join('')}<button onclick="addSet('${key}', ${pi}, ${total})" class="h-11 px-3 shrink-0 rounded-xl text-base font-bold text-gray-200 whitespace-nowrap">Añadir serie</button></div>
+          <h2 class="font-cond font-bold text-[26px] leading-tight text-white">${esc(setLabel(ex, step, total))}</h2>
+          <div class="grid grid-cols-2 gap-5">
+            ${field('w', 'Peso en kg', `kg${num(before.w) !== null ? `<br>${W}: ${comma(before.w)}` : ''}`, 2.5)}
+            ${field('r', timed ? 'Segundos' : 'Repeticiones', `${timed ? 'segundos' : 'repeticiones'}${target ? `<br>Objetivo: ${esc(target)}` : row.target ? `<br>${esc(/^m[áa]x$/i.test(row.target) ? 'Las máximas' : `Hasta: ${row.target}`)}` : num(before.r) !== null ? `<br>${W}: ${comma(before.r)}` : ''}`, timed ? 5 : 1)}
+          </div>
+          ${timed ? `<button onclick="countdown(${idx})" class="${ACTION} w-full h-12 text-base">Empezar cuenta atrás</button>` : ''}`;
+        main = `<button onclick="guideDone(${pi}, ${i})" class="${BIG} !h-[60px] !text-xl">${step.ok ? 'Guardar cambio' : 'Serie hecha'}</button>`;
+      } else if (bySet) {
+        body = `<h2 class="font-cond font-bold text-[26px] leading-tight text-white">Ejercicio hecho</h2><div class="divide-y divide-white/15">${steps.map(s => `<button onclick="guidePick(${s.pi}, ${s.i})" class="w-full min-h-[3rem] flex items-center justify-between gap-3 text-left text-base"><span class="text-gray-300">${esc(setLabel(ex, s, rowCount(ex, s.pi)))}</span><span class="font-bold text-white whitespace-nowrap">${shortSet(s.row.set) || 'Sin datos'}</span></button>`).join('')}</div>`;
+        main = `<button onclick="${logOf(ex).done ? `guideGo(${idx + 1})` : `setDone(${idx}, true)`}" class="${BIG} !h-[60px] !text-xl">Siguiente ejercicio</button>`;
+      } else {
+        body = ex.laps && currentStation(ex) ? stationInputs(ex, idx, key, currentStation(ex)) : ex.laps ? lapInputs(ex, idx, key) : wodInputs(ex, key);
+        main = `<button onclick="${logOf(ex).done ? `guideGo(${idx + 1})` : `setDone(${idx}, true)`}" class="${BIG} !h-[60px] !text-xl">${logOf(ex).done ? 'Siguiente ejercicio' : 'Ejercicio hecho'}</button>`;
+      }
+      guideEl.innerHTML = `<div id="ex-${idx}" class="min-h-full flex flex-col max-w-2xl mx-auto">
+        <header class="px-4 pb-4" style="background:rgb(${bg});color:rgb(${fg});padding-top:env(safe-area-inset-top)">
+          ${guideNav(fg, exercises)}
+          ${move ? `<button onclick="openInfoModal(${idx})" aria-label="Ver la técnica de ${esc(ex.name)}" class="relative block w-full mt-2"><canvas id="guide-canvas" class="block w-full" style="height:clamp(72px, calc(40vh - 144px), 210px)"></canvas><span class="absolute right-0 top-1 text-sm font-bold underline underline-offset-4">Técnica</span></button>` : ''}
+          <h1 class="g-title font-cond font-bold leading-[1.02] ${ex.name.length > 44 ? 'text-[26px]' : 'text-[34px]'} mt-2">${esc(ex.name)}</h1>
+          <p class="text-base leading-snug mt-1">${esc(niceRx(ex.rx))}</p>
+          ${ex.def && ex.def.note ? `<p class="text-sm leading-snug mt-1.5">${esc(ex.def.note)}</p>` : ''}
+        </header>
+        <div class="flex-1 px-4 pt-3 pb-3 space-y-3">${body}</div>
+        <div class="sticky bottom-0 bg-bg px-4 pt-2" style="padding-bottom:calc(0.75rem + env(safe-area-inset-bottom))">${main}<p class="g-next text-sm text-gray-300 text-center truncate mt-2">${next ? `Después: ${esc(next)}` : 'Es el último que te queda'}</p></div>
+      </div>`;
+      guideEl.scrollTop = keep;
+      if (move) guideFigure(move, bg, fg);
+    }
+
+    const niceRx = rx => rx.replace(/(\d) ?x ?(\d)/g, '$1×$2').replace(/ x (\d+) ?%/, ' al $1 %').replace(/ x RIR/, ', RIR').replace(/(\d+)' Rest/, '$1 min de descanso').replace(/(\d+)" Rest/, '$1 s de descanso').replace(/ · /g, ', ');
+    // Encuadre: mide lo que ocupa el movimiento completo para que la figura llene la cabecera
+    const figureBox = {};
+    function figureView(move, w, h) {
+      if (!figureBox[move]) {
+        const S = 0.5, c = document.createElement('canvas'), W = 260, H = 125, base = Object.assign({}, WF);
+        c.width = W; c.height = H;
+        const x = c.getContext('2d', { willReadFrequently: true }), box = { x0: W, x1: 0, y0: H };
+        Object.assign(WF, { floor: 'transparent', grid: 'transparent' });
+        for (let f = 0; f < 10; f++) {
+          drawWireframeFrame(x, W, H, move, f / 10, { k: S, x: 0 });
+          const d = x.getImageData(0, 0, W, H).data;
+          for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { const p = (i - 3) / 4, px = p % W, py = (p - px) / W; box.x0 = Math.min(box.x0, px); box.x1 = Math.max(box.x1, px); box.y0 = Math.min(box.y0, py); }
+        }
+        Object.assign(WF, base);
+        figureBox[move] = { half: Math.max(30, (box.x1 - box.x0) / 2 / S + 8), mid: ((box.x0 + box.x1) / 2 - W / 2) / S, tall: (H - box.y0) / S + 6 };
+      }
+      const b = figureBox[move];
+      return { k: Math.min(h / b.tall, w / 2 / b.half, 2.2), x: -b.mid };
+    }
+    // La figura se pinta con los colores de la cabecera
+    function guideFigure(move, bg, fg) {
+      const canvas = document.getElementById('guide-canvas'), ctx = canvas.getContext('2d'), dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+      const light = fg === '255 255 255', still = matchMedia('(prefers-reduced-motion: reduce)').matches, base = Object.assign({}, WF);
+      const look = { bone: `rgb(${fg})`, accent: `rgb(${fg})`, joint: `rgb(${fg})`, far: `rgb(${fg} / 0.5)`, load: light ? '#FFC629' : '#C4282B', cable: `rgb(${fg} / 0.8)`, gear: light ? 'rgb(0 0 0 / 0.4)' : `rgb(${fg} / 0.35)`, pad: light ? 'rgb(0 0 0 / 0.4)' : `rgb(${fg} / 0.35)`, box: `rgb(${fg} / 0.15)`, fill: `rgb(${bg})`, tint: light ? 'rgb(255 198 41 / 0.3)' : 'rgb(196 40 43 / 0.2)', grid: 'transparent', floor: `rgb(${fg} / 0.9)`, w: 1.35 };
+      const view = figureView(move, w, h);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      const frame = now => {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        Object.assign(WF, look);
+        try { drawWireframeFrame(ctx, w, h, move, still ? 0.46 : now / 1000 / MOVES[move].T, view); } finally { Object.assign(WF, base); }
+        if (!still) gRaf = requestAnimationFrame(frame);
+      };
+      frame(performance.now());
+    }
+
+    function renderGuideRest(exercises) {
+      const hold = restLabel !== 'Descanso', ex = openIdx === null ? null : exercises[openIdx], bySet = ex && ex.mode === 'bodybuilding' && !ex.laps, step = bySet ? guideStep(ex).step : null;
+      const row = step && step.row, w = row && comma(row.set.w || row.w), r = row && comma(row.set.r || row.r) || (row && row.target);
+      guideEl.innerHTML = `<div class="relative min-h-full flex flex-col overflow-hidden" style="background:#E2A50B;color:#121A2B">
+        <div id="guide-level" class="absolute inset-x-0 bottom-0" style="background:#FFC629;height:100%"></div>
+        <div class="relative flex-1 w-full max-w-2xl mx-auto px-4 flex flex-col" style="padding-top:env(safe-area-inset-top);padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))">
+          <div class="flex items-center justify-between h-12 -mx-2"><button onclick="closeGuide('home')" class="h-11 px-2 text-base font-bold">Salir</button><button onclick="closeGuide('workouts')" class="h-11 px-2 text-base font-bold">Ver lista</button></div>
+          <div class="flex-1 flex flex-col justify-center py-4">
+            <p class="font-cond font-bold text-[32px] leading-none">${hold ? 'Aguanta' : 'Descansa'}</p>
+            <p id="guide-time" role="timer" class="font-cond font-bold tabular-nums whitespace-nowrap" style="font-size:min(50vw, 34vh, 260px);line-height:0.92;margin-left:-0.03em">${clock(Math.ceil(Math.max(0, restEnd - Date.now()) / 1000))}</p>
+            <div class="grid grid-cols-2 gap-2.5 mt-5"><button onclick="addRest(15)" class="h-14 rounded-xl text-lg font-bold" style="border:3px solid #121A2B">Sumar 15 s</button><button onclick="guideSkipRest()" class="h-14 rounded-xl text-lg font-bold" style="border:3px solid #121A2B">${hold ? 'Parar' : 'Saltar'}</button></div>
+          </div>
+          <div class="rounded-2xl p-4" style="background:#121A2B;color:#F3F5F8">
+            ${ex ? `<p class="text-base font-semibold">${hold ? 'Estás en' : 'Ahora viene'}</p><p class="font-cond font-bold text-[26px] leading-tight mt-0.5">${esc(ex.name)}</p>
+              ${step ? `<p class="text-base mt-1" style="color:#C9D2E1">${esc(setLabel(ex, step, rowCount(ex, step.pi)))}</p>${hold ? '' : `<p class="font-cond font-bold text-[44px] leading-none mt-2">${[w && `${esc(w)} kg`, r && `${w ? '× ' : ''}${esc(r)}${w ? '' : isTimed(ex) ? ' s' : ' reps'}`].filter(Boolean).join(' ') || 'A tu ritmo'}</p>`}` : `<p class="text-base mt-1" style="color:#C9D2E1">${esc(niceRx(ex.rx))}</p>`}` : '<p class="font-cond font-bold text-[26px] leading-tight">Era el último ejercicio</p>'}
+            ${hold ? '' : `<button onclick="guideSkipRest()" class="mt-3.5 w-full h-14 rounded-xl text-lg font-bold" style="background:#FFC629;color:#121A2B">${!ex ? 'Terminar' : 'Empezar ya'}</button>`}
+          </div>
+        </div></div>`;
+    }
+
+    function renderGuideEnd(exercises, done) {
+      const all = done === exercises.length, rows = workoutRows({ meso: currentMeso, week: currentWeek, session: currentSession, date: localDate(), type: getMeta(currentMeso, currentSession).type, data: snapshotSession(currentMeso, currentWeek, currentSession) }), vol = volumeOf(rows), color = plateOf(getMeta(currentMeso, currentSession).type);
+      const stat = (v, t) => `<div class="flex items-baseline justify-between gap-3 py-3"><span class="text-base text-gray-300">${t}</span><span class="font-cond font-bold text-[34px] leading-none text-white">${v}</span></div>`;
+      guideEl.innerHTML = `<div class="min-h-full max-w-2xl mx-auto px-4 flex flex-col" style="padding-top:env(safe-area-inset-top);padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))">
+        <div class="flex items-center justify-between h-12 -mx-2"><button onclick="closeGuide('home')" class="h-11 px-2 text-base font-bold text-white">Salir</button><button onclick="closeGuide('workouts')" class="h-11 px-2 text-base font-bold text-white">Ver lista</button></div>
+        <div class="flex-1 flex flex-col justify-center py-6">
+          <svg viewBox="0 0 120 120" class="w-32 h-32" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="rgb(var(--c-${color}))"/><circle cx="60" cy="60" r="46" fill="none" stroke="rgb(var(--c-on${color}) / 0.5)" stroke-width="3"/><circle cx="60" cy="60" r="11" fill="rgb(var(--c-bg))"/></svg>
+          <h1 class="font-cond font-bold text-[44px] leading-none text-white mt-5">${all ? 'Sesión hecha' : 'Terminar aquí'}</h1>
+          <p class="text-base text-gray-200 mt-2">${all ? 'Guárdala y carga su disco en la barra de la semana.' : `Llevas ${done} de ${exercises.length} ejercicios. Puedes guardar lo que has hecho o seguir.`}</p>
+          <div class="mt-5 divide-y divide-white/15 border-y border-white/15">${stat(`${done} de ${exercises.length}`, 'Ejercicios')}${rows.length ? stat(rows.length, 'Series') : ''}${vol ? stat(`${fmt(vol)} kg`, 'Peso movido') : ''}</div>
+        </div>
+        <button onclick="document.getElementById('mark-complete-btn').click()" class="${BIG} !h-[60px] !text-xl">Guardar entreno</button>
+        <button onclick="guideGo(${all ? exercises.length - 1 : firstPending()})" class="h-12 mt-1 text-base font-bold text-white underline underline-offset-4">${all ? 'Revisar el último ejercicio' : 'Seguir entrenando'}</button>
+      </div>`;
+    }
+    function guideSaved() {
+      if (!guideOn) return;
+      stopRest();
+      freshPlate = true;
+      closeGuide('home');
+    }
+
+    // =========================================================================
+    // LA BARRA DE LA SEMANA: cada entreno guardado es un disco con el color de su tipo
+    // =========================================================================
+    const PLATE_H = { bodybuilding: 182, conditioning: 164, power: 146, hyrox: 128 };
+    const countWord = n => ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete'][n] || n;
+    function weekBar(week) {
+      const n = week.length, goal = noPlan() || isLoose(currentMeso) ? 0 : sessionCodes(currentMeso).length, left = Math.max(0, goal - n), word = String(countWord(n));
+      const title = !n ? 'Barra vacía' : goal && !left ? 'Semana cargada' : n === 1 ? 'Un disco puesto' : `${word[0].toUpperCase()}${word.slice(1)} discos puestos`;
+      const text = goal && left ? `${n ? '' : 'Cada entreno guardado carga un disco. '}${left === 1 ? 'Te falta uno' : `Te faltan ${countWord(left)}`} para cargar la semana` : n ? `${n} ${n === 1 ? 'entreno' : 'entrenos'} esta semana` : 'Cada entreno que guardes esta semana carga un disco';
+      const fresh = freshPlate ? week.reduce((a, x) => !a || x.item.ts > a.item.ts ? x : a, null) : null;
+      freshPlate = false;
+      return `<div><h2 class="!text-[42px] !leading-none font-black text-white">${title}</h2><p class="text-base text-gray-300 mt-1.5">${text}.</p>
+        <div class="relative -mx-3 sm:mx-0 mt-5">
+          <div class="absolute left-0 h-3 w-14 bg-steel" style="top:86px" aria-hidden="true"></div><div class="absolute left-[52px] w-3.5 h-10 rounded bg-steel" style="top:72px" aria-hidden="true"></div><div class="absolute left-[66px] right-3 h-[22px] rounded-r bg-steel" style="top:81px" aria-hidden="true"></div>
+          <div class="relative flex gap-1.5 pl-[70px] pr-7">
+            ${week.map(x => { const type = itemType(x.item), c = plateOf(type); return `<button onclick="openDay('${x.date}')" aria-label="${dayText(x.date, { weekday: 'long', day: 'numeric' })}: ${esc(x.item.title || getMeta(x.item.meso || 'M5', x.item.session).name)}" class="flex-1 min-w-0 max-w-[46px] ${x === fresh ? 'plate-in' : ''}"><span class="flex items-center" style="height:184px"><span class="block w-full rounded-lg overflow-hidden" style="height:${PLATE_H[type] || 182}px;background:rgb(var(--c-${c}));box-shadow:0 0 0 2px rgb(var(--c-bg))"><span class="block h-full w-[18%]" style="background:rgb(var(--c-on${c}) / 0.3)"></span></span></span><span class="block text-center text-[13px] font-semibold text-white mt-2">${dayText(x.date, { weekday: 'short' }).slice(0, 3).replace(/^./, m => m.toUpperCase())}</span></button>`; }).join('')}
+            ${Array.from({ length: left }, () => '<span class="flex-1 min-w-0 max-w-[46px]" aria-hidden="true"><span class="flex items-center" style="height:184px"><span class="block w-full rounded-lg border-2 border-dashed border-gray-400/60" style="height:182px"></span></span></span>').join('')}
+          </div></div></div>`;
+    }
+
+    // =========================================================================
+    // RÉCORD CON ESCALONES
+    // =========================================================================
+    let sPoint = -1;
+    function pickPoint(i) { sPoint = sPoint === i ? -1 : i; renderInsights(); }
+    function recordHtml(name, points, unit) {
+      const v = points.map(p => p[sMetric]), best = Math.max(...v), W = 390, H = 210, top = 34, base = 34, lo = Math.min(...v), n = v.length, cw = W / n, d = unit === 'reps' || sMetric === 'volume' ? 0 : 1;
+      const floor = lo === best ? 0 : Math.max(0, lo - (best - lo) * 0.6), y = x => H - base - (H - base - top) * (best === floor ? 0.6 : (x - floor) / (best - floor));
+      const step = v.map((x, i) => `${i ? 'V' : `M0 ${y(x).toFixed(1)}`}${i ? y(x).toFixed(1) : ''} H${((i + 1) * cw).toFixed(1)}`).join(' ');
+      const first = v[0], up = best - first, weeks = Math.round((parseDay(points[v.indexOf(best)].date) - parseDay(points[0].date)) / 604800000), at = sPoint >= 0 && sPoint < n ? sPoint : -1;
+      const what = { max: 'Tu récord', rm: 'Tu mejor 1RM estimado', volume: 'Tu mejor volumen en un día', reps: 'Tu máximo de repeticiones' }[sMetric];
+      const every = Math.ceil(n / 5), labels = n <= 7;
+      return `<div>
+          <p class="font-cond font-bold text-white whitespace-nowrap leading-none" style="font-size:min(${best >= 1000 ? '22vw, 88px' : '30vw, 124px'})">${fmt(best, d)}<span class="text-[30px]"> ${unit}</span></p>
+          <p class="text-base font-semibold text-white mt-1">${what}. ${n === 1 ? 'Con el siguiente día verás la evolución.' : up > 0 ? `${fmt(up, d)} ${unit} más que al empezar${weeks > 0 ? `, en ${weeks} ${weeks === 1 ? 'semana' : 'semanas'}` : ''}.` : `Lo hiciste el ${dayText(points[v.indexOf(best)].date)}.`}</p>
+          <div class="-mx-3 sm:mx-0 mt-3"><svg id="exercise-chart" viewBox="0 0 ${W} ${H}" class="block w-full" role="img" aria-label="Evolución de ${esc(name)}: ${points.map(p => `${dayText(p.date)}, ${fmt(p[sMetric], d)}`).slice(-12).join('; ')}">
+            <path d="${step} V${H} H0 Z" fill="rgb(var(--c-lime))"/><path d="${step}" fill="none" stroke="rgb(var(--c-ink))" stroke-width="4" stroke-linejoin="round"/>
+            ${at >= 0 ? `<rect x="${at * cw}" y="${y(v[at])}" width="${cw}" height="${H - y(v[at])}" fill="#fff" fill-opacity="0.25"/>` : ''}
+            <g text-anchor="middle" font-size="16" font-weight="700">${v.map((x, i) => labels || i === at || (at < 0 && i === v.lastIndexOf(best)) ? `<text x="${Math.min(W - 26, Math.max(26, (i + 0.5) * cw))}" y="${y(x) - 9}" fill="rgb(var(--c-ink))">${fmt(x, d)}</text>` : '').join('')}</g>
+            <g text-anchor="middle" font-size="14" font-weight="600" fill="#fff">${points.map((p, i) => i % every ? '' : `<text x="${Math.min(W - 26, Math.max(26, (i + 0.5) * cw))}" y="${H - 11}">${dayText(p.date)}</text>`).join('')}</g>
+            ${v.map((x, i) => `<rect x="${i * cw}" y="0" width="${cw}" height="${H}" fill="transparent" onclick="pickPoint(${i})"/>`).join('')}
+          </svg></div>
+          ${at >= 0 ? `<p class="text-base text-white mt-2"><b>${fmt(v[at], d)} ${unit}</b> el ${dayText(points[at].date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}</div>`;
     }
 
     // =========================================================================
