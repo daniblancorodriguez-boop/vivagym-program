@@ -1907,6 +1907,10 @@ video {
   opacity: 0.3;
 }
 
+.disabled\:opacity-60:disabled {
+  opacity: 0.6;
+}
+
 .group[open] .group-open\:rotate-180 {
   --tw-rotate: 180deg;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
@@ -2053,8 +2057,9 @@ video {
 
     <!-- ==================== TAB 1: ENTRENOS ==================== -->
     <section id="tab-workouts" class="hidden fade-in space-y-3">
+      <div id="retro-bar" class="hidden max-w-2xl mx-auto"></div>
       <!-- Mesociclo, semana y sesión en una sola franja -->
-      <div class="bg-card border border-white/10 rounded-2xl p-2 space-y-1.5 max-w-2xl mx-auto">
+      <div id="plan-box" class="bg-card border border-white/10 rounded-2xl p-2 space-y-1.5 max-w-2xl mx-auto">
         <div class="grid grid-cols-3 gap-1.5" id="plan-selector"></div>
         <div class="flex items-center gap-1.5" id="week-selector"></div>
         <div class="grid gap-1.5" id="session-selector"></div>
@@ -2803,6 +2808,8 @@ video {
 
     // Abre donde lo dejaste; si esa sesión ya se guardó otro día, pasa a la siguiente
     function startingPoint() {
+      const r = appState.retro;
+      if (r && r.place && PROGRAMS[r.place.meso]) return r.place;
       const last = [...appState.completed].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts).pop();
       const at = appState.ui || (last ? { meso: last.meso || 'M5', week: last.week, session: last.session } : { meso: 'M5', week: 1, session: 'S1' });
       let { meso } = at;
@@ -3254,6 +3261,7 @@ video {
     }
 
     function changeView() {
+      retroDate();
       appState.ui = { meso: currentMeso, week: currentWeek, session: currentSession };
       appState.uiAt = Date.now();
       appState.places = Object.assign({}, appState.places, { [currentMeso]: { week: currentWeek, session: currentSession } });
@@ -3353,17 +3361,20 @@ video {
       return getSession(meso, week, session).map(ex => {
         const log = appState.logs[getLogKey(meso, week, ex.id)] || {};
         const parts = JSON.parse(JSON.stringify(getParts(log)));
-        if (log.done && ex.def && stationOf(ex.def, getMeta(meso, session).type)) parts[0] = ex.laps.map((_, i) => { const s = (parts[0] || [])[i] || {}; return s.t || s.ok ? s : Object.assign({}, s, { ok: true, w: num(s.w) === null ? ex.kg ?? '' : s.w }); });
+        if (log.done && ex.def && stationOf(ex.def, getMeta(meso, session).type)) parts[0] = ex.laps.map((_, i) => { const s = (parts[0] || [])[i] || {}; return s.t || s.ok ? s : Object.assign({}, s, { ok: true }); });
+        if (ex.kg && parts[0] && stationOf(ex.def, getMeta(meso, session).type)) parts[0].forEach((s, i) => { if (s && (s.t || s.ok) && num(s.w) === null) s.w = String((parts[0][i - 1] || {}).w || ex.kg); });
         return { id: ex.id, parts, time: log.time || '', score: log.score || '', notes: log.notes || '', ...(ex.def ? { ex: Object.assign({ letter: ex.letter }, ex.def) } : {}) };
       });
     }
     // Si corriges un dato el mismo día en que marcaste la sesión, el historial también se actualiza
     function syncHistory() {
+      if (appState.retro) return; // anotando otro día: no toca lo guardado hoy
       const entry = appState.completed.find(c => c.date === localDate() && c.meso === currentMeso && c.week === currentWeek && c.session === currentSession);
       if (entry) Object.assign(entry, { data: snapshotSession(currentMeso, currentWeek, currentSession), at: Date.now() });
     }
     function renderAllWorkouts() {
       openIdx = firstPending();
+      renderRetro();
       renderPlanSelector();
       renderSessionSelector();
       renderSessionHeader();
@@ -3383,6 +3394,7 @@ video {
         existing.data = data;
         existing.at = Date.now();
         saveState();
+        if (appState.retro) { retroEnd(true); return; }
         showToast(`Historial del ${dateStr} actualizado`);
         return;
       }
@@ -3397,6 +3409,7 @@ video {
         ts: Date.now()
       });
       saveState();
+      if (appState.retro) { retroEnd(true); return; }
       renderSessionSelector();
       showToast(currentMeso === HYX ? 'Hyrox guardado en el calendario' : currentMeso === LOOSE ? 'Sesión suelta guardada' : `${tagOf(currentMeso, currentSession)} (Sem ${currentWeek}) guardado`);
     });
@@ -4068,7 +4081,7 @@ video {
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayStr = localDate();
       const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`, trained = new Set(appState.completed.filter(c => c.date.startsWith(prefix)).map(c => c.date)).size;
-      document.getElementById('calendar-count').textContent = `${trained} ${trained === 1 ? 'día entrenado' : 'días entrenados'}. Toca un día para ver sus series.`;
+      document.getElementById('calendar-count').textContent = `${trained} ${trained === 1 ? 'día entrenado' : 'días entrenados'}. Toca un día para verlo.`;
 
       let cells = '';
       for (let i = 0; i < startDayIdx; i++) {
@@ -4127,10 +4140,11 @@ video {
     function showDayDetail(dateStr) {
       const container = document.getElementById('calendar-day-detail');
       const items = appState.completed.filter(c => c.date === dateStr);
+      const add = dateStr <= localDate() ? `<button onclick="addToDay('${dateStr}')" class="${items.length ? `${ACTION} w-full` : BIG} mt-3">${items.length ? 'Añadir otro entreno' : 'Añadir entreno'}</button>` : '';
       if (items.length === 0) {
         container.innerHTML = `
           <h3 class="text-base font-bold text-white">${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
-          <p class="text-[13px] text-gray-400 mt-0.5">No hay entrenamientos registrados en este día.</p>`;
+          <p class="text-[13px] text-gray-400 mt-0.5">No hay entrenamientos registrados en este día.</p>${add}`;
         return;
       }
 
@@ -4155,17 +4169,18 @@ video {
               </div>
             `;
           }).join('')}
-        </div>
+        </div>${add}
       `;
     }
 
     function deleteCompleted(ts) {
+      const gone = appState.completed.find(c => c.ts === ts);
       appState.completed = appState.completed.filter(c => c.ts !== ts);
       appState.deleted = [...(appState.deleted || []), ts];
       saveState();
       renderCalendar();
       renderSessionSelector();
-      document.getElementById('calendar-day-detail').innerHTML = `<p class="text-sm text-gray-400">Entreno eliminado. Selecciona otro día.</p>`;
+      if (gone) showDayDetail(gone.date);
       showToast('Registro eliminado');
     }
 
@@ -4438,7 +4453,7 @@ video {
     let draft = null, bView = 'program', bDay = 0, bItem = null, bAdded = 0, bFilter = 'Todos', bSearch = '', bAsk = '', bScroll = 0;
     const builderEl = document.getElementById('builder');
     const blankDay = i => ({ name: `Día ${i + 1}`, type: 'bodybuilding', ex: [] });
-    const saveDraft = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, n: draft.n })); } catch (e) {} };
+    const saveDraft = () => { if (draft.oneDay) return; try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft, n: draft.n })); } catch (e) {} };
     function readDraft() {
       try {
         const raw = JSON.parse(localStorage.getItem(DRAFT_KEY)), clean = raw && cleanProgram(raw.draft);
@@ -4462,6 +4477,8 @@ video {
       renderBuilder(true);
     }
     function closeBuilder() {
+      retroDay = '';
+      if (draft && draft.oneDay) draft = null;
       stopPreview();
       builderEl.classList.add('hidden');
       document.body.style.overflow = '';
@@ -4510,7 +4527,7 @@ video {
 
     function renderBuilder(top) {
       stopPreview();
-      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
+      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'day' ? dayHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
       if (bView === 'picker') renderPickerList();
       if (bView === 'exercise') startPreview();
       if (top) builderEl.scrollTop = 0;
@@ -4521,11 +4538,12 @@ video {
       const existing = appState.programs.some(p => p.id === draft.id), day = draft.days[bDay];
       const lost = draft.days.slice(draft.n).filter(d => d.ex.length).length;
       const ask = bAsk === 'cancel' ? `<div class="bg-card border border-white/30 rounded-2xl p-4 space-y-3"><p class="text-base font-bold text-white">¿Qué hago con los cambios?</p><div class="grid grid-cols-2 gap-2"><button onclick="keepDraft()" class="${ACTION}">Guardar borrador</button><button onclick="discardDraft()" class="${ACTION} text-red-400">Descartar</button></div><button onclick="bAsk = ''; renderBuilder()" class="${ACTION} w-full">Seguir editando</button></div>` : '';
-      return bHead(`<button onclick="cancelBuilder()" class="${B_LINK} -ml-2">Cancelar</button>`, existing ? 'Editar programación' : 'Nueva programación', `<button onclick="saveProgram()" class="${B_MAIN}">Guardar</button>`) + `
+      const one = draft.oneDay;
+      return (one ? bHead(bBack("bView = 'day'; renderBuilder(true)", 'Volver'), 'Elegir ejercicios', '') : bHead(`<button onclick="cancelBuilder()" class="${B_LINK} -ml-2">Cancelar</button>`, existing ? 'Editar programación' : 'Nueva programación', `<button onclick="saveProgram()" class="${B_MAIN}">Guardar</button>`)) + `
         <div class="max-w-2xl mx-auto px-3 py-4 space-y-5" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
           ${ask}
           ${draft.generated && !bAsk ? generatedNote() : ''}
-          ${bLabel('Nombre', `<input id="b-name" type="text" maxlength="40" value="${esc(draft.name)}" placeholder="Por ejemplo, Fuerza enero" oninput="draft.name = this.value; saveDraft()" class="${B_INPUT}" />`)}
+          ${one ? '' : `${bLabel('Nombre', `<input id="b-name" type="text" maxlength="40" value="${esc(draft.name)}" placeholder="Por ejemplo, Fuerza enero" oninput="draft.name = this.value; saveDraft()" class="${B_INPUT}" />`)}
           <div class="grid grid-cols-2 gap-3">
             <div><p class="text-sm text-gray-300">Sesiones/semana</p>
               <div class="mt-1 flex items-center justify-between h-12 bg-card border border-white/20 rounded-xl">
@@ -4536,10 +4554,10 @@ video {
           ${lost ? `<p class="text-sm text-orangeAccent">Al guardar se quitará${lost > 1 ? 'n' : ''} ${lost} ${lost > 1 ? 'sesiones' : 'sesión'} con ejercicios. Sube el número para recuperarla${lost > 1 ? 's' : ''}.</p>` : ''}
           <div class="grid gap-1.5" style="grid-template-columns:repeat(${draft.n}, minmax(0, 1fr))">
             ${draft.days.slice(0, draft.n).map((d, i) => `<button onclick="bDay = ${i}; renderBuilder()" aria-pressed="${i === bDay}" class="h-14 rounded-xl border flex flex-col items-center justify-center ${pickClass(i === bDay)}"><span class="text-sm font-black">D${i + 1}</span><span class="text-[13px] leading-tight">${d.ex.length} ej.</span></button>`).join('')}
-          </div>
-          ${day.ex.length ? `<p class="text-sm text-gray-200">D${bDay + 1}: ≈ ${estimateMinutes(day.ex)} min con ${WARMUP} de calentamiento.</p>` : ''}
+          </div>`}
+          ${day.ex.length && !one ? `<p class="text-sm text-gray-200">D${bDay + 1}: ≈ ${estimateMinutes(day.ex)} min con ${WARMUP} de calentamiento.</p>` : ''}
           <div class="grid grid-cols-2 gap-3">
-            ${bLabel(`Nombre de D${bDay + 1}`, `<input type="text" maxlength="24" value="${esc(day.name)}" oninput="draft.days[bDay].name = this.value; saveDraft()" class="${B_INPUT}" />`)}
+            ${bLabel(one ? 'Nombre' : `Nombre de D${bDay + 1}`, `<input type="text" maxlength="24" value="${esc(day.name)}" oninput="draft.days[bDay].name = this.value; saveDraft()" class="${B_INPUT}" />`)}
             ${bLabel('Tipo', bSelect('onchange="draft.days[bDay].type = this.value; saveDraft()"', [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power Aerobic'], ['hyrox', 'Hyrox']], day.type))}
           </div>
           <div class="space-y-2">
@@ -4548,10 +4566,10 @@ video {
               <div class="flex gap-1.5 mt-1.5">
                 <button onclick="editItem(${i})" class="${ACTION} flex-1">Ajustar</button>
                 ${bIcon(`moveItem(${i}, -1)`, `Subir ${esc(e.name)}`, 'M12 19V5M5 12l7-7 7 7', i === 0)}${bIcon(`moveItem(${i}, 1)`, `Bajar ${esc(e.name)}`, 'M12 5v14M5 12l7 7 7-7', i === day.ex.length - 1)}${bIcon(`removeItem(${i})`, `Quitar ${esc(e.name)}`, 'M6 6l12 12M18 6L6 18')}
-              </div></div>`).join('') || `<p class="text-sm text-gray-300 py-2">D${bDay + 1} todavía no tiene ejercicios.</p>`}
+              </div></div>`).join('') || `<p class="text-sm text-gray-300 py-2">${one ? 'Añade lo que hiciste.' : `D${bDay + 1} todavía no tiene ejercicios.`}</p>`}
             <button onclick="openPicker()" class="w-full h-12 rounded-xl bg-white/15 border border-white/30 text-base font-bold text-white">Añadir ejercicios</button>
           </div>
-          ${existing ? (bAsk === 'delete' ? `<div class="bg-card border border-white/30 rounded-2xl p-4 space-y-3"><p class="text-base text-white">Desaparecerá del menú. Los entrenos que ya guardaste seguirán en el calendario.</p><div class="grid grid-cols-2 gap-2"><button onclick="bAsk = ''; renderBuilder()" class="${ACTION}">Conservar</button><button onclick="deleteProgram()" class="${ACTION} text-red-400">Eliminar</button></div></div>` : `<button onclick="bAsk = 'delete'; renderBuilder()" class="${ACTION} w-full text-red-400">Eliminar programación</button>`) : ''}
+          ${one ? (day.ex.length ? `<button onclick="saveFreeDay()" class="${BIG}">Anotar pesos y tiempos</button>` : '') : existing ? (bAsk === 'delete' ? `<div class="bg-card border border-white/30 rounded-2xl p-4 space-y-3"><p class="text-base text-white">Desaparecerá del menú. Los entrenos que ya guardaste seguirán en el calendario.</p><div class="grid grid-cols-2 gap-2"><button onclick="bAsk = ''; renderBuilder()" class="${ACTION}">Conservar</button><button onclick="deleteProgram()" class="${ACTION} text-red-400">Eliminar</button></div></div>` : `<button onclick="bAsk = 'delete'; renderBuilder()" class="${ACTION} w-full text-red-400">Eliminar programación</button>`) : ''}
         </div>`;
     }
     function setDays(step) {
@@ -4577,7 +4595,7 @@ video {
     function pickerHtml() {
       const tabs = ['Todos', ...(appState.library.length ? ['Míos'] : []), 'Hyrox', ...Object.keys(MOVE_GROUPS), 'WOD'];
       if (!tabs.includes(bFilter)) bFilter = 'Todos';
-      return bHead('', `Añadir a D${bDay + 1}`, `<button id="b-done" onclick="bView = 'program'; renderBuilder()" class="${B_MAIN}">Hecho</button>`) + `
+      return bHead('', draft.oneDay ? 'Ejercicios' : `Añadir a D${bDay + 1}`, `<button id="b-done" onclick="bView = 'program'; renderBuilder()" class="${B_MAIN}">Hecho</button>`) + `
         <div class="max-w-2xl mx-auto px-3 py-4 space-y-3" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
           <input type="search" value="${esc(bSearch)}" placeholder="Nombre o músculo: tríceps, espalda…" aria-label="Buscar por nombre o por músculo" oninput="bSearch = this.value; renderPickerList()" class="${B_INPUT}" />
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-3 px-3">${tabs.map(t => `<button onclick="bFilter = '${t}'; renderBuilder()" aria-pressed="${t === bFilter}" class="h-11 px-4 shrink-0 rounded-xl border text-sm font-semibold ${pickClass(t === bFilter)}">${t}</button>`).join('')}</div>
@@ -4875,6 +4893,7 @@ video {
         ${all.length ? `<div class="${CARD}"><h3 class="text-base font-bold text-white">Últimos entrenos</h3><div class="mt-1 divide-y divide-white/10">${all.slice(-3).reverse().map(x => `<button onclick="openDay('${x.date}')" class="w-full min-h-[3.25rem] py-2 text-left flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white truncate">${esc(tagOf(x.item.meso || 'M5', x.item.session))} · ${esc(x.item.title || getMeta(x.item.meso || 'M5', x.item.session).name)}</span><span class="block text-[13px] text-gray-300">${dayText(x.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span></span><span class="shrink-0 text-sm text-gray-200">${x.rows.length ? `${x.rows.length} series` : ''}</span></button>`).join('')}</div></div>` : ''}`;
     }
     function goToSession(meso, week, session) {
+      if (retroBusy()) return;
       currentMeso = meso; currentWeek = week; currentSession = session;
       changeView();
       showTab('workouts');
@@ -5233,13 +5252,19 @@ video {
     function presetMuscles(list) { genList = null; setGen('muscles', list); }
     function startGenerated() {
       const muscles = genPrefs().muscles, label = muscles.length > 3 ? 'Varios grupos' : muscles.join(', ');
+      startLoose(label, ['Hyrox', 'Cardio'].includes(muscles[0]) && muscles.length === 1 ? (muscles[0] === 'Hyrox' ? 'hyrox' : 'conditioning') : 'bodybuilding', genList);
+    }
+    function startLoose(label, type, list) {
+      if (retroBusy()) return;
+      const r = retroOpen();
       if (!isLoose(currentMeso)) appState.back = { meso: currentMeso, week: currentWeek, session: currentSession };
-      const program = { id: LOOSE, name: 'Sesión suelta', weeks: 0, archived: false, at: Date.now(), days: [{ name: label, type: ['Hyrox', 'Cardio'].includes(muscles[0]) && muscles.length === 1 ? (muscles[0] === 'Hyrox' ? 'hyrox' : 'conditioning') : 'bodybuilding', ex: genList.map(cleanDef) }] };
+      const program = { id: LOOSE, name: 'Sesión suelta', weeks: 0, archived: false, at: Date.now(), days: [{ name: label, type, ex: list.map(cleanDef) }] };
       appState.programs = [...appState.programs.filter(p => p.id !== LOOSE), program];
       installPrograms();
       // Cada sesión suelta usa un número nuevo, para no pisar las anteriores en el historial
       const used = [((appState.places || {})[LOOSE] || {}).week || 0, ...appState.completed.filter(c => c.meso === LOOSE).map(c => c.week)];
       currentMeso = LOOSE; currentWeek = Math.max(...used) + 1; currentSession = 'S1';
+      retroBegin(r);
       genList = null;
       closeBuilder();
       changeView();
@@ -5352,7 +5377,7 @@ video {
         if (!st) return [];
         const d = hyDistance(st, def.dist);
         return ((x.parts || [])[0] || []).map(s => {
-          const t = hySeconds(s && s.t), w = STATIONS[st].w ? num(s && s.w) : null;
+          const t = hySeconds(s && s.t), w = STATIONS[st].w ? num(s && s.w) ?? def.kg : null;
           return !s || (!t && !s.ok) ? null : { date: item.date, st, d, w, t, est: hyEstimate(st, d, w, t) };
         }).filter(Boolean);
       });
@@ -5412,8 +5437,9 @@ video {
       if (i < 0) h.sessions.push(clean); else h.sessions[i] = clean;
       h.draft = null;
       if (h.live && h.live.id === clean.id) hyInstall(clean);
+      const day = retroDay;
       closeBuilder();
-      if (start) { startHyrox(clean.id); return; }
+      if (start) { retroDay = day; startHyrox(clean.id); return; }
       installPrograms();
       saveState();
       if (currentMeso === HYX) renderAllWorkouts();
@@ -5432,15 +5458,19 @@ video {
       installPrograms();
     }
     function startHyrox(id) {
+      if (retroBusy()) return;
+      const r = retroOpen();
       const s = appState.hyrox.sessions.find(x => x.id === id), live = appState.hyrox.live;
       const saved = w => appState.completed.some(c => c.meso === HYX && c.week === w);
       // Si la dejaste a medias hoy, sigue en el mismo punto
-      const resume = live && live.id === id && !saved(live.week) && s.ex.some(d => ((appState.logs[getLogKey(HYX, live.week, d.id)] || {}).at || 0) > Date.now() - 12 * 3600000);
+      const resume = !r && live && live.id === id && !saved(live.week) && s.ex.some(d => ((appState.logs[getLogKey(HYX, live.week, d.id)] || {}).at || 0) > Date.now() - 12 * 3600000);
       if (!isLoose(currentMeso)) appState.back = { meso: currentMeso, week: currentWeek, session: currentSession };
       hyInstall(s);
       const used = [live ? live.week : 0, ((appState.places || {})[HYX] || {}).week || 0, ...appState.completed.filter(c => c.meso === HYX).map(c => c.week)];
       currentMeso = HYX; currentWeek = resume ? live.week : Math.max(...used) + 1; currentSession = 'S1';
       appState.hyrox.live = { id, week: currentWeek };
+      retroBegin(r);
+      closeBuilder();
       changeView();
       showTab('workouts');
       if (resume) showToast('Sigues donde lo dejaste');
@@ -5470,7 +5500,7 @@ video {
     function hyLive(ex, saved) {
       const st = stationOf(ex.def, getMeta(currentMeso, currentSession).type);
       if (!st || !hyCat()) return '';
-      const d = hyDistance(st, ex.def.dist), list = saved.map(s => hyEstimate(st, d, num(s && s.w), hySeconds(s && s.t))).filter(Boolean);
+      const d = hyDistance(st, ex.def.dist), list = saved.map(s => hyEstimate(st, d, num(s && s.w) ?? ex.kg, hySeconds(s && s.t))).filter(Boolean);
       if (!list.length) return '';
       const best = list.reduce((a, b) => b.s < a.s ? b : a);
       return `<p class="text-sm text-white bg-purpleAccent/10 border border-purpleAccent/30 rounded-xl px-3 py-2">${best.exact ? 'Marca oficial' : 'En oficial'} (${hySpec(st, STATIONS[st].d, hyKg(st))}): <b>${best.exact ? '' : '≈\u00a0'}${hms(best.s)}</b>${best.weak ? '. Orientativo: está lejos de lo oficial.' : ''}</p>`;
@@ -5529,16 +5559,131 @@ video {
     }
 
     // =========================================================================
+    // ANOTAR UN ENTRENO EN UN DÍA DEL CALENDARIO
+    // appState.retro = { date, at, from, places, back, live, special, place, used, logs }
+    // Guarda cómo estaba todo para volver a tu sesión en curso al terminar o cancelar.
+    // =========================================================================
+    let retroDay = '', dMeso = '', dWeek = 1;
+    const retroText = date => dayText(date, { weekday: 'long', day: 'numeric', month: 'long' });
+    const placeSaved = (meso, week, session) => appState.completed.filter(c => (c.meso || 'M5') === meso && c.week === week && c.session === session);
+    function retroBusy() {
+      if (!appState.retro) return false;
+      closeBuilder();
+      showTab('workouts');
+      showToast('Termina o cancela antes este entreno');
+      return true;
+    }
+    function addToDay(date) {
+      if (retroBusy()) return;
+      const programs = visiblePrograms().filter(m => !isLoose(m)), base = isLoose(currentMeso) ? (appState.back || {}).meso : currentMeso;
+      dMeso = programs.includes(base) ? base : programs[0];
+      dWeek = dMeso === currentMeso ? currentWeek : validPlace(dMeso, (appState.places || {})[dMeso]).week;
+      openGenerator('day');
+      retroDay = date;
+      renderBuilder(true);
+    }
+    function setDayMeso(m) { dMeso = m; dWeek = validPlace(m, (appState.places || {})[m]).week; renderBuilder(); }
+    function dayHtml() {
+      const row = (fn, title, text, off) => `<button onclick="${fn}" ${off ? 'disabled' : ''} class="w-full min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 disabled:opacity-60"><span class="block text-base font-semibold text-white leading-snug">${title}</span><span class="block text-[13px] text-gray-300">${text}</span></button>`;
+      const programs = visiblePrograms().filter(m => !isLoose(m)), max = lastWeek(dMeso), hy = appState.hyrox.sessions;
+      return bHead(bBack('closeBuilder()', 'Cerrar'), 'Añadir entreno', '') + bBody(`
+        <p class="text-base text-white">Se guardará el <b>${retroText(retroDay)}</b>. Elige qué hiciste y luego anota pesos o tiempos.</p>
+        <div class="space-y-2"><h3 class="text-base font-black text-white">De una programación</h3>
+          ${bSelect('aria-label="Programación" onchange="setDayMeso(this.value)"', programs.map(m => [m, PROGRAMS[m].label]), dMeso)}
+          <div class="flex items-center gap-2">${bIcon('dWeek--; renderBuilder()', 'Semana anterior', 'M15 19l-7-7 7-7', dWeek <= 1)}<span class="flex-1 text-center text-base font-bold text-white" aria-live="polite">Semana ${dWeek}</span>${bIcon('dWeek++; renderBuilder()', 'Semana siguiente', 'M9 5l7 7-7 7', dWeek >= max)}</div>
+          ${sessionCodes(dMeso).map(code => {
+            const meta = getMeta(dMeso, code), saved = placeSaved(dMeso, dWeek, code), here = saved.some(c => c.date === retroDay);
+            return row(`startOnDay('${code}')`, `${meta.code} · ${esc(meta.name)}`, here ? 'Ya está guardada en este día' : saved.length ? `Guardada el ${dayText(saved[saved.length - 1].date)}. Se anotará otra vez, en blanco.` : `${getSession(dMeso, dWeek, code).length} ejercicios`, here);
+          }).join('')}</div>
+        <div class="space-y-2"><h3 class="text-base font-black text-white">Hyrox</h3>
+          ${hy.map(s => row(`startHyrox('${s.id}')`, esc(s.name), s.ex.slice(0, 4).map(d => `${STATIONS[d.mv[0]].n} ${esc(d.dist)}`).join(' · ') + (s.ex.length > 4 ? '…' : ''))).join('')}
+          ${row('openHyrox()', 'Crear sesión Hyrox', 'Eliges pruebas, metros y kilos.')}</div>
+        <div class="space-y-2"><h3 class="text-base font-black text-white">Otro entreno</h3>
+          ${row('freeDay()', 'Elegir ejercicios', 'Para lo que no esté en ninguna programación.')}</div>`);
+    }
+    function freeDay() {
+      draft = { id: LOOSE, name: 'Sesión suelta', weeks: 0, archived: false, n: 1, oneDay: true, days: [Object.assign(blankDay(0), { name: 'Entreno libre' })] };
+      bView = 'program'; bDay = 0; bAsk = '';
+      renderBuilder(true);
+    }
+    function saveFreeDay() {
+      const d = draft.days[0];
+      if (!d.ex.length) { showToast('Añade al menos un ejercicio'); return; }
+      draft = null;
+      startLoose(d.name.trim() || 'Entreno libre', d.type, d.ex);
+    }
+    // Copia del estado antes de cambiar de sesión. Devuelve null si no se está anotando otro día
+    function retroOpen() {
+      if (!retroDay) return null;
+      return JSON.parse(JSON.stringify({ date: retroDay, at: Date.now(), from: { meso: currentMeso, week: currentWeek, session: currentSession }, places: appState.places || {}, back: appState.back || null, live: appState.hyrox.live, special: appState.programs.filter(p => isLoose(p.id)) }));
+    }
+    function retroBegin(r) {
+      if (!r) return;
+      const keys = sessionExercises().map(ex => getLogKey(currentMeso, currentWeek, ex.id));
+      r.place = { meso: currentMeso, week: currentWeek, session: currentSession };
+      r.used = placeSaved(currentMeso, currentWeek, currentSession).length > 0;
+      r.logs = Object.fromEntries(keys.map(k => [k, appState.logs[k] ? JSON.parse(JSON.stringify(appState.logs[k])) : null]));
+      // Si esa sesión ya se guardó otro día, se empieza en blanco y al terminar vuelven sus datos
+      if (r.used) keys.forEach(k => { delete appState.logs[k]; });
+      appState.retro = r;
+      retroDate();
+    }
+    function startOnDay(code) {
+      if (retroBusy()) return;
+      const r = retroOpen();
+      currentMeso = dMeso; currentWeek = dWeek; currentSession = code;
+      retroBegin(r);
+      closeBuilder();
+      changeView();
+      showTab('workouts');
+    }
+    function retroDate() {
+      document.getElementById('complete-date-input').value = appState.retro ? appState.retro.date : localDate();
+      dateEdited = !!appState.retro;
+    }
+    function retroEnd(saved) {
+      const r = appState.retro;
+      if (!r) return;
+      stopRest();
+      if (!saved || r.used) Object.entries(r.logs).forEach(([k, log]) => { if (log) appState.logs[k] = log; else delete appState.logs[k]; });
+      delete appState.retro;
+      // Las sesiones sueltas y de Hyrox conservan su numeración para no repetir semana
+      const places = appState.places || {};
+      appState.places = Object.assign({}, r.places, ...[LOOSE, HYX].filter(m => places[m]).map(m => ({ [m]: places[m] })));
+      appState.back = r.back;
+      appState.hyrox.live = r.live;
+      const kept = appState.programs.filter(p => !isLoose(p.id) || (!r.special.some(s => s.id === p.id) && appState.completed.some(c => c.meso === p.id)));
+      appState.programs = [...kept, ...r.special];
+      Object.keys(PROGRAMS).filter(m => isLoose(m) && !appState.programs.some(p => p.id === m)).forEach(m => { delete PROGRAMS[m]; });
+      installPrograms();
+      const ok = PROGRAMS[r.from.meso] && !PROGRAMS[r.from.meso].archived, meso = ok ? r.from.meso : 'M5';
+      currentMeso = meso;
+      ({ week: currentWeek, session: currentSession } = validPlace(meso, ok ? r.from : {}));
+      retroDate();
+      changeView();
+      openDay(r.date);
+      showToast(saved ? `Guardado el ${dayText(r.date)}` : 'No se ha guardado nada');
+    }
+    function renderRetro() {
+      const r = appState.retro;
+      document.getElementById('retro-bar').innerHTML = r ? `<div class="bg-card border border-cyanAccent/60 rounded-2xl p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] text-gray-300">Anotando otro día</p><p class="text-base font-bold text-white">${retroText(r.date)}</p></div><button onclick="retroEnd(false)" class="${ACTION} shrink-0">Cancelar</button></div>` : '';
+      document.getElementById('retro-bar').classList.toggle('hidden', !r);
+      document.getElementById('plan-box').classList.toggle('hidden', !!r);
+      document.getElementById('complete-date-input').classList.toggle('hidden', !!r);
+      document.querySelector('#mark-complete-btn span').textContent = r ? `Guardar el ${dayText(r.date)}` : 'Guardar entreno';
+    }
+
+    // =========================================================================
     // INIT
     // =========================================================================
-    document.getElementById('complete-date-input').value = localDate();
+    retroDate();
     // Sesiones guardadas con la versión anterior: se fijan sus pesos para que no cambien al anotar otros nuevos
     appState.completed.forEach(c => { if (!c.data) c.data = snapshotSession(c.meso || 'M5', c.week, c.session); });
     saveState();
     renderAllWorkouts();
     applyTheme(document.documentElement.classList.contains('dark'));
     // Si estabas a mitad de un entreno, vuelve directo a él
-    showTab(sessionExercises().some(ex => (logOf(ex).at || 0) > Date.now() - 3 * 3600000) && !appState.completed.some(c => c.date === localDate() && c.session === currentSession && c.week === currentWeek && (c.meso || 'M5') === currentMeso) ? 'workouts' : 'home');
+    showTab(appState.retro || sessionExercises().some(ex => (logOf(ex).at || 0) > Date.now() - 3 * 3600000) && !appState.completed.some(c => c.date === localDate() && c.session === currentSession && c.week === currentWeek && (c.meso || 'M5') === currentMeso) ? 'workouts' : 'home');
     document.addEventListener('pointerdown', () => { touched = true; }, { once: true });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
