@@ -975,6 +975,10 @@ video {
   flex: 1 1 0%;
 }
 
+.flex-auto {
+  flex: 1 1 auto;
+}
+
 .shrink-0 {
   flex-shrink: 0;
 }
@@ -1257,6 +1261,11 @@ video {
   border-style: dashed;
 }
 
+.border-cyanAccent {
+  --tw-border-opacity: 1;
+  border-color: rgb(var(--c-cyan) / var(--tw-border-opacity, 1));
+}
+
 .border-cyanAccent\/30 {
   border-color: rgb(var(--c-cyan) / 0.3);
 }
@@ -1280,6 +1289,14 @@ video {
 
 .border-orangeAccent\/30 {
   border-color: rgb(var(--c-orange) / 0.3);
+}
+
+.border-purpleAccent\/30 {
+  border-color: rgb(var(--c-purple) / 0.3);
+}
+
+.border-purpleAccent\/60 {
+  border-color: rgb(var(--c-purple) / 0.6);
 }
 
 .border-white\/10 {
@@ -1370,6 +1387,19 @@ video {
 
 .bg-orangeAccent\/15 {
   background-color: rgb(var(--c-orange) / 0.15);
+}
+
+.bg-purpleAccent {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--c-purple) / var(--tw-bg-opacity, 1));
+}
+
+.bg-purpleAccent\/10 {
+  background-color: rgb(var(--c-purple) / 0.1);
+}
+
+.bg-purpleAccent\/20 {
+  background-color: rgb(var(--c-purple) / 0.2);
 }
 
 .bg-raised {
@@ -1511,6 +1541,10 @@ video {
   padding-bottom: 0.875rem;
 }
 
+.pb-4 {
+  padding-bottom: 1rem;
+}
+
 .pb-44 {
   padding-bottom: 11rem;
 }
@@ -1563,6 +1597,11 @@ video {
 .text-3xl {
   font-size: 1.875rem;
   line-height: 2.25rem;
+}
+
+.text-4xl {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
 }
 
 .text-\[11px\] {
@@ -1699,6 +1738,11 @@ video {
   color: rgb(var(--c-orange) / var(--tw-text-opacity, 1));
 }
 
+.text-purpleAccent {
+  --tw-text-opacity: 1;
+  color: rgb(var(--c-purple) / var(--tw-text-opacity, 1));
+}
+
 .text-red-400 {
   --tw-text-opacity: 1;
   color: rgb(var(--c-danger) / var(--tw-text-opacity, 1));
@@ -1794,6 +1838,10 @@ video {
 .placeholder\:text-gray-400::placeholder {
   --tw-text-opacity: 1;
   color: rgb(var(--c-muted) / var(--tw-text-opacity, 1));
+}
+
+.first\:pt-0:first-child {
+  padding-top: 0px;
 }
 
 .hover\:border-limeAccent\/50:hover {
@@ -2036,6 +2084,9 @@ video {
       </div>
     </section>
 
+    <!-- ==================== HYROX ==================== -->
+    <section id="tab-hyrox" class="hidden fade-in space-y-3 max-w-2xl mx-auto"></section>
+
     <!-- ==================== TAB 2: CALENDARIO ==================== -->
     <section id="tab-calendar" class="hidden fade-in space-y-5">
       <div class="bg-card border border-white/10 rounded-2xl p-4 sm:p-6">
@@ -2066,6 +2117,7 @@ video {
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-limeAccent"></span>Fuerza</span>
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyanAccent"></span>Conditioning y Endurance</span>
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orangeAccent"></span>Power Aerobic</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purpleAccent"></span>Hyrox</span>
         </div>
       </div>
 
@@ -2107,7 +2159,7 @@ video {
       <!-- Distribution Chart -->
       <div class="bg-card border border-white/10 rounded-2xl p-4 sm:p-5">
         <h3 class="text-sm sm:text-base font-bold text-white mb-1">Tipos de sesión</h3>
-        <p class="text-[13px] text-gray-400 mb-4">Balance entre fuerza, resistencia y Power Aerobic.</p>
+        <p class="text-[13px] text-gray-400 mb-4">Balance entre fuerza, resistencia, Power Aerobic y Hyrox.</p>
         <div class="relative w-full h-[220px]">
           <canvas id="type-chart"></canvas>
         </div>
@@ -2145,24 +2197,28 @@ video {
 
   <!-- Menú inferior -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-card border-t border-white/10" style="padding-bottom:env(safe-area-inset-bottom)" aria-label="Secciones">
-    <div class="grid max-w-md mx-auto gap-0.5 p-1.5" style="grid-template-columns:1fr 1fr 1.25fr 1.35fr 1fr">
-      <button data-tab="home" class="tab-btn min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
+    <div class="flex max-w-md mx-auto gap-0.5 p-1.5">
+      <button data-tab="home" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8M5 9.500V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.500"/></svg>
         <span>Inicio</span>
       </button>
-      <button data-tab="workouts" class="tab-btn min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
+      <button data-tab="workouts" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12h2M20 12h2M8 12h8M4 9v6M7 6v12M17 6v12M20 9v6"/></svg>
         <span>Entreno</span>
       </button>
-      <button data-tab="calendar" class="tab-btn min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
+      <button data-tab="hyrox" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
+        <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.500"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14V9.500M9.500 2.500h5M12 2.500v4M18.500 6.500l1.200 1.200"/></svg>
+        <span>Hyrox</span>
+      </button>
+      <button data-tab="calendar" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span>Calendario</span>
       </button>
-      <button data-tab="stats" class="tab-btn min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
+      <button data-tab="stats" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M8 17v-5M13 17V7M18 17v-8"/></svg>
         <span>Estadísticas</span>
       </button>
-      <button data-tab="body" class="tab-btn min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
+      <button data-tab="body" class="tab-btn flex-auto min-w-0 h-14 rounded-xl text-[11px] min-[380px]:text-[12px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 text-gray-400">
         <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 10.500c4 1 10 1 14 0M9.500 11v4l-1 6M14.500 11v4l1 6M9.500 15h5"/></svg>
         <span>Cuerpo</span>
       </button>
@@ -2247,6 +2303,7 @@ video {
       S2: { code: 'S2', name: 'Conditioning + Core', type: 'conditioning', color: '#22d3ee', badgeClass: 'bg-cyanAccent/15 text-cyanAccent border-cyanAccent/30', dotClass: 'bg-cyanAccent', desc: 'Acondicionamiento metabólico de alta intensidad y bloque de core.' },
       S3: { code: 'S3', name: 'Full Bodybuilding', type: 'bodybuilding', color: '#a3e635', badgeClass: 'bg-limeAccent/15 text-limeAccent border-limeAccent/30', dotClass: 'bg-limeAccent', desc: 'Hipertrofia con superseries, megaseries y volumen analítico.' },
       S4: { code: 'S4', name: 'Power Aerobic', type: 'power', color: '#fb923c', badgeClass: 'bg-orangeAccent/15 text-orangeAccent border-orangeAccent/30', dotClass: 'bg-orangeAccent', desc: 'Potencia aeróbica, intervalos de ergómetro/carrera y capacidad de trabajo.' },
+      HX: { code: 'HX', name: 'Hyrox', type: 'hyrox', color: '#c084fc', badgeClass: 'bg-purpleAccent/10 text-purpleAccent border-purpleAccent/30', dotClass: 'bg-purpleAccent', desc: 'Preparación Hyrox.' },
       S5: { code: 'S5', name: 'Full Bodybuilding', type: 'bodybuilding', color: '#a3e635', badgeClass: 'bg-limeAccent/15 text-limeAccent border-limeAccent/30', dotClass: 'bg-limeAccent', desc: 'Fuerza en peso muerto + hipertrofia de espalda, hombro y brazos.' }
     };
 
@@ -2692,14 +2749,17 @@ video {
     const sessionCodes = meso => PROGRAMS[meso].days ? Object.keys(PROGRAMS[meso].days) : ['S1', 'S2', 'S3', 'S4', 'S5'];
     const lastWeek = meso => PROGRAMS[meso].max || (PROGRAMS[meso].open ? 99 : 4);
     const getSession = (meso, week, session) => (PROGRAMS[meso].weeks[week] || PROGRAMS[meso].weeks[1])[session] || [];
+    const HYX = 'Phyrox'; // programa especial con la sesión Hyrox en marcha
+    const isLoose = meso => meso === 'Psuelta' || meso === HYX;
+    const TYPE_META = { conditioning: 'S2', power: 'S4', hyrox: 'HX' };
     function getMeta(meso, session) {
       const day = PROGRAMS[meso].days && PROGRAMS[meso].days[session];
-      if (day) return Object.assign({}, SESSION_META[{ conditioning: 'S2', power: 'S4' }[day.type] || 'S1'], day);
+      if (day) return Object.assign({}, SESSION_META[TYPE_META[day.type] || 'S1'], day);
       // Un día que ya no está en una programación propia, pero sigue en el historial
       return PROGRAMS[meso].days ? Object.assign({}, SESSION_META.S1, { code: `D${session.slice(1)}`, name: `Día ${session.slice(1)}` }) : SESSION_META[session];
     }
     const shortName = meso => PROGRAMS[meso].days ? PROGRAMS[meso].label : meso;
-    const tagOf = (meso, session) => meso === 'Psuelta' ? 'Suelta' : `${shortName(meso)} · ${getMeta(meso, session).code}`; // texto sin escapar
+    const tagOf = (meso, session) => meso === 'Psuelta' ? 'Suelta' : meso === HYX ? 'Hyrox' : `${shortName(meso)} · ${getMeta(meso, session).code}`; // texto sin escapar
     const hasSets = ex => ex.mode === 'bodybuilding' || !!ex.laps;
 
     // =========================================================================
@@ -2725,7 +2785,7 @@ video {
     }
 
     function advance({ meso, week, session }) {
-      if (meso === 'Psuelta') { // al terminarla, se vuelve al programa en el que estabas
+      if (isLoose(meso)) { // al terminarla, se vuelve al programa en el que estabas
         const b = appState.back;
         return b && PROGRAMS[b.meso] && !PROGRAMS[b.meso].archived ? { meso: b.meso, ...validPlace(b.meso, b) } : { meso: 'M5', ...validPlace('M5', (appState.places || {}).M5) };
       }
@@ -2796,6 +2856,9 @@ video {
         const mine = bodyLog().find(x => x.date === b.date);
         if (!mine || b.at > mine.at) appState.body = [...bodyLog().filter(x => x.date !== b.date), b];
       });
+      const other = cleanHyrox(data.hyrox), mineHy = appState.hyrox;
+      mineHy.cat = mineHy.cat || other.cat;
+      other.sessions.forEach(s => { const i = mineHy.sessions.findIndex(x => x.id === s.id); if (i < 0) mineHy.sessions.push(s); else if (s.at > mineHy.sessions[i].at) mineHy.sessions[i] = s; });
       installPrograms();
       Object.entries(data.logs).forEach(([key, log]) => {
         if (!/^((M4|M5|HY)_W\d+_S[1-6]_[A-I]|P[a-z0-9]+_W\d+_x[a-z0-9]+)$/.test(key) || !log || typeof log !== 'object') return;
@@ -2805,7 +2868,7 @@ video {
       data.completed.forEach(c => {
         const meso = c && (c.meso || 'M5');
         if (!c || !PROGRAMS[meso] || !codes(c.session) || (!PROGRAMS[meso].custom && !sessionCodes(meso).includes(c.session)) || !/^\d{4}-\d\d-\d\d$/.test(c.date) || typeof c.ts !== 'number' || !Number.isInteger(c.week)) return;
-        const clean = Object.assign({}, c, { type: getMeta(meso, c.session).type });
+        const clean = Object.assign({}, c, { type: PROGRAMS[meso].custom && SHORT_NAME[c.type] ? c.type : getMeta(meso, c.session).type });
         const i = appState.completed.findIndex(x => x.ts === c.ts);
         if (i < 0) appState.completed.push(clean);
         else if ((c.at || 0) > (appState.completed[i].at || 0)) appState.completed[i] = clean;
@@ -2879,7 +2942,7 @@ video {
     const setText = s => {
       if (s && s.t) return esc(s.t) + (num(s.w) === null ? '' : ` · ${num(s.w).toLocaleString('es-ES')} kg`);
       const w = num(s && s.w), r = num(s && s.r);
-      if (w === null && r === null) return '—';
+      if (w === null && r === null) return s && s.ok ? 'hecho' : '—';
       if (w === null) return `${r} reps`;
       return `${w.toLocaleString('es-ES')} kg${r === null ? '' : ` × ${r}`}`;
     };
@@ -2913,6 +2976,11 @@ video {
         '<button onclick="openBuilder()" class="h-11 rounded-xl text-sm font-bold border border-dashed border-white/40 text-white">+ Nueva</button>';
       const step = (d, label, path, off) => `<button onclick="selectWeek(${currentWeek + d})" aria-label="${label}" ${off ? 'disabled' : ''} class="w-14 h-11 rounded-xl border bg-bg border-white/10 text-gray-200 flex items-center justify-center disabled:opacity-30"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
       const max = lastWeek(currentMeso);
+      if (currentMeso === HYX) {
+        const live = appState.hyrox.live, known = live && appState.hyrox.sessions.some(s => s.id === live.id);
+        document.getElementById('week-selector').innerHTML = `<button onclick="showTab('hyrox')" class="${ACTION} flex-1">Mis sesiones</button>${known ? `<button onclick="openHyrox('${live.id}')" class="${ACTION} flex-1">Editar</button>` : ''}`;
+        return;
+      }
       if (currentMeso === LOOSE) {
         document.getElementById('week-selector').innerHTML = `<button onclick="openGenerator('genSession')" class="${ACTION} flex-1">Generar otra</button><button onclick="openBuilder('${LOOSE}')" class="${ACTION} flex-1">Editar</button>`;
         return;
@@ -2923,7 +2991,7 @@ video {
         (PROGRAMS[currentMeso].custom ? `<button onclick="openBuilder('${currentMeso}')" class="h-11 px-3 rounded-xl border bg-bg border-white/10 text-sm font-semibold text-gray-200">Editar</button>` : '');
     }
 
-    const SHORT_NAME = { bodybuilding: 'Fuerza', conditioning: 'Cond.', power: 'Power' };
+    const SHORT_NAME = { bodybuilding: 'Fuerza', conditioning: 'Cond.', power: 'Power', hyrox: 'Hyrox' };
     function renderSessionSelector() {
       const hybrid = !!PROGRAMS[currentMeso].days;
       const box = document.getElementById('session-selector');
@@ -2957,6 +3025,10 @@ video {
     // Mismo ejercicio la semana anterior
     function previousParts(ex) {
       if (currentWeek === 1) return null;
+      if (currentMeso === HYX) { // la última vez que hiciste ese mismo bloque
+        for (let w = currentWeek - 1; w > 0; w--) { const log = appState.logs[getLogKey(HYX, w, ex.id)]; if (log && getParts(log).length) return { plan: getSetPlan(ex), parts: getParts(log) }; }
+        return null;
+      }
       const old = getSession(currentMeso, currentWeek - 1, currentSession).find(e => e.id === ex.id && e.name === ex.name);
       if (!old) return null;
       return { plan: getSetPlan(old), parts: getParts(appState.logs[getLogKey(currentMeso, currentWeek - 1, ex.id)]) };
@@ -3032,11 +3104,11 @@ video {
           const s = saved[i] || {}, before = ((prev && prev.parts[0]) || [])[i];
           const rest = l.rest === 'same' ? 'desc. 1:1' : `desc. ${clock(l.rest)}`;
           return `<span class="text-base font-black text-white leading-tight">${esc(l.d)}<br><span class="text-[13px] font-normal text-gray-300">${i < ex.laps.length - 1 && l.rest !== 0 ? rest : ''}</span></span>
-            ${ex.load ? `<input type="number" inputmode="decimal" step="any" min="0" data-lap-kg="${i}" value="${esc(s.w)}" placeholder="${esc((saved[i - 1] && saved[i - 1].w) || (before && before.w) || '')}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, peso en kg" oninput="updateSet('${key}', 0, ${i}, 'w', this.value)" class="${FIELD} px-2.5" />` : ''}
-            <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before && before.t ? `Sem ${currentWeek - 1}: ${esc(before.t)}` : ex.load ? '2:45' : '138 = 1:38'}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value)" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value)" class="${FIELD} px-3" />
+            ${ex.load ? `<input type="number" inputmode="decimal" step="any" min="0" data-lap-kg="${i}" value="${esc(s.w)}" placeholder="${esc((saved[i - 1] && saved[i - 1].w) || ex.kg || (before && before.w) || '')}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, peso en kg" oninput="updateSet('${key}', 0, ${i}, 'w', this.value)" class="${FIELD} px-2.5" />` : ''}
+            <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before && before.t ? `${currentMeso === HYX ? 'Antes' : `Sem ${currentWeek - 1}`}: ${esc(before.t)}` : ex.load ? '2:45' : '138 = 1:38'}" aria-label="Intervalo ${i + 1}, ${esc(l.d)}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value)" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value)" class="${FIELD} px-3" />
             <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar intervalo ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
         }).join('')}
-      </div>
+      </div>${hyLive(ex, saved)}
       <label class="block text-[13px] text-gray-300">Notas<input type="text" placeholder="Sensaciones, ritmo…" value="${esc(logOf(ex).notes)}" oninput="updateLog('${key}', 'notes', this.value)" class="${FIELD} px-3 mt-1" /></label>`;
     }
     function confirmLap(idx, i) {
@@ -3280,7 +3352,9 @@ video {
     function snapshotSession(meso, week, session) {
       return getSession(meso, week, session).map(ex => {
         const log = appState.logs[getLogKey(meso, week, ex.id)] || {};
-        return { id: ex.id, parts: JSON.parse(JSON.stringify(getParts(log))), time: log.time || '', score: log.score || '', notes: log.notes || '', ...(ex.def ? { ex: Object.assign({ letter: ex.letter }, ex.def) } : {}) };
+        const parts = JSON.parse(JSON.stringify(getParts(log)));
+        if (log.done && ex.def && stationOf(ex.def, getMeta(meso, session).type)) parts[0] = ex.laps.map((_, i) => { const s = (parts[0] || [])[i] || {}; return s.t || s.ok ? s : Object.assign({}, s, { ok: true, w: num(s.w) === null ? ex.kg ?? '' : s.w }); });
+        return { id: ex.id, parts, time: log.time || '', score: log.score || '', notes: log.notes || '', ...(ex.def ? { ex: Object.assign({ letter: ex.letter }, ex.def) } : {}) };
       });
     }
     // Si corriges un dato el mismo día en que marcaste la sesión, el historial también se actualiza
@@ -3301,6 +3375,7 @@ video {
     document.getElementById('mark-complete-btn').addEventListener('click', () => {
       const dateInput = document.getElementById('complete-date-input').value;
       const dateStr = (dateEdited && dateInput) || localDate();
+      if (currentMeso === HYX && !snapshotSession(HYX, currentWeek, currentSession).some(d => d.parts.flat().some(s => s && (s.t || s.ok)))) { showToast('Marca lo que hayas hecho o anota un tiempo'); return; }
       const meta = getMeta(currentMeso, currentSession);
       const data = snapshotSession(currentMeso, currentWeek, currentSession);
       const existing = appState.completed.find(c => c.date === dateStr && c.meso === currentMeso && c.week === currentWeek && c.session === currentSession);
@@ -3323,7 +3398,7 @@ video {
       });
       saveState();
       renderSessionSelector();
-      showToast(currentMeso === LOOSE ? 'Sesión suelta guardada' : `${tagOf(currentMeso, currentSession)} (Sem ${currentWeek}) guardado`);
+      showToast(currentMeso === HYX ? 'Hyrox guardado en el calendario' : currentMeso === LOOSE ? 'Sesión suelta guardada' : `${tagOf(currentMeso, currentSession)} (Sem ${currentWeek}) guardado`);
     });
 
     // =========================================================================
@@ -4003,16 +4078,19 @@ video {
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const dayWorkouts = appState.completed.filter(c => c.date === dateStr);
-        const isToday = dateStr === todayStr;
+        const isToday = dateStr === todayStr, hyroxDay = dayWorkouts.some(isHyroxItem);
 
         const tags = dayWorkouts.slice(0, 3).map(w => {
-          const dotColor = w.type === 'bodybuilding' ? 'bg-limeAccent' : w.type === 'conditioning' ? 'bg-cyanAccent' : 'bg-orangeAccent';
-          return `<span class="inline-flex items-center gap-0.5 text-[9px] font-bold text-gray-200"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span><span class="hidden sm:inline">${esc(shortName(w.meso || 'M5'))}</span></span>`;
+          const hyrox = isHyroxItem(w), dotColor = hyrox ? 'bg-purpleAccent' : w.type === 'bodybuilding' ? 'bg-limeAccent' : w.type === 'conditioning' ? 'bg-cyanAccent' : 'bg-orangeAccent';
+          const extra = !hyrox && itemMarks(w).length ? '<span class="w-1.5 h-1.5 rounded-full bg-purpleAccent"></span>' : '';
+          return `<span class="inline-flex items-center gap-0.5 text-[9px] font-bold text-gray-200"><span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>${extra}<span class="hidden sm:inline">${esc(shortName(w.meso || 'M5'))}</span></span>`;
         }).join('');
 
         cells += `
           <button onclick="showDayDetail('${dateStr}')" class="h-14 sm:h-20 rounded-xl p-1.5 sm:p-2 border text-left flex flex-col justify-between transition-all ${
-            isToday
+            hyroxDay
+              ? `bg-purpleAccent/20 ${isToday ? 'border-cyanAccent' : 'border-purpleAccent/60'}`
+              : isToday
               ? 'bg-cyanAccent/10 border-cyanAccent/60'
               : dayWorkouts.length > 0
                 ? 'bg-bg border-white/20 hover:border-limeAccent/60'
@@ -4060,7 +4138,7 @@ video {
         <h3 class="text-sm font-bold text-white mb-3">${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
         <div class="space-y-2">
           ${items.map(item => {
-            const meta = getMeta(item.meso || 'M5', item.session);
+            const meta = Object.assign({}, getMeta(item.meso || 'M5', item.session), { badgeClass: SESSION_META[isHyroxItem(item) ? 'HX' : TYPE_META[item.type] || 'S1'].badgeClass });
             return `
               <div class="bg-bg border border-white/10 rounded-xl p-3">
                 <div class="flex items-center justify-between gap-3">
@@ -4068,7 +4146,7 @@ video {
                   <span class="text-[13px] font-bold uppercase px-2 py-0.5 rounded-md border ${meta.badgeClass}">${esc(tagOf(item.meso || 'M5', item.session))}</span>
                   <div>
                     <div class="text-sm font-bold text-white">${esc(item.title || meta.name)}</div>
-                    <div class="text-[13px] text-gray-400">${item.meso === LOOSE ? 'Sesión suelta' : `Semana ${item.week}`}</div>
+                    <div class="text-[13px] text-gray-400">${item.meso === LOOSE ? 'Sesión suelta' : item.meso === HYX ? 'Preparación' : `Semana ${item.week}`}</div>
                   </div>
                 </div>
                 <button onclick="deleteCompleted(${item.ts})" class="h-11 px-2 text-sm text-gray-300 hover:text-red-400 font-semibold transition">Eliminar</button>
@@ -4105,7 +4183,7 @@ video {
     // STATISTICS & CHARTS
     // =========================================================================
     function populateMesoFilter() {
-      document.getElementById('stats-meso-filter').innerHTML = visiblePrograms().filter(m => m !== LOOSE).map(m => `<option value="${m}">${esc(PROGRAMS[m].label)}</option>`).join('');
+      document.getElementById('stats-meso-filter').innerHTML = visiblePrograms().filter(m => !isLoose(m)).map(m => `<option value="${m}">${esc(PROGRAMS[m].label)}</option>`).join('');
     }
     function populateSessionFilter() {
       const meso = document.getElementById('stats-meso-filter').value, select = document.getElementById('stats-session-filter'), old = select.value;
@@ -4193,10 +4271,11 @@ video {
       if (dataPoints.some(v => v !== null)) drawChart('progression-chart', 'line', labels, dataPoints, { color: typeTone(meta.type), unit: isBB ? 'kg' : 'min', zero: !isBB, label: mesoName });
 
       const bbCount = appState.completed.filter(c => c.type === 'bodybuilding').length;
-      const condCount = appState.completed.filter(c => c.type === 'conditioning').length;
       const powCount = appState.completed.filter(c => c.type === 'power').length;
 
-      drawChart('type-chart', 'bar', ['Fuerza', 'Resistencia', 'Power'], [bbCount, condCount, powCount], { colors: ['lime', 'cyan', 'orange'], zero: true, whole: true, unit: 'sesiones' });
+      const hyCount = appState.completed.filter(isHyroxItem).length;
+
+      drawChart('type-chart', 'bar', ['Fuerza', 'Resistencia', 'Power', 'Hyrox'], [bbCount, appState.completed.filter(c => c.type === 'conditioning' && !isHyroxItem(c)).length, powCount, hyCount], { colors: ['lime', 'cyan', 'orange', 'purple'], zero: true, whole: true, unit: 'sesiones' });
     }
 
     document.getElementById('stats-meso-filter').addEventListener('change', () => {
@@ -4232,7 +4311,7 @@ video {
         parts: Array.isArray(d.parts) && d.parts.length > 1 ? d.parts.slice(0, 4).map(p => text(p, 60)) : null,
         dist: text(d.dist, 20) || '400 m', lapRest: d.lapRest === 'same' ? 'same' : int(d.lapRest, 0, 900, 60),
         text: text(d.text, 300), mv: (Array.isArray(d.mv) ? d.mv : []).filter(m => typeof m === 'string' && /^[a-zA-Z0-9]+$/.test(m)).slice(0, 8),
-        mus: MUSCLE_LIST.includes(d.mus) ? d.mus : '', load: !!d.load, note: text(d.note, 200), yt: /^https:\/\/[^\s"'<>]+$/.test(d.yt || '') ? d.yt.slice(0, 300) : '', info: text(d.info, 500)
+        mus: MUSCLE_LIST.includes(d.mus) ? d.mus : '', load: !!d.load, kg: parseFloat(d.kg) > 0 ? Math.min(999, parseFloat(d.kg)) : null, note: text(d.note, 200), yt: /^https:\/\/[^\s"'<>]+$/.test(d.yt || '') ? d.yt.slice(0, 300) : '', info: text(d.info, 500)
       };
     }
     function cleanProgram(p) {
@@ -4240,7 +4319,7 @@ video {
       return {
         id: p.id, name: String(p.name || 'Mi programación').trim().slice(0, 40), weeks: Math.min(52, Math.max(0, parseInt(p.weeks, 10) || 0)), archived: !!p.archived, at: +p.at || 0,
         days: p.days.slice(0, MAX_DAYS).map((d, i) => ({
-          name: String((d && d.name) || `Día ${i + 1}`).trim().slice(0, 24), type: d && ['bodybuilding', 'conditioning', 'power'].includes(d.type) ? d.type : 'bodybuilding',
+          name: String((d && d.name) || `Día ${i + 1}`).trim().slice(0, 24), type: d && ['bodybuilding', 'conditioning', 'power', 'hyrox'].includes(d.type) ? d.type : 'bodybuilding',
           ex: (d && Array.isArray(d.ex) ? d.ex : []).slice(0, 40).map(cleanDef)
         }))
       };
@@ -4258,7 +4337,7 @@ video {
     function toExercise(d, letter) {
       const ex = { id: d.id, letter, name: d.name, rx: defSummary(d), info: d.info, mv: d.mv, yt: d.yt, def: d, noteKey: d.kind === 'laps' ? 'LAP' : d.kind === 'wod' ? 'TC' : d.drops ? 'DS' : 'RIR' };
       if (d.kind === 'wod') return Object.assign(ex, { mode: 'conditioning' });
-      if (d.kind === 'laps') return Object.assign(ex, { mode: 'conditioning', laps: Array.from({ length: d.sets }, () => ({ d: d.dist, rest: d.lapRest })), load: d.load });
+      if (d.kind === 'laps') return Object.assign(ex, { mode: 'conditioning', laps: Array.from({ length: d.sets }, () => ({ d: d.dist, rest: d.lapRest })), load: d.load, kg: d.kg });
       const rows = Array.from({ length: d.sets }, (_, i) => ({ label: `${i + 1}`, target: d.reps, tag: d.rir === null ? '' : `RIR ${d.rir}` }));
       const drops = Array.from({ length: d.drops }, (_, i) => ({ label: `DS${i + 1}`, target: '' }));
       const plan = d.parts ? d.parts.map((name, i) => ({ name, rows: i ? rows : [...rows, ...drops] })) : [{ name: '', rows: [...rows, ...drops] }];
@@ -4268,13 +4347,14 @@ video {
     function installPrograms() {
       appState.programs = (Array.isArray(appState.programs) ? appState.programs : []).map(cleanProgram).filter(Boolean);
       appState.library = (Array.isArray(appState.library) ? appState.library : []).map(cleanDef);
+      appState.hyrox = cleanHyrox(appState.hyrox);
       appState.programs.forEach(p => {
         const days = {}, sessions = {};
         p.days.forEach((d, i) => {
           days[`S${i + 1}`] = { code: `D${i + 1}`, name: d.name, type: d.type };
           sessions[`S${i + 1}`] = d.ex.map((e, k) => toExercise(e, letterOf(k)));
         });
-        PROGRAMS[p.id] = { label: p.name, open: true, custom: true, archived: p.archived, max: p.id === 'Psuelta' ? 99999 : p.weeks || 99, days, weeks: { 1: sessions } };
+        PROGRAMS[p.id] = { label: p.name, open: true, custom: true, archived: p.archived, max: isLoose(p.id) ? 99999 : p.weeks || 99, days, weeks: { 1: sessions } };
       });
     }
     const visiblePrograms = () => ['M4', 'M5', 'HY', ...appState.programs.filter(p => !p.archived).map(p => p.id)];
@@ -4430,7 +4510,7 @@ video {
 
     function renderBuilder(top) {
       stopPreview();
-      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
+      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
       if (bView === 'picker') renderPickerList();
       if (bView === 'exercise') startPreview();
       if (top) builderEl.scrollTop = 0;
@@ -4460,7 +4540,7 @@ video {
           ${day.ex.length ? `<p class="text-sm text-gray-200">D${bDay + 1}: ≈ ${estimateMinutes(day.ex)} min con ${WARMUP} de calentamiento.</p>` : ''}
           <div class="grid grid-cols-2 gap-3">
             ${bLabel(`Nombre de D${bDay + 1}`, `<input type="text" maxlength="24" value="${esc(day.name)}" oninput="draft.days[bDay].name = this.value; saveDraft()" class="${B_INPUT}" />`)}
-            ${bLabel('Tipo', bSelect('onchange="draft.days[bDay].type = this.value; saveDraft()"', [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power Aerobic']], day.type))}
+            ${bLabel('Tipo', bSelect('onchange="draft.days[bDay].type = this.value; saveDraft()"', [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power Aerobic'], ['hyrox', 'Hyrox']], day.type))}
           </div>
           <div class="space-y-2">
             ${day.ex.map((e, i) => `<div class="bg-card border border-white/10 rounded-2xl p-2">
@@ -4735,7 +4815,7 @@ video {
 
     // ---------- Colores y gráficas según el tema ----------
     const tone = (name, alpha = 1) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue(`--c-${name}`).trim()} / ${alpha})`;
-    const typeTone = type => ({ conditioning: 'cyan', power: 'orange' }[type] || 'lime');
+    const typeTone = type => ({ conditioning: 'cyan', power: 'orange', hyrox: 'purple' }[type] || 'lime');
     const charts = {};
     function drawChart(id, type, labels, data, options = {}) {
       if (charts[id]) charts[id].destroy();
@@ -4746,10 +4826,10 @@ video {
           type === 'line' ? { borderWidth: 3, pointRadius: 5, pointBackgroundColor: tone(color), pointBorderColor: tone('card'), pointBorderWidth: 2, tension: 0.25, fill: true, spanGaps: true } : { borderRadius: 6, maxBarThickness: 48 })] },
         options: {
           responsive: true, maintainAspectRatio: false, animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 300 },
-          plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: c => c.parsed.y === null ? '' : `${fmt(c.parsed.y, 2)} ${options.unit || ''}`.trim() } } },
+          plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: c => c.parsed.y === null ? '' : options.format ? options.format(c.parsed.y) : `${fmt(c.parsed.y, 2)} ${options.unit || ''}`.trim() } } },
           scales: {
             x: { ticks: { color: tone('muted'), maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false } },
-            y: { ticks: { color: tone('muted'), maxTicksLimit: 6, precision: options.whole ? 0 : undefined, callback: v => fmt(v, 1) }, grid: { color: tone('ink', 0.08) }, beginAtZero: !!options.zero, grace: options.zero ? 0 : '10%' }
+            y: { ticks: { color: tone('muted'), maxTicksLimit: 6, stepSize: options.format ? [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800].find(v => v >= (Math.max(...data) - Math.min(...data)) * 1.2 / 4) : undefined, precision: options.whole ? 0 : undefined, callback: v => options.format ? options.format(v) : fmt(v, 1) }, grid: { color: tone('ink', 0.08) }, beginAtZero: !!options.zero, grace: options.zero ? 0 : '10%' }
           }
         }
       });
@@ -4774,8 +4854,8 @@ video {
       const names = muscles.rows.length ? muscles.rows.slice(0, 3).map(r => `${r.name} ${r.pct} %`) : muscles.wod.slice(0, 3);
       document.getElementById('tab-home').innerHTML = `
         <div class="${CARD} space-y-3">
-          <div><p class="text-sm text-gray-300">${esc(PROGRAMS[currentMeso].label)}${currentMeso === LOOSE ? '' : ` · Semana ${currentWeek}`}</p>
-          <h2 class="text-2xl font-black text-white leading-tight">${currentMeso === LOOSE ? '' : `${meta.code} · `}${esc(meta.name)}</h2>
+          <div><p class="text-sm text-gray-300">${esc(PROGRAMS[currentMeso].label)}${isLoose(currentMeso) ? '' : ` · Semana ${currentWeek}`}</p>
+          <h2 class="text-2xl font-black text-white leading-tight">${isLoose(currentMeso) ? '' : `${meta.code} · `}${esc(meta.name)}</h2>
           <p class="text-sm text-gray-200 mt-1">${names.join(' · ')}</p></div>
           ${savedToday ? `<p class="text-base font-bold text-limeAccent">✓ Entreno de hoy guardado</p>
             ${next ? `<button onclick="goToSession('${next.meso}', ${next.week}, '${next.session}')" class="${ACTION} w-full h-12 text-base">Ver la siguiente: ${getMeta(next.meso, next.session).code} · ${esc(getMeta(next.meso, next.session).name)}</button>` : ''}`
@@ -4956,13 +5036,14 @@ video {
       try { localStorage.setItem('vivagym_tema', dark ? 'oscuro' : 'claro'); } catch (e) {}
       applyTheme(dark);
       if (activeTab === 'stats') { renderInsights(); renderStats(); }
+      if (activeTab === 'hyrox') renderHyrox();
       if (activeTab === 'body' && charts['body-chart']) { const s = charts['body-chart']; Object.assign(s.data.datasets[0], { borderColor: tone('cyan'), backgroundColor: tone('cyan', 0.15), pointBackgroundColor: tone('cyan'), pointBorderColor: tone('card') }); s.options.scales.x.ticks.color = s.options.scales.y.ticks.color = tone('muted'); s.options.scales.y.grid.color = tone('ink', 0.08); s.update('none'); }
     }
 
     // =========================================================================
     // MENÚ INFERIOR
     // =========================================================================
-    const TABS = ['home', 'workouts', 'calendar', 'stats', 'body'];
+    const TABS = ['home', 'workouts', 'hyrox', 'calendar', 'stats', 'body'];
     let activeTab = 'home';
     function showTab(target) {
       activeTab = target;
@@ -4978,10 +5059,11 @@ video {
       if (target === 'home') renderHome();
       if (target === 'calendar') renderCalendar();
       if (target === 'body') renderBody();
+      if (target === 'hyrox') renderHyrox();
       if (target === 'stats') {
         renderInsights();
         populateMesoFilter();
-        const tableMeso = currentMeso === LOOSE ? advance({ meso: LOOSE }).meso : currentMeso;
+        const tableMeso = isLoose(currentMeso) ? advance({ meso: currentMeso }).meso : currentMeso;
         document.getElementById('stats-meso-filter').value = tableMeso;
         populateSessionFilter();
         if (tableMeso === currentMeso) document.getElementById('stats-session-filter').value = currentSession;
@@ -5123,7 +5205,7 @@ video {
       if (!o.muscles.length) { showToast('Elige al menos un grupo'); return; }
       if (o.muscles[0] === 'Hyrox') {
         // Carrera y prueba, en el orden oficial, hasta llenar el tiempo
-        const stations = HYROX.slice(1), run = o.minutes <= 45 ? '500 m' : '1000 m', pair = s => [hyroxDef(HYROX[0], { dist: run, lapRest: 0, name: `Carrera ${run}` }), hyroxDef(s, { lapRest: 0 })];
+        const stations = HYROX.slice(1), run = o.minutes <= 45 ? '500 m' : '1000 m', pair = s => [hyroxDef(HYROX[0], { dist: run, lapRest: 0, name: `Carrera ${run}` }), hyroxDef(s, { lapRest: 0, kg: appState.hyrox.cat ? hyKg(s[0]) : null })];
         const chosen = [];
         [...stations].sort(() => Math.random() - 0.5).forEach(s => { if (secondsOf([...chosen, s].flatMap(pair)) <= budget) chosen.push(s); });
         genList = stations.filter(s => chosen.includes(s)).flatMap(pair);
@@ -5151,8 +5233,8 @@ video {
     function presetMuscles(list) { genList = null; setGen('muscles', list); }
     function startGenerated() {
       const muscles = genPrefs().muscles, label = muscles.length > 3 ? 'Varios grupos' : muscles.join(', ');
-      if (currentMeso !== LOOSE) appState.back = { meso: currentMeso, week: currentWeek, session: currentSession };
-      const program = { id: LOOSE, name: 'Sesión suelta', weeks: 0, archived: false, at: Date.now(), days: [{ name: label, type: ['Hyrox', 'Cardio'].includes(muscles[0]) && muscles.length === 1 ? 'conditioning' : 'bodybuilding', ex: genList.map(cleanDef) }] };
+      if (!isLoose(currentMeso)) appState.back = { meso: currentMeso, week: currentWeek, session: currentSession };
+      const program = { id: LOOSE, name: 'Sesión suelta', weeks: 0, archived: false, at: Date.now(), days: [{ name: label, type: ['Hyrox', 'Cardio'].includes(muscles[0]) && muscles.length === 1 ? (muscles[0] === 'Hyrox' ? 'hyrox' : 'conditioning') : 'bodybuilding', ex: genList.map(cleanDef) }] };
       appState.programs = [...appState.programs.filter(p => p.id !== LOOSE), program];
       installPrograms();
       // Cada sesión suelta usa un número nuevo, para no pisar las anteriores en el historial
@@ -5183,6 +5265,7 @@ video {
         ${pending ? option('newProgram(true)', 'Seguir con el borrador', esc(saved.name || 'Sin nombre todavía')) : ''}
         ${option("bView = 'genProgram'; renderBuilder(true)", 'Generar una programación', 'Eliges días, tiempo y objetivo, y sale un plan completo para todo el cuerpo.')}
         ${option("bView = 'genSession'; genList = null; renderBuilder(true)", 'Generar una sesión', 'Para un día suelto: eliges los músculos y el tiempo.')}
+        ${option('openHyrox()', 'Sesión Hyrox', 'Eliges pruebas, metros y kilos, y se guarda en tu preparación.')}
         ${option('newProgram(false)', 'Crear a mano', 'Eliges tú los días y cada ejercicio.')}</div>`);
     }
     function genProgramHtml() {
@@ -5221,6 +5304,228 @@ video {
       return `<div class="bg-card border border-white/30 rounded-2xl p-4 space-y-2"><p class="text-base font-bold text-white">Programación generada</p>
         <p class="text-sm text-gray-200">${draft.n} ${draft.n === 1 ? 'sesión' : 'sesiones'} de unos ${Math.min(...mins) === Math.max(...mins) ? mins[0] : `${Math.min(...mins)}-${Math.max(...mins)}`} minutos, con ${WARMUP} de calentamiento. ${missing.length ? `Con este tiempo no cabe un ejercicio propio de ${missing.join(', ')}. Añade un día o más minutos para incluirlo.` : 'Trabaja todos los grupos musculares principales.'}</p>
         <p class="text-sm text-gray-200">Revísala, cambia lo que quieras y guárdala.</p><button onclick="generateProgram()" class="${ACTION} w-full">Generar otra versión</button></div>`;
+    }
+
+    // =========================================================================
+    // PREPARACIÓN HYROX
+    // appState.hyrox = { cat: 'w' | 'm' | '', sessions: [{ id, name, at, ex: [def] }], live: { id, week }, draft }
+    // Las marcas salen siempre del calendario: si borras un entreno, sus marcas desaparecen.
+    // d distancia oficial · w pesos Open [mujer, hombre] · e exponente de distancia · b exponente de peso
+    // =========================================================================
+    const STATIONS = {
+      run: { n: 'Carrera', d: 1000, e: 1.06 }, skiErg: { n: 'SkiErg', d: 1000, e: 1.07 }, sledPush: { n: 'Sled push', d: 50, w: [102, 152], e: 1.1, b: 0.8 }, sledPull: { n: 'Sled pull', d: 50, w: [78, 103], e: 1.1, b: 0.8 },
+      burpeeBroad: { n: 'Burpee broad jumps', d: 80, e: 1.1 }, rowErg: { n: 'Remo', d: 1000, e: 1.07 }, farmerCarry: { n: 'Farmers carry', d: 200, w: [16, 24], e: 1.1, b: 0.3 }, sandbagLunge: { n: 'Sandbag lunges', d: 100, w: [10, 20], e: 1.1, b: 0.2 }, wallBall: { n: 'Wall balls', d: 100, w: [4, 6], e: 1.1, b: 0.3, reps: true }
+    };
+    const ST_KEYS = Object.keys(STATIONS), HY_CATS = [['w', 'Open mujer'], ['m', 'Open hombre']], HY_WINDOW = 56;
+    const hyCat = () => appState.hyrox.cat;
+    const hyKg = (st, cat = hyCat()) => STATIONS[st].w ? STATIONS[st].w[cat === 'm' ? 1 : 0] : null;
+    const hyUnit = (st, n) => `${fmt(n, 1)}\u00a0${STATIONS[st].reps ? 'reps' : 'm'}`;
+    const hyKgText = (st, kg) => `${st === 'farmerCarry' ? '2\u00a0×\u00a0' : ''}${fmt(kg, 1)}\u00a0kg`;
+    const hySpec = (st, d, kg) => hyUnit(st, d) + (kg ? ` · ${hyKgText(st, kg)}` : '');
+    function hms(s) { s = Math.round(s); return s < 3600 ? clock(s) : `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+    function hySeconds(t) {
+      const p = String(t || '').split(':').map(Number);
+      return p.length < 2 || p.length > 3 || p.some(isNaN) ? null : p.reduce((a, b) => a * 60 + b, 0) || null;
+    }
+    function hyDistance(st, text) {
+      const m = String(text || '').toLowerCase().replace(/(\d)\.(\d{3})\b/g, '$1$2').match(/^(\d+(?:[.,]\d+)?)\s*(km|m|reps?)\b/);
+      if (!m || !!STATIONS[st].reps !== m[2].startsWith('rep')) return null;
+      return parseFloat(m[1].replace(',', '.')) * (m[2] === 'km' ? 1000 : 1) || null;
+    }
+    // Carrera, remo y ski solo cuentan como Hyrox dentro de una sesión Hyrox o si el ejercicio lo dice
+    function stationOf(def, type) {
+      const st = def && def.kind === 'laps' && def.mv.length === 1 ? def.mv[0] : '';
+      return STATIONS[st] && (!['run', 'skiErg', 'rowErg'].includes(st) || type === 'hyrox' || /hyrox/i.test(def.name)) ? st : '';
+    }
+    // Pasa una marca a la distancia y el peso oficiales. weak: muy lejos de lo oficial, solo orienta
+    function hyEstimate(st, d, w, t) {
+      const S = STATIONS[st], kg = hyKg(st);
+      if (!hyCat() || !t || !d || (kg && !w) || d / S.d < 0.2) return null;
+      const rd = d / S.d, rw = kg ? w / kg : 1;
+      return { s: t * Math.pow(1 / rd, S.e) * Math.pow(1 / rw, S.b || 0), exact: rd === 1 && rw === 1, weak: rd < 0.5 || rw < 0.65 || rw > 1.6 };
+    }
+    const isHyroxItem = item => item.type === 'hyrox' || (item.meso === LOOSE && item.title === 'Hyrox');
+    function itemMarks(item) {
+      const type = isHyroxItem(item) ? 'hyrox' : item.type;
+      return (item.data || []).flatMap(x => {
+        const def = x.ex && cleanDef(x.ex), st = stationOf(def, type);
+        if (!st) return [];
+        const d = hyDistance(st, def.dist);
+        return ((x.parts || [])[0] || []).map(s => {
+          const t = hySeconds(s && s.t), w = STATIONS[st].w ? num(s && s.w) : null;
+          return !s || (!t && !s.ok) ? null : { date: item.date, st, d, w, t, est: hyEstimate(st, d, w, t) };
+        }).filter(Boolean);
+      });
+    }
+    const hyMarks = () => [...appState.completed].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts).flatMap(itemMarks);
+    // Mejor estimación de las 8 semanas anteriores a una fecha; si no hay ninguna, la última que exista
+    function hyForm(marks, st, date) {
+      const list = marks.filter(m => m.st === st && m.est && m.date <= date), from = localDate(addDays(parseDay(date), -HY_WINDOW)), recent = list.filter(m => m.date > from);
+      return recent.length ? recent.reduce((a, b) => b.est.s < a.est.s ? b : a) : list[list.length - 1] || null;
+    }
+    function hyRace(marks, date) {
+      const form = ST_KEYS.map(st => hyForm(marks, st, date));
+      return form.every(Boolean) ? form.reduce((a, m, i) => a + m.est.s * (i ? 1 : 8), 0) : null;
+    }
+
+    // ---------- Sesiones guardadas ----------
+    function cleanHyrox(h) {
+      h = h && typeof h === 'object' ? h : {};
+      const session = s => s && /^H[a-z0-9]+$/.test(s.id) && Array.isArray(s.ex) ? { id: s.id, name: String(s.name || '').trim().slice(0, 24) || 'Hyrox', at: +s.at || 0, ex: s.ex.slice(0, 40).map(cleanDef) } : null;
+      return { cat: ['w', 'm'].includes(h.cat) ? h.cat : '', sessions: (Array.isArray(h.sessions) ? h.sessions : []).map(session).filter(Boolean), live: h.live && Number.isInteger(h.live.week) ? { id: String(h.live.id), week: h.live.week } : null, draft: session(h.draft) };
+    }
+    const hyBlock = (st, extra) => hyroxDef(HYROX.find(h => h[0] === st), Object.assign({ kg: hyKg(st) }, extra));
+    let hyDraft = null, hyAsk = false;
+    function openHyrox(id) {
+      if (!hyCat()) { closeBuilder(); showTab('hyrox'); showToast('Elige primero tu categoría'); return; }
+      const saved = appState.hyrox.sessions.find(s => s.id === id), old = appState.hyrox.draft;
+      if (saved) hyDraft = JSON.parse(JSON.stringify(saved));
+      else if (old && old.ex.length && !appState.hyrox.sessions.some(s => s.id === old.id)) { hyDraft = old; showToast('Sigues donde lo dejaste'); }
+      else hyDraft = { id: newId('H'), name: `Día ${appState.hyrox.sessions.length + 1}`, at: 0, ex: [] };
+      hyAsk = false;
+      openGenerator('hyrox');
+    }
+    function keepHyDraft() { appState.hyrox.draft = appState.hyrox.sessions.some(s => s.id === hyDraft.id) ? null : hyDraft; saveState(); }
+    function hyRefresh() { keepHyDraft(); renderBuilder(); }
+    function hyAdd(st) { hyDraft.ex.push(hyBlock(st)); hyRefresh(); builderEl.scrollTop = builderEl.scrollHeight; }
+    function hyPreset(part) {
+      hyDraft.ex = ST_KEYS.slice(1).flatMap(st => [hyBlock('run', { dist: `${1000 * part} m`, lapRest: 0 }), hyBlock(st, { dist: `${STATIONS[st].d * part} ${STATIONS[st].reps ? 'reps' : 'm'}`, lapRest: 0 })]);
+      hyDraft.name = part === 1 ? 'Carrera completa' : 'Media carrera';
+      hyRefresh();
+      builderEl.scrollTop = 0;
+    }
+    function hySet(i, field, value) {
+      const d = hyDraft.ex[i], n = parseFloat(value);
+      if (field === 'dist') d.dist = n > 0 ? `${String(n).replace('.', ',')} ${STATIONS[d.mv[0]].reps ? 'reps' : 'm'}` : '';
+      else if (field === 'kg') d.kg = n > 0 ? n : null;
+      else d[field] = Math.min(field === 'sets' ? 20 : 900, Math.max(field === 'sets' ? 1 : 0, parseInt(value, 10) || 0));
+      keepHyDraft();
+    }
+    function hyMove(i, step) { const list = hyDraft.ex, [d] = list.splice(i, 1); list.splice(i + step, 0, d); hyRefresh(); }
+    function hyDrop(i) { hyDraft.ex.splice(i, 1); hyRefresh(); }
+    function hyDiscard() { hyDraft.ex = []; appState.hyrox.draft = null; saveState(); renderBuilder(true); }
+    function hySave(start) {
+      if (!hyDraft.ex.length) { showToast('Añade al menos una prueba'); return; }
+      const bad = hyDraft.ex.findIndex(d => !d.dist);
+      if (bad >= 0) { showToast(`Falta la distancia en ${letterOf(bad)}`); return; }
+      const h = appState.hyrox, clean = Object.assign({}, hyDraft, { name: hyDraft.name.trim() || `Día ${h.sessions.length + 1}`, at: Date.now() }), i = h.sessions.findIndex(s => s.id === clean.id);
+      if (i < 0) h.sessions.push(clean); else h.sessions[i] = clean;
+      h.draft = null;
+      if (h.live && h.live.id === clean.id) hyInstall(clean);
+      closeBuilder();
+      if (start) { startHyrox(clean.id); return; }
+      installPrograms();
+      saveState();
+      if (currentMeso === HYX) renderAllWorkouts();
+      showTab(activeTab);
+      showToast('Sesión guardada');
+    }
+    function hyDelete() {
+      appState.hyrox.sessions = appState.hyrox.sessions.filter(s => s.id !== hyDraft.id);
+      saveState();
+      closeBuilder();
+      showTab('hyrox');
+      showToast('Sesión eliminada');
+    }
+    function hyInstall(s) {
+      appState.programs = [...appState.programs.filter(p => p.id !== HYX), { id: HYX, name: 'Hyrox', weeks: 0, archived: false, at: Date.now(), days: [{ name: s.name, type: 'hyrox', ex: s.ex.map(cleanDef) }] }];
+      installPrograms();
+    }
+    function startHyrox(id) {
+      const s = appState.hyrox.sessions.find(x => x.id === id), live = appState.hyrox.live;
+      const saved = w => appState.completed.some(c => c.meso === HYX && c.week === w);
+      // Si la dejaste a medias hoy, sigue en el mismo punto
+      const resume = live && live.id === id && !saved(live.week) && s.ex.some(d => ((appState.logs[getLogKey(HYX, live.week, d.id)] || {}).at || 0) > Date.now() - 12 * 3600000);
+      if (!isLoose(currentMeso)) appState.back = { meso: currentMeso, week: currentWeek, session: currentSession };
+      hyInstall(s);
+      const used = [live ? live.week : 0, ((appState.places || {})[HYX] || {}).week || 0, ...appState.completed.filter(c => c.meso === HYX).map(c => c.week)];
+      currentMeso = HYX; currentWeek = resume ? live.week : Math.max(...used) + 1; currentSession = 'S1';
+      appState.hyrox.live = { id, week: currentWeek };
+      changeView();
+      showTab('workouts');
+      if (resume) showToast('Sigues donde lo dejaste');
+    }
+
+    function hyroxHtml() {
+      const existing = appState.hyrox.sessions.some(s => s.id === hyDraft.id), many = hyDraft.ex.length;
+      const field = (i, name, label, value, mode) => `<label class="block min-w-0 text-[13px] text-gray-300">${label}<input type="number" inputmode="${mode}" step="any" min="0" value="${value ?? ''}" oninput="hySet(${i}, '${name}', this.value)" ${name === 'sets' ? 'onchange="renderBuilder()"' : ''} class="${FIELD} px-2.5 mt-1" /></label>`;
+      return bHead(bBack('closeBuilder()', 'Cerrar'), existing ? 'Editar sesión Hyrox' : 'Nueva sesión Hyrox', `<button onclick="hySave(false)" class="${B_MAIN}">Guardar</button>`) + bBody(`
+        ${bLabel('Nombre', `<input type="text" maxlength="24" value="${esc(hyDraft.name)}" oninput="hyDraft.name = this.value; keepHyDraft()" class="${B_INPUT}" />`)}
+        ${many ? '' : `<div><p class="text-sm text-gray-300 mb-1">Empieza con una plantilla o añade pruebas sueltas</p><div class="grid grid-cols-2 gap-2"><button onclick="hyPreset(1)" class="${ACTION}">Carrera completa</button><button onclick="hyPreset(0.5)" class="${ACTION}">Media carrera</button></div></div>`}
+        ${many ? `<div class="space-y-2">${hyDraft.ex.map((d, i) => {
+          const st = d.mv[0], S = STATIONS[st];
+          return `<div class="bg-card border border-white/10 rounded-2xl p-3" data-hy-block="${i}">
+            <div class="flex items-center justify-between gap-2"><p class="text-base font-bold text-white leading-snug min-w-0">${letterOf(i)}) ${S.n}</p><div class="flex gap-1 shrink-0">${bIcon(`hyMove(${i}, -1)`, `Subir ${S.n}`, 'M12 19V5M5 12l7-7 7 7', i === 0)}${bIcon(`hyMove(${i}, 1)`, `Bajar ${S.n}`, 'M12 5v14M5 12l7 7 7-7', i === many - 1)}${bIcon(`hyDrop(${i})`, `Quitar ${S.n}`, 'M6 6l12 12M18 6L6 18')}</div></div>
+            <div class="grid ${S.w ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mt-2">${field(i, 'sets', 'Series', d.sets, 'numeric')}${field(i, 'dist', S.reps ? 'Reps' : 'Metros', hyDistance(st, d.dist), 'decimal')}${S.w ? field(i, 'kg', st === 'farmerCarry' ? 'Kg por mano' : 'Kg', d.kg, 'decimal') : ''}</div>
+            ${d.sets > 1 ? `<div class="mt-2">${bLabel('Descanso entre series', bSelect(`onchange="hySet(${i}, 'lapRest', this.value)"`, RESTS, d.lapRest))}</div>` : ''}
+            <p class="text-[13px] text-gray-300 mt-2">Oficial: ${hySpec(st, S.d, hyKg(st))}${/^sled/.test(st) ? ', trineo incluido' : ''}</p></div>`;
+        }).join('')}</div>` : ''}
+        <div><p class="text-sm text-gray-300 mb-1">Añadir prueba</p><div class="flex flex-wrap gap-1.5">${ST_KEYS.map(st => `<button onclick="hyAdd('${st}')" class="${ACTION}">${STATIONS[st].n}</button>`).join('')}</div></div>
+        ${many ? `<button onclick="hySave(true)" class="${BIG}">Guardar y empezar</button>
+          <p class="text-[13px] text-gray-300">Los tiempos se anotan al hacerla. Si ya la hiciste, empiézala, escribe tus tiempos y elige la fecha antes de guardar.</p>` : ''}
+        ${existing ? (hyAsk ? `<div class="bg-card border border-white/30 rounded-2xl p-4 space-y-3"><p class="text-base text-white">Se quita de tus sesiones. Lo que ya entrenaste sigue en el calendario.</p><div class="grid grid-cols-2 gap-2"><button onclick="hyAsk = false; renderBuilder()" class="${ACTION}">Conservar</button><button onclick="hyDelete()" class="${ACTION} text-red-400">Eliminar</button></div></div>` : `<button onclick="hyAsk = true; renderBuilder()" class="${ACTION} w-full text-red-400">Eliminar sesión</button>`) : many ? `<button onclick="hyDiscard()" class="${ACTION} w-full">Vaciar y empezar de cero</button>` : ''}`);
+    }
+
+    // Línea con la estimación, debajo de los tiempos de una prueba
+    function hyLive(ex, saved) {
+      const st = stationOf(ex.def, getMeta(currentMeso, currentSession).type);
+      if (!st || !hyCat()) return '';
+      const d = hyDistance(st, ex.def.dist), list = saved.map(s => hyEstimate(st, d, num(s && s.w), hySeconds(s && s.t))).filter(Boolean);
+      if (!list.length) return '';
+      const best = list.reduce((a, b) => b.s < a.s ? b : a);
+      return `<p class="text-sm text-white bg-purpleAccent/10 border border-purpleAccent/30 rounded-xl px-3 py-2">${best.exact ? 'Marca oficial' : 'En oficial'} (${hySpec(st, STATIONS[st].d, hyKg(st))}): <b>${best.exact ? '' : '≈\u00a0'}${hms(best.s)}</b>${best.weak ? '. Orientativo: está lejos de lo oficial.' : ''}</p>`;
+    }
+
+    // ---------- Pestaña Hyrox ----------
+    let hSel = '', hMetric = 'est', hAll = false;
+    function setHyCat(cat) { appState.hyrox.cat = cat; saveState(); renderHyrox(); }
+    function setHyMetric(v) { hMetric = v; renderHyrox(); }
+    function toggleStation(st) { hSel = hSel === st ? '' : st; hAll = false; if (!STATIONS[st].w && hMetric === 'kg') hMetric = 'est'; renderHyrox(); }
+    function byDay(marks, value) {
+      const map = new Map();
+      marks.forEach(m => { const v = value(m, map.get(m.date)); if (v !== null && v !== undefined) map.set(m.date, v); });
+      return [...map.entries()];
+    }
+    function renderHyrox() {
+      const box = document.getElementById('tab-hyrox'), h = appState.hyrox, cats = segment(HY_CATS, h.cat, 'setHyCat');
+      if (!h.cat) {
+        box.innerHTML = `<div class="${CARD} space-y-3"><h2 class="text-2xl font-black text-white">Preparación Hyrox</h2><p class="text-base text-gray-200">Elige tu categoría. Con ella se calcula cuánto tardarías con los pesos y distancias oficiales. Puedes cambiarla cuando quieras.</p>${cats}</div>`;
+        return;
+      }
+      const today = localDate(), marks = hyMarks(), form = ST_KEYS.map(st => hyForm(marks, st, today)), total = hyRace(marks, today), missing = ST_KEYS.filter((st, i) => !form[i]);
+      const history = [...new Set(marks.map(m => m.date))].map(d => [d, hyRace(marks, d)]).filter(x => x[1]);
+      const items = [...appState.completed].filter(isHyroxItem).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.ts - a.ts);
+      const gain = history.length > 1 ? history[history.length - 1][1] - history[0][1] : 0;
+      box.innerHTML = `
+        ${cats}
+        <div class="${CARD} space-y-3"><h2 class="text-lg font-black text-white">Mis sesiones</h2>
+          ${h.sessions.length ? `<div class="divide-y divide-white/10">${h.sessions.map(s => `<div class="py-3 first:pt-0"><p class="text-base font-bold text-white">${esc(s.name)}</p><p class="text-sm text-gray-300">${s.ex.map(d => `${STATIONS[d.mv[0]].n} ${d.sets > 1 ? `${d.sets}×` : ''}${esc(d.dist)}${d.kg ? ` ${hyKgText(d.mv[0], d.kg)}` : ''}`).slice(0, 5).join(' · ')}${s.ex.length > 5 ? ` y ${s.ex.length - 5} más` : ''}</p><div class="grid grid-cols-2 gap-2 mt-2"><button onclick="openHyrox('${s.id}')" class="${ACTION}">Editar</button><button onclick="startHyrox('${s.id}')" class="h-11 rounded-xl bg-limeAccent text-gray-950 text-sm font-bold">Empezar</button></div></div>`).join('')}</div>` : '<p class="text-base text-gray-300">Crea la primera: por ejemplo, 50 m de sled push con 150 kg y 500 m de SkiErg.</p>'}
+          <button onclick="openHyrox()" class="${h.sessions.length ? `${ACTION} w-full` : BIG}">Crear sesión Hyrox</button></div>
+        <div class="${CARD} space-y-3"><div><h2 class="text-lg font-black text-white">Tu carrera estimada</h2>
+          ${total ? `<p class="text-4xl font-black text-white mt-1">≈ ${hms(total)}</p><p class="text-sm text-gray-300 mt-1">8 carreras de 1 km y las 8 pruebas, sin contar las transiciones.${history.length > 1 ? ` Desde el ${dayText(history[0][0])}: ${gain > 0 ? '+' : gain < 0 ? '−' : ''}${hms(Math.abs(gain))}.` : ''}</p>` : `<p class="text-base text-gray-200 mt-1">${9 - missing.length} de 9 pruebas con tiempo. ${missing.length === 9 ? 'Anota alguna para empezar.' : `Faltan: ${missing.map(st => STATIONS[st].n).join(', ')}.`}</p>`}</div>
+          ${history.length > 1 ? '<div class="relative h-[200px]"><canvas id="hy-total" role="img" aria-label="Evolución del tiempo total estimado"></canvas></div>' : ''}</div>
+        <div class="${CARD}"><h2 class="text-lg font-black text-white">Pruebas a medida oficial</h2><p class="text-sm text-gray-300">Toca una para ver su evolución.</p>
+          <div class="mt-1 divide-y divide-white/10">${ST_KEYS.map((st, i) => `<div><button onclick="toggleStation('${st}')" aria-expanded="${hSel === st}" class="w-full min-h-[3.5rem] py-2 flex items-center justify-between gap-3 text-left"><span class="min-w-0"><span class="block text-base font-semibold text-white">${STATIONS[st].n}</span><span class="block text-[13px] text-gray-300">${hySpec(st, STATIONS[st].d, hyKg(st))}</span></span><span class="shrink-0 text-right">${form[i] ? `<span class="block text-lg font-black text-white">${form[i].est.exact ? '' : '≈ '}${hms(form[i].est.s)}</span><span class="block text-[13px] text-gray-300">${form[i].est.exact ? 'marca real' : form[i].est.weak ? 'orientativo' : 'estimado'}</span>` : '<span class="text-sm text-gray-300">Sin tiempo</span>'}</span></button>${hSel === st ? stationHtml(st, marks) : ''}</div>`).join('')}</div></div>
+        ${items.length ? `<div class="${CARD}"><h2 class="text-lg font-black text-white">Hyrox entrenados</h2><div class="mt-1 divide-y divide-white/10">${items.slice(0, 5).map(x => { const m = itemMarks(x), t = m.reduce((a, b) => a + (b.t || 0), 0); return `<button onclick="openDay('${x.date}')" class="w-full min-h-[3.25rem] py-2 text-left flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white truncate">${esc(x.title || 'Hyrox')}</span><span class="block text-[13px] text-gray-300">${dayText(x.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span></span><span class="shrink-0 text-right"><span class="block text-base font-bold text-white">${t ? hms(t) : ''}</span><span class="block text-[13px] text-gray-300">${m.length} ${m.length === 1 ? 'bloque' : 'bloques'}</span></span></button>`; }).join('')}</div></div>` : ''}
+        <details class="${CARD}"><summary class="min-h-[2.75rem] flex items-center text-base font-bold text-white cursor-pointer">Cómo se calcula</summary><div class="text-sm text-gray-200 space-y-2"><p>Cada tiempo se pasa a la distancia y el peso oficiales de tu categoría. Al doblar la distancia se tarda algo más del doble, porque el ritmo baja. En los trineos, un 10 % más de peso suma cerca de un 8 % de tiempo; en el resto de pruebas con peso, entre un 2 y un 3 %.</p><p>Se usa tu mejor marca de las últimas 8 semanas. Cuanto más se acerque el entreno a lo oficial, más fiable es. Con menos del 20 % de la distancia, o sin anotar el peso, no se estima.</p><p>Es una aproximación con cada prueba por separado: en carrera llegas cansado y el suelo cambia, así que lo normal es tardar más.</p></div></details>`;
+      if (history.length > 1) drawChart('hy-total', 'line', history.map(x => dayText(x[0])), history.map(x => Math.round(x[1])), { color: 'purple', format: hms });
+      const chart = hSel && document.getElementById('hy-station') && stationSeries(hSel, marks);
+      if (chart) drawChart('hy-station', hMetric === 'dist' ? 'bar' : 'line', chart.map(x => dayText(x[0])), chart.map(x => +x[1].toFixed(1)), { color: 'purple', zero: hMetric === 'dist', ...(hMetric === 'est' ? { format: hms } : { unit: hMetric === 'kg' ? 'kg' : STATIONS[hSel].reps ? 'reps' : 'm' }) });
+    }
+    function stationSeries(st, marks) {
+      const list = marks.filter(m => m.st === st);
+      return hMetric === 'est' ? byDay(list, (m, old) => m.est ? Math.min(old ?? Infinity, m.est.s) : old) : hMetric === 'kg' ? byDay(list, (m, old) => m.w ? Math.max(old || 0, m.w) : old) : byDay(list, (m, old) => m.d ? (old || 0) + m.d : old);
+    }
+    function stationHtml(st, marks) {
+      const S = STATIONS[st], list = marks.filter(m => m.st === st).reverse();
+      if (!list.length) return '<p class="text-sm text-gray-300 pb-3">Todavía no has guardado esta prueba en ninguna sesión.</p>';
+      const ests = list.filter(m => m.est), kgs = list.map(m => m.w || 0), series = stationSeries(st, marks);
+      const kpi = (label, value) => `<div class="bg-white/5 rounded-xl px-2.5 py-2 min-w-0"><p class="text-[13px] text-gray-300">${label}</p><p class="text-base font-black text-white">${value}</p></div>`;
+      return `<div class="pb-4 space-y-3"><div class="grid ${S.w ? 'grid-cols-3' : 'grid-cols-2'} gap-2">${kpi('Mejor', ests.length ? `${hms(Math.min(...ests.map(m => m.est.s)))}` : '—')}${S.w ? kpi('Peso máx.', Math.max(...kgs) ? hyKgText(st, Math.max(...kgs)) : '—') : ''}${kpi('Total', hyUnit(st, list.reduce((a, m) => a + (m.d || 0), 0)))}</div>
+        ${segment([['est', 'Tiempo'], ...(S.w ? [['kg', 'Peso']] : []), ['dist', S.reps ? 'Reps' : 'Distancia']], hMetric, 'setHyMetric')}
+        ${series.length ? `<div class="relative h-[200px]"><canvas id="hy-station" role="img" aria-label="Evolución de ${S.n}"></canvas></div><p class="text-[13px] text-gray-300">${{ est: 'Tiempo pasado a medida oficial: cuanto más bajo, mejor.', kg: 'Peso más alto de cada día.', dist: 'Total de cada día.' }[hMetric]}</p>` : '<p class="text-sm text-gray-300">Sin datos para esta gráfica.</p>'}
+        <table class="w-full text-sm"><thead><tr class="text-left text-gray-300"><th class="py-1.5 font-semibold">Día</th><th class="font-semibold">Hecho</th><th class="font-semibold text-right">Tiempo</th><th class="font-semibold text-right">Oficial</th></tr></thead><tbody class="text-white">${list.slice(0, hAll ? 200 : 6).map(m => `<tr class="border-t border-white/10"><td class="py-2 pr-2 whitespace-nowrap">${dayText(m.date)}</td><td class="pr-2">${m.d ? hySpec(st, m.d, m.w) : 'Sin distancia'}</td><td class="text-right">${m.t ? hms(m.t) : '—'}</td><td class="text-right font-bold whitespace-nowrap">${m.est ? `${m.est.exact ? '' : '≈ '}${hms(m.est.s)}` : '—'}</td></tr>`).join('')}</tbody></table>
+        ${list.length > 6 ? `<button onclick="hAll = !hAll; renderHyrox()" class="${ACTION} w-full">${hAll ? 'Ver menos' : `Ver las ${list.length}`}</button>` : ''}</div>`;
     }
 
     // =========================================================================
