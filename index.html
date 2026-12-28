@@ -5316,8 +5316,9 @@ input[type=number]::-webkit-inner-spin-button{
         data: { labels, datasets: [Object.assign({ label: options.label || '', data, borderColor: colors ? colors.map(c => tone(c)) : tone(color), backgroundColor: colors ? colors.map(c => tone(c)) : tone(color, type === 'bar' ? 1 : 0.18) },
           type === 'line' ? { borderWidth: 3, pointRadius: 5, pointBackgroundColor: tone(color), pointBorderColor: tone('card'), pointBorderWidth: 2, tension: 0.25, fill: true, spanGaps: true } : { borderRadius: 6, maxBarThickness: 48 })] },
         options: {
+          ...(options.pick ? { onClick: (e, els, chart) => { const hit = chart.getElementsAtEventForMode(e, 'index', { intersect: false }, false)[0]; if (hit) options.pick(hit.index); } } : {}),
           responsive: true, maintainAspectRatio: false, animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 300 },
-          plugins: { legend: { display: false }, tooltip: { titleFont: { family: 'Barlow', size: 14 }, bodyFont: { family: 'Barlow', size: 16, weight: 700 }, displayColors: false, callbacks: { label: c => c.parsed.y === null ? '' : options.format ? options.format(c.parsed.y) : `${fmt(c.parsed.y, 2)} ${options.unit || ''}`.trim() } } },
+          plugins: { legend: { display: false }, tooltip: { titleFont: { family: 'Barlow', size: 14 }, bodyFont: { family: 'Barlow', size: 16, weight: 700 }, displayColors: false, callbacks: { ...(options.title ? { title: c => options.title(c[0].dataIndex) } : {}), label: c => c.parsed.y === null ? '' : options.format ? options.format(c.parsed.y) : `${fmt(c.parsed.y, 2)} ${options.unit || ''}`.trim() } } },
           scales: {
             x: { ticks: { font: { family: 'Barlow', size: 13, weight: 600 }, color: tone('g300'), maxRotation: 0, autoSkipPadding: 12 }, grid: { display: false } },
             y: { ticks: { font: { family: 'Barlow', size: 13, weight: 600 }, color: tone('g300'), maxTicksLimit: 6, stepSize: options.format ? [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800].find(v => v >= (Math.max(...data) - Math.min(...data)) * 1.2 / 4) : undefined, precision: options.whole ? 0 : undefined, callback: v => options.format ? options.format(v) : fmt(v, 1) }, grid: { color: tone('ink', 0.08) }, beginAtZero: !!options.zero, grace: options.zero ? 0 : '10%' }
@@ -5416,6 +5417,15 @@ input[type=number]::-webkit-inner-spin-button{
       return [...map.values()].sort((a, b) => b.points.length - a.points.length || a.name.localeCompare(b.name, 'es'));
     }
 
+    // «21 al 27 / dic» o «30 nov / al 6 dic»
+    function weekLabel(monday) {
+      const end = localDate(addDays(parseDay(monday), 6)), [d1, m1] = dayText(monday).split(' '), [d2, m2] = dayText(end).split(' ');
+      return m1 === m2 ? [`${d1} al ${d2}`, m1] : [`${d1} ${m1}`, `al ${d2} ${m2}`];
+    }
+    function showWeek(monday, all) {
+      const end = localDate(addDays(parseDay(monday), 7)), list = all.filter(x => x.date >= monday && x.date < end);
+      document.getElementById('week-detail').innerHTML = `<p class="text-base font-bold text-white">Semana del ${weekLabel(monday).join(' ')}</p>${list.length ? `<div class="divide-y divide-white/10">${list.map(x => { const v = volumeOf(x.rows); return `<button onclick="openDay('${x.date}')" class="w-full min-h-[3.25rem] py-2 text-left flex items-center justify-between gap-3"><span class="min-w-0"><span class="block text-base text-white truncate">${esc(x.item.title || getMeta(x.item.meso || 'M5', x.item.session).name)}</span><span class="block text-[13px] text-gray-300">${dayText(x.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span></span><span class="shrink-0 text-right"><span class="block text-base font-bold text-white">${v ? `${fmt(v)} kg` : 'Sin kilos'}</span><span class="block text-[13px] text-gray-300">${x.rows.length} series</span></span></button>`; }).join('')}</div>` : '<p class="text-sm text-gray-300">Sin entrenos guardados.</p>'}`;
+    }
     function renderInsights() {
       const box = document.getElementById('insights'), all = allWorkouts(), part = v => sView === v;
       document.getElementById('stats-table').classList.toggle('hidden', !part('table') || !visibleStats().length);
@@ -5444,7 +5454,7 @@ input[type=number]::-webkit-inner-spin-button{
           ${kpi('Entrenos', now.length, prev.length)}${kpi('Series', rows.length, prevRows.length)}${kpi('Volumen', volumeOf(rows), volumeOf(prevRows), 'kg')}
           <div class="${CARD}"><p class="text-sm text-gray-300">Semanas seguidas</p><p class="text-2xl font-black text-white mt-1">${weekStreak()}</p></div>
         </div>
-        <div class="${CARD} space-y-3"><h2 class="text-lg font-black text-white">Semana a semana</h2>${segment([['volume', 'Volumen'], ['sets', 'Series'], ['count', 'Entrenos']], sWeekly, 'setWeekly')}<div class="relative h-[200px]"><canvas id="weekly-chart" role="img" aria-label="${{ volume: 'Volumen en kilos', sets: 'Series', count: 'Entrenos' }[sWeekly]} por semana"></canvas></div></div>
+        <div class="${CARD} space-y-3"><h2 class="text-lg font-black text-white">Semana a semana</h2>${segment([['volume', 'Volumen'], ['sets', 'Series'], ['count', 'Entrenos']], sWeekly, 'setWeekly')}<div class="relative h-[200px]"><canvas id="weekly-chart" role="img" aria-label="${{ volume: 'Volumen en kilos', sets: 'Series', count: 'Entrenos' }[sWeekly]} por semana"></canvas></div><div id="week-detail" class="text-sm text-gray-300">Cada barra suma una semana, de lunes a domingo. Toca una para ver sus entrenos.</div></div>
         <div class="${CARD} space-y-2.5"><h2 class="text-lg font-black text-white">Músculos más trabajados</h2>
           ${muscles.map(r => muscleBar(r.name, `${r.pct} %`, r.pct / muscles[0].pct * 100)).join('') || '<p class="text-base text-gray-300">Sin series anotadas en este periodo.</p>'}
           ${muscles.length && idle.length ? `<p class="text-sm text-gray-300">Sin series en este periodo: ${idle.join(', ')}.</p>` : ''}
@@ -5460,10 +5470,10 @@ input[type=number]::-webkit-inner-spin-button{
       const last = mondayOf(today), first = mondayOf(parseDay(sPeriod ? from : all[0].date)), weeks = [];
       for (let d = first; d <= last; d = addDays(d, 7)) weeks.push(localDate(d));
       const shownWeeks = weeks.slice(-52);
-      if (part('summary')) drawChart('weekly-chart', 'bar', shownWeeks.map(w => dayText(w)), shownWeeks.map(w => {
+      if (part('summary')) drawChart('weekly-chart', 'bar', shownWeeks.map(weekLabel), shownWeeks.map(w => {
         const end = localDate(addDays(parseDay(w), 7)), list = now.filter(x => x.date >= w && x.date < end);
         return sWeekly === 'count' ? list.length : sWeekly === 'sets' ? list.flatMap(x => x.rows).length : Math.round(volumeOf(list.flatMap(x => x.rows)));
-      }), { zero: true, whole: true, unit: { volume: 'kg', sets: 'series', count: 'entrenos' }[sWeekly] });
+      }), { zero: true, whole: true, unit: { volume: 'kg', sets: 'series', count: 'entrenos' }[sWeekly], title: i => `Semana del ${weekLabel(shownWeeks[i]).join(' ')}`, pick: i => showWeek(shownWeeks[i], now) });
     }
 
     // =========================================================================
