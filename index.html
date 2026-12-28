@@ -1057,6 +1057,14 @@ video {
   grid-template-columns: 1fr auto 1fr;
 }
 
+.grid-cols-\[1rem_minmax\(0\2c 1fr\)_minmax\(0\2c 1fr\)_3rem\] {
+  grid-template-columns: 1rem minmax(0,1fr) minmax(0,1fr) 3rem;
+}
+
+.grid-cols-\[1rem_minmax\(0\2c 1fr\)_minmax\(0\2c 1fr\)_minmax\(0\2c 1\.15fr\)_3rem\] {
+  grid-template-columns: 1rem minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr) 3rem;
+}
+
 .grid-cols-\[4\.75rem_minmax\(0\2c 1fr\)_3rem\] {
   grid-template-columns: 4.75rem minmax(0,1fr) 3rem;
 }
@@ -1822,6 +1830,17 @@ video {
   transition-duration: 300ms;
 }
 
+.\[appearance\:textfield\] {
+  -webkit-appearance: textfield;
+     -moz-appearance: textfield;
+          appearance: textfield;
+}
+
+input[type=number]::-webkit-inner-spin-button{
+  -webkit-appearance:none;
+  margin:0
+}
+
 .placeholder\:font-normal::-moz-placeholder {
   font-weight: 400;
 }
@@ -1867,11 +1886,6 @@ video {
 
 .hover\:bg-white\/20:hover {
   background-color: rgb(var(--c-ink) / 0.2);
-}
-
-.hover\:text-red-400:hover {
-  --tw-text-opacity: 1;
-  color: rgb(var(--c-danger) / var(--tw-text-opacity, 1));
 }
 
 .hover\:text-white:hover {
@@ -2867,8 +2881,9 @@ video {
       mineHy.cat = mineHy.cat || other.cat;
       other.sessions.forEach(s => { const i = mineHy.sessions.findIndex(x => x.id === s.id); if (i < 0) mineHy.sessions.push(s); else if (s.at > mineHy.sessions[i].at) mineHy.sessions[i] = s; });
       installPrograms();
+      Object.entries(cleanExtras(data.extras)).forEach(([k, list]) => { const mine = appState.extras[k] || []; setExtras(k, [...mine, ...list.filter(d => !mine.some(m => m.id === d.id))]); });
       Object.entries(data.logs).forEach(([key, log]) => {
-        if (!/^((M4|M5|HY)_W\d+_S[1-6]_[A-I]|P[a-z0-9]+_W\d+_x[a-z0-9]+)$/.test(key) || !log || typeof log !== 'object') return;
+        if (!/^((M4|M5|HY)_W\d+_S[1-6]_[A-I]|(M4|M5|HY|P[a-z0-9]+)_W\d+_x[a-z0-9]+)$/.test(key) || !log || typeof log !== 'object') return;
         const mine = appState.logs[key];
         if (!mine || (log.at || 0) > (mine.at || 0)) appState.logs[key] = log;
       });
@@ -3005,7 +3020,7 @@ video {
       box.style.gridTemplateColumns = `repeat(${sessionCodes(currentMeso).length === 4 ? 2 : Math.min(3, sessionCodes(currentMeso).length)}, minmax(0, 1fr))`;
       box.innerHTML = sessionCodes(currentMeso).map(code => {
         const meta = getMeta(currentMeso, code), on = code === currentSession;
-        const m = sessionMuscles(getSession(currentMeso, currentWeek, code)), top = m.rows.length ? m.rows.slice(0, 2).map(r => `${shortMuscle(r.name)} ${r.pct} %`) : m.wod.slice(0, 2);
+        const m = sessionMuscles(sessionOf(currentMeso, currentWeek, code)), top = m.rows.length ? m.rows.slice(0, 2).map(r => `${shortMuscle(r.name)} ${r.pct} %`) : m.wod.slice(0, 2);
         const saved = appState.completed.some(c => (c.meso || 'M5') === currentMeso && c.week === currentWeek && c.session === code);
         return `<button onclick="selectSession('${code}')" aria-pressed="${on}" aria-label="Sesión ${code[1]}, ${esc(meta.name)}${saved ? ', guardada' : ''}. ${top.join(', ')}" class="min-h-[5.5rem] py-1.5 rounded-xl border transition-colors flex flex-col items-center justify-center ${pickClass(on)}">
             <span class="flex items-center gap-1.5 text-sm font-black">${saved ? '<span class="text-limeAccent">✓</span>' : `<span class="w-2 h-2 rounded-full ${meta.dotClass}"></span>`}${meta.code}</span>
@@ -3015,7 +3030,7 @@ video {
       }).join('');
     }
 
-    const sessionExercises = () => getSession(currentMeso, currentWeek, currentSession);
+    const sessionExercises = () => sessionOf(currentMeso, currentWeek, currentSession);
     const logOf = ex => appState.logs[getLogKey(currentMeso, currentWeek, ex.id)] || {};
 
     function renderSessionHeader() {
@@ -3078,6 +3093,10 @@ video {
     // Resumen de una línea para los ejercicios plegados
     function exerciseSummary(ex) {
       const log = logOf(ex);
+      if (ex.laps && currentStation(ex)) {
+        const total = hyTotal(ex, currentStation(ex));
+        if (total) return total.replace(/^Total: <b>(.*?)<\/b>/, '$1');
+      }
       if (ex.laps) {
         const times = (getParts(log)[0] || []).filter(s => s && s.t).map(s => esc(s.t));
         return times.length ? times.join(' · ') : esc(ex.rx);
@@ -3123,14 +3142,16 @@ video {
       const s = (getParts(logOf(ex))[0] || [])[i] || {};
       updateSet(key, 0, i, 't', tidyTime(s.t));
       const kg = document.querySelector(`#ex-${idx} [data-lap-kg="${i}"]`);
+      const metres = document.querySelector(`#ex-${idx} [data-lap-d="${i}"]`);
+      if (metres && !s.ok && !metres.value && metres.placeholder) updateSet(key, 0, i, 'd', metres.placeholder);
       if (kg && !s.ok && !kg.value && kg.placeholder) updateSet(key, 0, i, 'w', kg.placeholder);
       updateSet(key, 0, i, 'ok', !s.ok);
-      const rows = getParts(logOf(ex))[0];
-      if (rows[i].ok && i < ex.laps.length - 1) {
-        const rest = ex.laps[i].rest === 'same' ? Math.round((parseTimeToMinutes(rows[i].t) || 0) * 60) : ex.laps[i].rest;
-        if (rest) startRest(rest); else if (ex.laps[i].rest === 'same') showToast('Anota el tiempo para calcular el descanso 1:1');
+      const rows = getParts(logOf(ex))[0], total = Math.max(ex.laps.length, currentStation(ex) ? rows.length : 0), lap = ex.laps[i] || ex.laps[ex.laps.length - 1];
+      if (rows[i].ok && i < total - 1) {
+        const rest = lap.rest === 'same' ? Math.round((parseTimeToMinutes(rows[i].t) || 0) * 60) : lap.rest;
+        if (rest) startRest(rest); else if (lap.rest === 'same') showToast('Anota el tiempo para calcular el descanso 1:1');
       }
-      if (rows[i].ok && ex.laps.every((_, k) => rows[k] && rows[k].ok) && !logOf(ex).done) setDone(idx, true);
+      if (rows[i].ok && Array.from({ length: total }).every((_, k) => rows[k] && rows[k].ok) && !logOf(ex).done) setDone(idx, true);
       else renderExercises();
     }
 
@@ -3207,10 +3228,12 @@ video {
                 <a href="${videoLink(ex)}" target="_blank" rel="noopener noreferrer" aria-label="${ex.yt ? 'Vídeo de' : 'Buscar'} ${esc(ex.name)} en YouTube" class="${ACTION} w-12 !px-0 text-red-400 shrink-0"><svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.500 0-9.400.6A3 3 0 0 0 .5 6.200C0 8.100 0 12 0 12s0 3.900.5 5.800a3 3 0 0 0 2.100 2.100c1.900.6 9.400.6 9.400.6s7.500 0 9.400-.6a3 3 0 0 0 2.100-2.100C24 15.900 24 12 24 12s0-3.900-.5-5.800zM9.500 15.600V8.400L15.800 12z"/></svg></a>
               </div>
               ${ex.def && ex.def.note ? `<p class="text-sm leading-relaxed text-white bg-white/5 rounded-xl px-3 py-2">${esc(ex.def.note)}</p>` : ''}
-              ${ex.laps ? lapInputs(ex, idx, key) : ex.mode === 'bodybuilding' ? strengthInputs(ex, idx, key) : wodInputs(ex, key)}
+              ${ex.laps && currentStation(ex) ? stationInputs(ex, idx, key, currentStation(ex)) : ex.laps ? lapInputs(ex, idx, key) : ex.mode === 'bodybuilding' ? strengthInputs(ex, idx, key) : wodInputs(ex, key)}
+              ${ex.extra ? `<button onclick="dropExtra(${idx})" class="${ACTION} w-full text-red-400">${dropAsk === ex.id ? 'Toca otra vez para quitarlo' : 'Quitar de esta sesión'}</button>` : ''}
             </div>` : ''}
           </article>`;
-      }).join('') || `<p class="text-base text-gray-300 px-1 py-3">Este día no tiene ejercicios. Pulsa «Editar» para añadirlos.</p>`;
+      }).join('') || `<p class="text-base text-gray-300 px-1 py-3">Este día no tiene ejercicios. Añade el primero con el botón de abajo.</p>`;
+      document.getElementById('exercises-container').insertAdjacentHTML('beforeend', `<button onclick="openGenerator('extra')" class="w-full h-12 rounded-xl border border-dashed border-white/40 text-base font-bold text-white">Añadir ejercicio a esta sesión</button>`);
     }
 
     // Actualiza las propuestas mientras escribes, sin perder el foco
@@ -3358,18 +3381,21 @@ video {
 
     // Copia de la sesión actual que se guarda en el historial con su fecha
     function snapshotSession(meso, week, session) {
-      return getSession(meso, week, session).map(ex => {
+      return sessionOf(meso, week, session).map(ex => {
         const log = appState.logs[getLogKey(meso, week, ex.id)] || {};
         const parts = JSON.parse(JSON.stringify(getParts(log)));
-        if (log.done && ex.def && stationOf(ex.def, getMeta(meso, session).type)) parts[0] = ex.laps.map((_, i) => { const s = (parts[0] || [])[i] || {}; return s.t || s.ok ? s : Object.assign({}, s, { ok: true }); });
-        if (ex.kg && parts[0] && stationOf(ex.def, getMeta(meso, session).type)) parts[0].forEach((s, i) => { if (s && (s.t || s.ok) && num(s.w) === null) s.w = String((parts[0][i - 1] || {}).w || ex.kg); });
+        const st = ex.def && stationOf(ex.def, getMeta(meso, session).type);
+        if (st) {
+          if (log.done) parts[0] = Array.from({ length: Math.max(ex.laps.length, (parts[0] || []).length) }, (_, i) => { const s = (parts[0] || [])[i] || {}; return s.t || s.ok ? s : Object.assign({}, s, { ok: true }); });
+          if (parts[0]) hyRows(ex.def, st, parts[0]).forEach((r, i) => { if (r.did) Object.assign(parts[0][i], { ok: true }, r.d ? { d: String(r.d) } : {}, r.w ? { w: String(r.w) } : {}); });
+        }
         return { id: ex.id, parts, time: log.time || '', score: log.score || '', notes: log.notes || '', ...(ex.def ? { ex: Object.assign({ letter: ex.letter }, ex.def) } : {}) };
       });
     }
     // Si corriges un dato el mismo día en que marcaste la sesión, el historial también se actualiza
     function syncHistory() {
       if (appState.retro) return; // anotando otro día: no toca lo guardado hoy
-      const entry = appState.completed.find(c => c.date === localDate() && c.meso === currentMeso && c.week === currentWeek && c.session === currentSession);
+      const entry = appState.completed.find(c => c.date === localDate() && (c.meso || 'M5') === currentMeso && c.week === currentWeek && c.session === currentSession);
       if (entry) Object.assign(entry, { data: snapshotSession(currentMeso, currentWeek, currentSession), at: Date.now() });
     }
     function renderAllWorkouts() {
@@ -3386,10 +3412,10 @@ video {
     document.getElementById('mark-complete-btn').addEventListener('click', () => {
       const dateInput = document.getElementById('complete-date-input').value;
       const dateStr = (dateEdited && dateInput) || localDate();
-      if (currentMeso === HYX && !snapshotSession(HYX, currentWeek, currentSession).some(d => d.parts.flat().some(s => s && (s.t || s.ok)))) { showToast('Marca lo que hayas hecho o anota un tiempo'); return; }
+      if (currentMeso === HYX && !snapshotSession(HYX, currentWeek, currentSession).some(d => d.parts.flat().some(hyDid))) { showToast('Marca lo que hayas hecho o anota un tiempo'); return; }
       const meta = getMeta(currentMeso, currentSession);
       const data = snapshotSession(currentMeso, currentWeek, currentSession);
-      const existing = appState.completed.find(c => c.date === dateStr && c.meso === currentMeso && c.week === currentWeek && c.session === currentSession);
+      const existing = appState.completed.find(c => c.date === dateStr && (c.meso || 'M5') === currentMeso && c.week === currentWeek && c.session === currentSession);
       if (existing) {
         existing.data = data;
         existing.at = Date.now();
@@ -4125,12 +4151,14 @@ video {
         // En las programaciones propias se guarda cómo era el ejercicio ese día, por si luego lo cambias o lo quitas
         const ex = d.ex ? toExercise(cleanDef(d.ex), String(d.ex.letter || '').slice(0, 3)) : list.find(e => e.id === d.id);
         if (!ex) return '';
-        const plan = hasSets(ex) ? getSetPlan(ex) : [];
+        const plan = hasSets(ex) ? getSetPlan(ex) : [], st = ex.def && stationOf(ex.def, isHyroxItem(item) ? 'hyrox' : item.type);
+        const label = (s, pi, i) => st && num(s && s.d) ? `${i + 1} · ${hyUnit(st, num(s.d))}` : rowLabel(plan[pi], i);
+        const did = st ? hyRows(ex.def, st, (d.parts || [])[0] || []).filter(r => r.did) : [];
         const lines = (d.parts || []).map((rows, pi) => {
-          const chips = rows.map((s, i) => setText(s) === '—' ? '' : `<span class="inline-flex gap-1.5 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[13px] text-white font-semibold whitespace-nowrap"><span class="text-gray-400">${esc(rowLabel(plan[pi], i))}</span>${setText(s)}</span>`).join('');
+          const chips = rows.map((s, i) => setText(s) === '—' ? '' : `<span class="inline-flex gap-1.5 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[13px] text-white font-semibold whitespace-nowrap"><span class="text-gray-400">${esc(label(s, pi, i))}</span>${setText(s)}</span>`).join('');
           return chips && `${plan[pi] && plan[pi].name ? `<p class="text-[13px] text-gray-400 mt-1.5">${esc(plan[pi].name)}</p>` : ''}<div class="flex flex-wrap gap-1.5 mt-1">${chips}</div>`;
         }).join('');
-        const other = [d.time && `Tiempo ${esc(d.time)}`, d.score && `Score ${esc(d.score)}`, esc(d.notes)].filter(Boolean).join(' · ');
+        const other = [did.length > 1 && `Total ${hyUnit(st, did.reduce((a, r) => a + (r.d || 0), 0))}`, d.time && `Tiempo ${esc(d.time)}`, d.score && `Score ${esc(d.score)}`, esc(d.notes)].filter(Boolean).join(' · ');
         if (!lines && !other) return '';
         return `<div class="pt-2.5"><p class="text-[13px] font-bold text-gray-200">${esc(ex.letter)}) ${esc(ex.name)}</p>${lines}${other ? `<p class="text-[13px] text-gray-300 mt-1">${other}</p>` : ''}</div>`;
       }).join('');
@@ -4163,9 +4191,9 @@ video {
                     <div class="text-[13px] text-gray-400">${item.meso === LOOSE ? 'Sesión suelta' : item.meso === HYX ? 'Preparación' : `Semana ${item.week}`}</div>
                   </div>
                 </div>
-                <button onclick="deleteCompleted(${item.ts})" class="h-11 px-2 text-sm text-gray-300 hover:text-red-400 font-semibold transition">Eliminar</button>
                 </div>
                 ${historyHtml(item)}
+                <div class="grid grid-cols-2 gap-2 mt-3"><button onclick="editEntry(${item.ts})" class="${ACTION}">Editar</button><button onclick="deleteCompleted(${item.ts})" class="${ACTION} text-red-400">Eliminar</button></div>
               </div>
             `;
           }).join('')}
@@ -4363,6 +4391,7 @@ video {
       appState.programs = (Array.isArray(appState.programs) ? appState.programs : []).map(cleanProgram).filter(Boolean);
       appState.library = (Array.isArray(appState.library) ? appState.library : []).map(cleanDef);
       appState.hyrox = cleanHyrox(appState.hyrox);
+      appState.extras = cleanExtras(appState.extras);
       appState.programs.forEach(p => {
         const days = {}, sessions = {};
         p.days.forEach((d, i) => {
@@ -4527,7 +4556,7 @@ video {
 
     function renderBuilder(top) {
       stopPreview();
-      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'day' ? dayHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
+      builderEl.innerHTML = bView === 'picker' ? pickerHtml() : bView === 'exercise' ? exerciseHtml() : bView === 'extra' ? extraHtml() : bView === 'day' ? dayHtml() : bView === 'start' ? startHtml() : bView === 'genProgram' ? genProgramHtml() : bView === 'hyrox' ? hyroxHtml() : bView === 'genSession' ? genSessionHtml() : programHtml();
       if (bView === 'picker') renderPickerList();
       if (bView === 'exercise') startPreview();
       if (top) builderEl.scrollTop = 0;
@@ -4595,7 +4624,7 @@ video {
     function pickerHtml() {
       const tabs = ['Todos', ...(appState.library.length ? ['Míos'] : []), 'Hyrox', ...Object.keys(MOVE_GROUPS), 'WOD'];
       if (!tabs.includes(bFilter)) bFilter = 'Todos';
-      return bHead('', draft.oneDay ? 'Ejercicios' : `Añadir a D${bDay + 1}`, `<button id="b-done" onclick="bView = 'program'; renderBuilder()" class="${B_MAIN}">Hecho</button>`) + `
+      return bHead('', draft.oneDay ? 'Ejercicios' : `Añadir a D${bDay + 1}`, `<button id="b-done" onclick="pickerDone()" class="${B_MAIN}">Hecho</button>`) + `
         <div class="max-w-2xl mx-auto px-3 py-4 space-y-3" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
           <input type="search" value="${esc(bSearch)}" placeholder="Nombre o músculo: tríceps, espalda…" aria-label="Buscar por nombre o por músculo" oninput="bSearch = this.value; renderPickerList()" class="${B_INPUT}" />
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar -mx-3 px-3">${tabs.map(t => `<button onclick="bFilter = '${t}'; renderBuilder()" aria-pressed="${t === bFilter}" class="h-11 px-4 shrink-0 rounded-xl border text-sm font-semibold ${pickClass(t === bFilter)}">${t}</button>`).join('')}</div>
@@ -5375,10 +5404,8 @@ video {
       return (item.data || []).flatMap(x => {
         const def = x.ex && cleanDef(x.ex), st = stationOf(def, type);
         if (!st) return [];
-        const d = hyDistance(st, def.dist);
-        return ((x.parts || [])[0] || []).map(s => {
-          const t = hySeconds(s && s.t), w = STATIONS[st].w ? num(s && s.w) ?? def.kg : null;
-          return !s || (!t && !s.ok) ? null : { date: item.date, st, d, w, t, est: hyEstimate(st, d, w, t) };
+        return hyRows(def, st, (x.parts || [])[0] || []).map(({ did, d, w, t }) => {
+          return !did ? null : { date: item.date, st, d, w, t, est: hyEstimate(st, d, w, t) };
         }).filter(Boolean);
       });
     }
@@ -5500,7 +5527,7 @@ video {
     function hyLive(ex, saved) {
       const st = stationOf(ex.def, getMeta(currentMeso, currentSession).type);
       if (!st || !hyCat()) return '';
-      const d = hyDistance(st, ex.def.dist), list = saved.map(s => hyEstimate(st, d, num(s && s.w) ?? ex.kg, hySeconds(s && s.t))).filter(Boolean);
+      const list = hyRows(ex.def, st, saved).map(r => hyEstimate(st, r.d, r.w, r.t)).filter(Boolean);
       if (!list.length) return '';
       const best = list.reduce((a, b) => b.s < a.s ? b : a);
       return `<p class="text-sm text-white bg-purpleAccent/10 border border-purpleAccent/30 rounded-xl px-3 py-2">${best.exact ? 'Marca oficial' : 'En oficial'} (${hySpec(st, STATIONS[st].d, hyKg(st))}): <b>${best.exact ? '' : '≈\u00a0'}${hms(best.s)}</b>${best.weak ? '. Orientativo: está lejos de lo oficial.' : ''}</p>`;
@@ -5624,7 +5651,9 @@ video {
       r.used = placeSaved(currentMeso, currentWeek, currentSession).length > 0;
       r.logs = Object.fromEntries(keys.map(k => [k, appState.logs[k] ? JSON.parse(JSON.stringify(appState.logs[k])) : null]));
       // Si esa sesión ya se guardó otro día, se empieza en blanco y al terminar vuelven sus datos
-      if (r.used) keys.forEach(k => { delete appState.logs[k]; });
+      const extra = extraKey(currentMeso, currentWeek, currentSession);
+      r.extras = JSON.parse(JSON.stringify((appState.extras || {})[extra] || []));
+      if (r.used) { keys.forEach(k => { delete appState.logs[k]; }); setExtras(extra, []); }
       appState.retro = r;
       retroDate();
     }
@@ -5646,6 +5675,7 @@ video {
       if (!r) return;
       stopRest();
       if (!saved || r.used) Object.entries(r.logs).forEach(([k, log]) => { if (log) appState.logs[k] = log; else delete appState.logs[k]; });
+      if (!saved || r.used) setExtras(extraKey(r.place.meso, r.place.week, r.place.session), r.extras);
       delete appState.retro;
       // Las sesiones sueltas y de Hyrox conservan su numeración para no repetir semana
       const places = appState.places || {};
@@ -5662,15 +5692,158 @@ video {
       retroDate();
       changeView();
       openDay(r.date);
-      showToast(saved ? `Guardado el ${dayText(r.date)}` : 'No se ha guardado nada');
+      showToast(saved ? `Guardado el ${dayText(r.date)}` : r.edit ? 'Sin cambios' : 'No se ha guardado nada');
     }
     function renderRetro() {
       const r = appState.retro;
-      document.getElementById('retro-bar').innerHTML = r ? `<div class="bg-card border border-cyanAccent/60 rounded-2xl p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] text-gray-300">Anotando otro día</p><p class="text-base font-bold text-white">${retroText(r.date)}</p></div><button onclick="retroEnd(false)" class="${ACTION} shrink-0">Cancelar</button></div>` : '';
+      document.getElementById('retro-bar').innerHTML = r ? `<div class="bg-card border border-cyanAccent/60 rounded-2xl p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] text-gray-300">${r.edit ? 'Corrigiendo el entreno del' : 'Anotando otro día'}</p><p class="text-base font-bold text-white">${retroText(r.date)}</p></div><button onclick="retroEnd(false)" class="${ACTION} shrink-0">Cancelar</button></div>` : '';
       document.getElementById('retro-bar').classList.toggle('hidden', !r);
       document.getElementById('plan-box').classList.toggle('hidden', !!r);
       document.getElementById('complete-date-input').classList.toggle('hidden', !!r);
       document.querySelector('#mark-complete-btn span').textContent = r ? `Guardar el ${dayText(r.date)}` : 'Guardar entreno';
+    }
+
+    // =========================================================================
+    // METROS REALES EN LAS PRUEBAS HYROX Y EJERCICIOS AÑADIDOS A UNA SESIÓN
+    // Fila de una prueba: { d metros o reps hechos, w, t, ok }. Lo que dejas en gris vale lo de la fila anterior.
+    // appState.extras[`${meso}_W${week}_${sesión}`] = [def]: solo para esa semana, no cambia la programación
+    // =========================================================================
+    const hyDid = s => !!s && !!(s.t || s.ok || num(s.w) !== null || num(s.d) !== null);
+    function hyRows(def, st, rows) {
+      let d = hyDistance(st, def.dist), w = STATIONS[st].w ? def.kg : null;
+      return Array.from(rows, s => {
+        d = num(s && s.d) || d;
+        w = STATIONS[st].w ? num(s && s.w) ?? w : null;
+        return { did: hyDid(s), d, w, t: hySeconds(s && s.t) };
+      });
+    }
+    const currentStation = ex => stationOf(ex.def, getMeta(currentMeso, currentSession).type);
+    function hyTotal(ex, st) {
+      const rows = hyRows(ex.def, st, getParts(logOf(ex))[0] || []).filter(r => r.did);
+      if (!rows.length) return '';
+      const kg = Math.max(...rows.map(r => r.w || 0));
+      return `Total: <b>${hyUnit(st, rows.reduce((a, r) => a + (r.d || 0), 0))}</b> en ${rows.length} ${rows.length === 1 ? 'serie' : 'series'}${kg ? ` · máx. ${hyKgText(st, kg)}` : ''}`;
+    }
+    function stationInputs(ex, idx, key, st) {
+      const S = STATIONS[st], saved = getParts(logOf(ex))[0] || [], n = Math.max(ex.laps.length, saved.length), rows = hyRows(ex.def, st, Array.from({ length: n }, (_, i) => saved[i])), before = (previousParts(ex) || { parts: [] }).parts[0] || [];
+      const unit = S.reps ? 'Reps' : 'Metros', kgName = st === 'farmerCarry' ? 'Kg/mano' : 'Kg', head = t => `<span class="text-[13px] text-gray-400">${t}</span>`;
+      const box = (i, f, value, hint, name, attr) => `<input type="number" inputmode="decimal" step="any" min="0" ${attr}="${i}" value="${esc(value)}" placeholder="${esc(hint ?? '')}" aria-label="Serie ${i + 1}, ${name}" oninput="updateSet('${key}', 0, ${i}, '${f}', this.value); hySync(${idx})" class="${FIELD} px-2 [appearance:textfield]" />`;
+      return `<div class="grid ${S.w ? 'grid-cols-[1rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)_3rem]' : 'grid-cols-[1rem_minmax(0,1fr)_minmax(0,1fr)_3rem]'} gap-x-2 gap-y-2 items-center">
+        <span></span>${head(unit)}${S.w ? head(kgName) : ''}${head('Tiempo')}<span></span>
+        ${rows.map((r, i) => { const s = saved[i] || {}; return `<span class="text-base font-black text-white">${i + 1}</span>
+          ${box(i, 'd', s.d ?? '', i || num(s.d) === null ? r.d : '', unit.toLowerCase(), 'data-lap-d')}
+          ${S.w ? box(i, 'w', s.w, r.w, 'peso en kg', 'data-lap-kg') : ''}
+          <input type="text" inputmode="numeric" data-lap="${i}" value="${esc(s.t)}" placeholder="${before[i] && before[i].t ? `Antes: ${esc(before[i].t)}` : '2:45'}" aria-label="Serie ${i + 1}, tiempo" oninput="updateSet('${key}', 0, ${i}, 't', this.value); hySync(${idx})" onchange="this.value = tidyTime(this.value); updateSet('${key}', 0, ${i}, 't', this.value); hySync(${idx})" class="${FIELD} px-2" />
+          <button onclick="confirmLap(${idx}, ${i})" aria-pressed="${!!s.ok}" aria-label="Confirmar serie ${i + 1}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${s.ok ? 'bg-limeAccent border-limeAccent text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`; }).join('')}
+      </div>
+      <div class="flex flex-wrap gap-2"><button onclick="addLap(${idx}, ${n})" class="${ACTION}">Añadir serie</button>${n > ex.laps.length ? `<button onclick="removeSet('${key}', 0, ${n})" class="${ACTION}">Quitar la última</button>` : ''}</div>
+      <p data-hy-total class="text-sm text-gray-200">${hyTotal(ex, st)}</p><div data-hy-live>${hyLive(ex, saved)}</div>
+      <label class="block text-[13px] text-gray-300">Notas<input type="text" placeholder="Sensaciones, ritmo…" value="${esc(logOf(ex).notes)}" oninput="updateLog('${key}', 'notes', this.value)" class="${FIELD} px-3 mt-1" /></label>`;
+    }
+    // Mientras escribes: propone lo mismo en las filas siguientes y actualiza el total
+    function hySync(idx) {
+      const ex = sessionExercises()[idx], st = currentStation(ex), card = document.getElementById(`ex-${idx}`), saved = getParts(logOf(ex))[0] || [];
+      hyRows(ex.def, st, Array.from({ length: Math.max(ex.laps.length, saved.length) }, (_, i) => saved[i])).forEach((r, i) => {
+        const d = card.querySelector(`[data-lap-d="${i}"]`), w = card.querySelector(`[data-lap-kg="${i}"]`);
+        if (d && !d.value) d.placeholder = r.d ?? '';
+        if (w && !w.value) w.placeholder = r.w ?? '';
+      });
+      card.querySelector('[data-hy-total]').innerHTML = hyTotal(ex, st);
+      card.querySelector('[data-hy-live]').innerHTML = hyLive(ex, saved);
+    }
+    function addLap(idx, n) {
+      const key = getLogKey(currentMeso, currentWeek, sessionExercises()[idx].id);
+      updateSet(key, 0, n, 'w', '');
+      appState.logs[key].done = false;
+      saveState();
+      renderSessionHeader();
+      renderExercises();
+    }
+
+    // ---------- Añadir ejercicios a la sesión abierta ----------
+    const extraKey = (meso, week, session) => `${meso}_W${week}_${session}`;
+    function sessionOf(meso, week, session) {
+      const base = getSession(meso, week, session), extra = (appState.extras || {})[extraKey(meso, week, session)] || [];
+      return extra.length ? [...base, ...extra.map((d, i) => Object.assign(toExercise(d, letterOf(base.length + i)), { extra: true }))] : base;
+    }
+    function cleanExtras(list) {
+      return Object.fromEntries(Object.entries(list && typeof list === 'object' ? list : {}).filter(([k, v]) => /^[A-Za-z0-9]+_W\d+_S\d+$/.test(k) && Array.isArray(v) && v.length).map(([k, v]) => [k, v.slice(0, 40).map(cleanDef)]));
+    }
+    function setExtras(key, list) {
+      appState.extras = Object.assign({}, appState.extras);
+      if (list && list.length) appState.extras[key] = list; else delete appState.extras[key];
+    }
+    function addExtras(defs) {
+      closeBuilder();
+      if (!defs.length) return;
+      const key = extraKey(currentMeso, currentWeek, currentSession), first = sessionExercises().length;
+      setExtras(key, [...((appState.extras || {})[key] || []), ...defs.map(d => cleanDef(Object.assign({}, d, { id: newId('x') })))]);
+      syncHistory();
+      saveState();
+      openIdx = first;
+      renderSessionSelector(); renderSessionHeader(); renderExercises();
+      document.getElementById(`ex-${first}`).scrollIntoView({ block: 'start' });
+    }
+    // La prueba entra con los metros y el peso de la última vez; si no hay, con los oficiales
+    function addStation(st) {
+      const last = hyMarks().filter(m => m.st === st).pop() || {}, S = STATIONS[st];
+      addExtras([hyBlock(st, { sets: 1, kg: last.w || (hyCat() ? hyKg(st) : null), dist: `${String(last.d || S.d).replace('.', ',')} ${S.reps ? 'reps' : 'm'}` })]);
+    }
+    function extraPicker() {
+      draft = { id: '', name: '', weeks: 0, archived: false, n: 1, oneDay: true, extra: true, days: [blankDay(0)] };
+      bDay = 0; bFilter = 'Todos';
+      openPicker();
+    }
+    function pickerDone() {
+      if (draft.extra) { addExtras(draft.days[0].ex); return; }
+      bView = 'program';
+      renderBuilder();
+    }
+    function extraHtml() {
+      return bHead(bBack('closeBuilder()', 'Cerrar'), 'Añadir ejercicio', '') + bBody(`
+        <p class="text-base text-white">Se añade a <b>${esc(getMeta(currentMeso, currentSession).name)}</b>, solo en esta sesión. Tu programación no cambia.</p>
+        <div><h3 class="text-base font-black text-white mb-2">Prueba Hyrox</h3><div class="flex flex-wrap gap-1.5">${ST_KEYS.map(st => `<button onclick="addStation('${st}')" class="${ACTION}">${STATIONS[st].n}</button>`).join('')}</div></div>
+        <div><h3 class="text-base font-black text-white mb-2">Otro ejercicio</h3><button onclick="extraPicker()" class="${ACTION} w-full">Buscar en la lista</button></div>`);
+    }
+    let dropAsk = '';
+    function dropExtra(idx) {
+      const ex = sessionExercises()[idx], key = extraKey(currentMeso, currentWeek, currentSession);
+      if (dropAsk !== ex.id) { dropAsk = ex.id; renderExercises(); return; }
+      dropAsk = '';
+      setExtras(key, appState.extras[key].filter(d => d.id !== ex.id));
+      delete appState.logs[getLogKey(currentMeso, currentWeek, ex.id)];
+      syncHistory();
+      saveState();
+      openIdx = null;
+      renderSessionSelector(); renderSessionHeader(); renderExercises();
+    }
+
+    // ---------- Corregir un entreno del calendario ----------
+    function editEntry(ts) {
+      const item = appState.completed.find(c => c.ts === ts), meso = item && (item.meso || 'M5');
+      if (!item || retroBusy()) return;
+      if (!PROGRAMS[meso]) { showToast('Esa programación ya no existe'); return; }
+      retroDay = item.date;
+      const r = retroOpen(), data = JSON.parse(JSON.stringify(item.data || [])), defs = data.filter(d => d.ex).map(d => cleanDef(Object.assign({}, d.ex, { id: d.id })));
+      if (isLoose(meso)) {
+        appState.programs = [...appState.programs.filter(p => p.id !== meso), { id: meso, name: PROGRAMS[meso].label, weeks: 0, archived: false, at: Date.now(), days: [{ name: item.title || PROGRAMS[meso].label, type: item.type, ex: defs }] }];
+        installPrograms();
+      }
+      currentMeso = meso; currentWeek = item.week; currentSession = item.session;
+      retroBegin(r);
+      // Si es el único entreno guardado de esa semana, lo que corrijas vale también para tus tablas
+      r.used = placeSaved(meso, item.week, item.session).length > 1;
+      r.edit = true;
+      const base = getSession(meso, item.week, item.session);
+      setExtras(extraKey(meso, item.week, item.session), defs.filter(d => !base.some(e => e.id === d.id)));
+      Object.keys(r.logs).forEach(k => { delete appState.logs[k]; });
+      data.forEach(d => {
+        const done = (d.parts || []).flat().some(s => s && (hyDid(s) || num(s.r) !== null)) || !!(d.time || d.score);
+        appState.logs[getLogKey(meso, item.week, d.id)] = { parts: d.parts || [], time: d.time || '', score: d.score || '', notes: d.notes || '', done, at: Date.now() };
+      });
+      closeBuilder();
+      changeView();
+      showTab('workouts');
     }
 
     // =========================================================================
