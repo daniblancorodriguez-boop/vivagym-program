@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Vivagym Program</title>
+  <title>Viva Program</title>
   <meta name="description" content="Diario de entrenamiento: tus propias programaciones, preparación Hyrox y registro por serie, animaciones, descansos y estadísticas." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-180.png" />
@@ -12,7 +12,7 @@
     // Antes de pintar, para que no parpadee
     try { if (localStorage.getItem('vivagym_tema') === 'claro') { document.documentElement.classList.remove('dark'); document.querySelector('meta[name="theme-color"]').content = '#EDF1F7'; } } catch (e) {}
   </script>
-  <meta name="apple-mobile-web-app-title" content="Vivagym" />
+  <meta name="apple-mobile-web-app-title" content="Viva Program" />
   <!-- Inline SVG Favicon: Geometric Dumbbell + Lightning -->
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="preload" href="fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin />
@@ -758,6 +758,10 @@ video {
   margin-bottom: auto;
 }
 
+.\!mt-2 {
+  margin-top: 0.5rem !important;
+}
+
 .-ml-2 {
   margin-left: -0.5rem;
 }
@@ -834,6 +838,17 @@ video {
   margin-top: 1.25rem;
 }
 
+.mt-auto {
+  margin-top: auto;
+}
+
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .block {
   display: block;
 }
@@ -866,6 +881,10 @@ video {
   height: 60px !important;
 }
 
+.\!h-\[min\(105vw\2c 44vh\2c 520px\)\] {
+  height: min(105vw, 44vh, 520px) !important;
+}
+
 .\!h-auto {
   height: auto !important;
 }
@@ -896,10 +915,6 @@ video {
 
 .h-3 {
   height: 0.75rem;
-}
-
-.h-32 {
-  height: 8rem;
 }
 
 .h-4 {
@@ -942,8 +957,16 @@ video {
   height: 90px;
 }
 
+.h-\[min\(70vw\2c 34vh\2c 360px\)\] {
+  height: min(70vw, 34vh, 360px);
+}
+
 .h-full {
   height: 100%;
+}
+
+.min-h-\[184px\] {
+  min-height: 184px;
 }
 
 .min-h-\[2\.75em\] {
@@ -998,10 +1021,6 @@ video {
   width: 0.875rem;
 }
 
-.w-32 {
-  width: 8rem;
-}
-
 .w-4 {
   width: 1rem;
 }
@@ -1016,10 +1035,6 @@ video {
 
 .w-7 {
   width: 1.75rem;
-}
-
-.w-\[18\%\] {
-  width: 18%;
 }
 
 .w-full {
@@ -1303,12 +1318,6 @@ video {
   margin-bottom: calc(1.25rem * var(--tw-space-y-reverse));
 }
 
-.space-y-7 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(1.75rem * calc(1 - var(--tw-space-y-reverse)));
-  margin-bottom: calc(1.75rem * var(--tw-space-y-reverse));
-}
-
 .divide-y > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-y-reverse: 0;
   border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
@@ -1373,22 +1382,12 @@ video {
   border-radius: 8px;
 }
 
-.rounded-r {
-  border-top-right-radius: 0.25rem;
-  border-bottom-right-radius: 0.25rem;
-}
-
 .border {
   border-width: 1px;
 }
 
 .border-2 {
   border-width: 2px;
-}
-
-.border-y {
-  border-top-width: 1px;
-  border-bottom-width: 1px;
 }
 
 .border-y-2 {
@@ -1549,11 +1548,6 @@ video {
   background-color: rgb(196 40 43 / var(--tw-bg-opacity, 1));
 }
 
-.bg-steel {
-  --tw-bg-opacity: 1;
-  background-color: rgb(var(--c-steel) / var(--tw-bg-opacity, 1));
-}
-
 .bg-transparent {
   background-color: transparent;
 }
@@ -1692,11 +1686,6 @@ video {
   padding-bottom: 1rem;
 }
 
-.py-6 {
-  padding-top: 1.5rem;
-  padding-bottom: 1.5rem;
-}
-
 .pb-1 {
   padding-bottom: 0.25rem;
 }
@@ -1719,6 +1708,10 @@ video {
 
 .pb-44 {
   padding-bottom: 11rem;
+}
+
+.pb-6 {
+  padding-bottom: 1.5rem;
 }
 
 .pl-4 {
@@ -1785,12 +1778,16 @@ video {
   font-size: 32px !important;
 }
 
+.\!text-\[34px\] {
+  font-size: 34px !important;
+}
+
 .\!text-\[38px\] {
   font-size: 38px !important;
 }
 
-.\!text-\[42px\] {
-  font-size: 42px !important;
+.\!text-\[46px\] {
+  font-size: 46px !important;
 }
 
 .\!text-xl {
@@ -1839,6 +1836,10 @@ video {
 
 .text-\[44px\] {
   font-size: 44px;
+}
+
+.text-\[46px\] {
+  font-size: 46px;
 }
 
 .text-\[64px\] {
@@ -1896,6 +1897,10 @@ video {
 .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
+}
+
+.\!leading-\[1\.12\] {
+  line-height: 1.12 !important;
 }
 
 .\!leading-none {
@@ -2243,6 +2248,17 @@ input[type=number]::-webkit-inner-spin-button{
     .plate-cyan { background: rgb(var(--c-cyan)); color: rgb(var(--c-oncyan)); }
     .plate-orange { background: rgb(var(--c-orange)); color: rgb(var(--c-onorange)); }
     .plate-purple { background: rgb(var(--c-purple)); color: rgb(var(--c-onpurple)); }
+    /* Fotos: siempre oscuras, en los dos modos */
+    .on-photo #head-text, .on-photo #theme-btn { color: #F3F5F8; }
+    .hero { position: relative; overflow: hidden; background: #030C14; color: #F3F5F8; display: flex; flex-direction: column; }
+    .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+    .hero > :not(img) { position: relative; }
+    .hero h1, .hero h2 { color: #F3F5F8 !important; }
+    .dark .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(to bottom, rgb(var(--c-bg) / 0), rgb(var(--c-bg))); }
+    .hero > .hero-act { z-index: 1; margin-top: auto; }
+    .hero-top { background: linear-gradient(to bottom, rgb(3 12 20 / 0.75) 55%, rgb(3 12 20 / 0)); }
+    .home-hero { height: min(112vw, 54vh, 600px); margin: calc(-3.25rem - env(safe-area-inset-top)) -0.75rem 0; }
+    @media (min-width: 640px) { .home-hero { margin-left: 0; margin-right: 0; border-radius: 0 0 12px 12px; } }
     /* Títulos y cifras */
     #content h2, #content h3, .font-black, #builder h2, #info-modal h3 { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0; }
     #content h2, #info-modal h3 { font-size: 1.75rem; line-height: 1.1; }
@@ -2263,10 +2279,10 @@ input[type=number]::-webkit-inner-spin-button{
 <body class="min-h-screen flex flex-col bg-bg text-gray-100 antialiased">
 
   <!-- Header -->
-  <header style="padding-top:env(safe-area-inset-top)">
+  <header class="relative z-10" style="padding-top:env(safe-area-inset-top)">
     <div class="max-w-2xl mx-auto px-3 sm:px-4 pt-1 flex items-center justify-between gap-3">
-      <p id="head-text" class="min-w-0 truncate text-base font-semibold text-gray-300">Vivagym Program</p>
-      <button id="theme-btn" onclick="toggleTheme()" class="w-11 h-11 -mr-1 shrink-0 rounded-xl text-gray-200 flex items-center justify-center"></button>
+      <p id="head-text" class="min-w-0 truncate font-cond font-bold text-2xl text-white">Viva Program</p>
+      <button id="theme-btn" onclick="toggleTheme()" class="w-11 h-11 -mr-1 shrink-0 rounded-xl text-white flex items-center justify-center"></button>
     </div>
   </header>
 
@@ -2274,7 +2290,7 @@ input[type=number]::-webkit-inner-spin-button{
   <main id="content" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-1 pb-44">
 
     <!-- ==================== INICIO ==================== -->
-    <section id="tab-home" class="space-y-7 max-w-2xl mx-auto"></section>
+    <section id="tab-home" class="space-y-5 max-w-2xl mx-auto"></section>
 
     <!-- ==================== TAB 1: ENTRENOS ==================== -->
     <section id="tab-workouts" class="hidden space-y-3">
@@ -3128,7 +3144,7 @@ input[type=number]::-webkit-inner-spin-button{
     function downloadBackup() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(appState)], { type: 'application/json' }));
-      a.download = `vivagym-copia-${localDate()}.json`;
+      a.download = `viva-program-copia-${localDate()}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       appState.lastBackup = Date.now();
@@ -3327,7 +3343,55 @@ input[type=number]::-webkit-inner-spin-button{
     }
 
     // Mismo ejercicio la semana anterior
+    // =========================================================================
+    // LA ÚLTIMA VEZ: qué hiciste en cada ejercicio, en cualquier sesión o programación guardada
+    // =========================================================================
+    let useIndex = new Map(), useStamp = '';
+    const partName = (ex, pi, plan = getSetPlan(ex)) => {
+      const part = plan[pi] && plan[pi].name;
+      return !part ? ex.name : /^Agarre/.test(part) ? cleanName(movesOf(ex)[pi]) : spanish(part.replace(/^C\d · /, ''));
+    };
+    const useKeyOf = (name, timed) => `${name.toLowerCase()}${timed ? '|s' : ''}`;
+    function lastUses(key) {
+      const stamp = appState.completed.reduce((a, c) => a + (c.at || 0) + (c.ts || 0), 0) + '|' + appState.completed.length;
+      if (stamp !== useStamp) {
+        useStamp = stamp;
+        useIndex = new Map();
+        appState.completed.forEach(item => {
+          const meso = item.meso || 'M5', list = PROGRAMS[meso] ? getSession(meso, item.week, item.session) : [];
+          (item.data || []).forEach(d => {
+            const ex = d.ex ? toExercise(cleanDef(d.ex), '') : list.find(e => e.id === d.id);
+            if (!ex || !hasSets(ex) || ex.laps) return;
+            const plan = getSetPlan(ex);
+            (d.parts || []).forEach((rows, pi) => {
+              if (!plan[pi] || !rows.some(s => s && num(s.w) !== null)) return;
+              const k = useKeyOf(partName(ex, pi, plan), isTimed(ex));
+              if (!useIndex.has(k)) useIndex.set(k, []);
+              useIndex.get(k).push({ date: item.date, ts: item.ts || 0, meso, week: item.week, session: item.session, plan: plan[pi], rows });
+            });
+          });
+        });
+        useIndex.forEach(list => list.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.ts - a.ts));
+      }
+      return useIndex.get(key) || [];
+    }
+    // La semana anterior de esta misma sesión manda, porque repite series y reps. Si no hay, lo último que hiciste en cualquier otra
     function previousParts(ex) {
+      const own = ownPrevious(ex), used = own && own.parts.flat().some(s => s && (s.t || num(s.w) !== null || num(s.r) !== null));
+      if (own) own.from = own.plan.map(() => currentMeso === HYX ? 'Antes' : `Semana ${currentWeek - 1}`);
+      if (used || !hasSets(ex) || ex.laps) return own;
+      const limit = appState.retro ? appState.retro.date : localDate(), plan = getSetPlan(ex);
+      const uses = plan.map((_, pi) => lastUses(useKeyOf(partName(ex, pi, plan), isTimed(ex))).find(u => u.date <= limit && !(u.meso === currentMeso && u.week === currentWeek && u.session === currentSession)));
+      if (!uses.some(Boolean)) return own;
+      return { other: true, plan: uses.map((u, pi) => u ? u.plan : plan[pi]), parts: uses.map(u => u ? u.rows : []), from: uses.map(u => u ? `El ${dayText(u.date)}` : ''), uses };
+    }
+    // Para la lista de ejercicios: el mejor peso de la última vez
+    function lastText(name) {
+      const u = lastUses(useKeyOf(name, false))[0], s = u && u.rows.filter(x => x && num(x.w) !== null).sort((a, b) => num(b.w) - num(a.w))[0];
+      return s ? `Última vez: ${shortSet(s).replace('×', ' kg × ')}` : '';
+    }
+
+    function ownPrevious(ex) {
       if (currentWeek === 1) return null;
       if (currentMeso === HYX) { // la última vez que hiciste ese mismo bloque
         for (let w = currentWeek - 1; w > 0; w--) { const log = appState.logs[getLogKey(HYX, w, ex.id)]; if (log && getParts(log).length) return { plan: getSetPlan(ex), parts: getParts(log) }; }
@@ -3353,15 +3417,15 @@ input[type=number]::-webkit-inner-spin-button{
     function suggestions(ex, pi) {
       const part = getSetPlan(ex)[pi], saved = getParts(logOf(ex))[pi] || [], prev = previousParts(ex);
       const total = rowCount(ex, pi);
-      let lastW = '', lastR = '';
+      let lastW = '', lastR = '', moved = false;
       return Array.from({ length: total }, (_, i) => {
         const label = rowLabel(part, i), row = part.rows[i] || (ex.def && !ex.def.drops ? part.rows[part.rows.length - 1] : undefined), set = saved[i] || {}, before = previousSet(prev, pi, label) || {};
         const isDrop = label.startsWith('DS');
         const goal = row && /^\d+(\/\d+| ?s)?$/.test(row.target) ? row.target.match(/\d+/)[0] : '';
         const fresh = isDrop || (row && row.fresh); // drop set y back off cambian de peso: no se copia el de la serie anterior
-        const w = fresh ? (before.w || '') : (lastW || before.w || '');
+        const w = fresh ? (before.w || '') : (moved ? lastW : before.w || lastW); // si hoy cambias el peso, las siguientes te siguen
         const r = goal || before.r || (fresh || label.startsWith('RP') ? '' : lastR);
-        if (!isDrop) { lastW = set.w || w; lastR = set.r || r; }
+        if (!isDrop) { if (set.w && num(set.w) !== num(before.w) && !fresh) moved = true; lastW = set.w || w; lastR = set.r || r; }
         const target = row && row.target ? row.target : isDrop ? 'drop' : label.startsWith('RP') ? 'pausa' : /RIR 0/.test(ex.rx) ? 'fallo' : '';
         return { label, target, tag: row && row.tag, w, r, before, set };
       });
@@ -3452,7 +3516,7 @@ input[type=number]::-webkit-inner-spin-button{
               const timed = isTimed(ex), name = `${partName || ex.name}, serie ${s.label}`, ok = !!s.set.ok, before = shortSet(s.before).replace(/reps$/, timed ? 's' : 'reps');
               const input = (f, mode) => `<input type="number" inputmode="${mode}" step="any" min="0" data-set="${pi}-${i}-${f}" placeholder="${esc(s[f])}" value="${esc(s.set[f])}" aria-label="${esc(name)}, ${f === 'w' ? 'peso en kg' : timed ? 'segundos' : 'repeticiones'}" oninput="updateSet('${key}', ${pi}, ${i}, '${f}', this.value); refreshSuggestions(${idx})" class="${FIELD} px-2" />`;
               return `<span class="text-base font-black text-white">${head || s.label}</span>
-                <span class="text-[13px] leading-snug text-gray-200 whitespace-nowrap">${title ? `${esc(title)}<br>` : ''}${esc(/^(\d[\d\/-]*|m[áa]x)$/i.test(s.target) ? s.target + ' reps' : s.target)}${s.tag && !title ? `<br>${s.tag}` : ''}${before ? `<br><span class="text-gray-400" title="Semana ${currentWeek - 1}">${before}</span>` : ''}</span>
+                <span class="text-[13px] leading-snug text-gray-200 whitespace-nowrap">${title ? `${esc(title)}<br>` : ''}${esc(/^(\d[\d\/-]*|m[áa]x)$/i.test(s.target) ? s.target + ' reps' : s.target)}${s.tag && !title ? `<br>${s.tag}` : ''}${before ? `<br><span class="text-gray-400" title="La última vez">${before}</span>` : ''}</span>
                 ${input('w', 'decimal')}${input('r', 'numeric')}
                 <button onclick="confirmSet(${idx}, ${pi}, ${i})" aria-pressed="${ok}" aria-label="Confirmar ${esc(name)}" class="h-12 w-12 rounded-xl border-2 flex items-center justify-center transition-colors ${ok ? 'bg-act border-act text-gray-950' : 'border-white/30 text-gray-400'}">${CHECK}</button>`;
     }
@@ -3490,9 +3554,15 @@ input[type=number]::-webkit-inner-spin-button{
             ${rows.length > 1 ? `<button onclick="removeSet('${key}', ${pi}, ${rows.length})" class="${ACTION}">Quitar serie</button>` : ''}
           </div>
         </div>`;
-      }).join('') + (currentWeek > 1 && previousParts(ex) && previousParts(ex).parts.flat().some(s => shortSet(s)) ? `<p class="text-[13px] text-gray-400">En gris, bajo el objetivo: lo que hiciste en la semana ${currentWeek - 1}.</p>` : '');
+      }).join('') + lastNote(ex);
     }
 
+    function lastNote(ex) {
+      const prev = previousParts(ex);
+      if (!prev || !prev.parts.flat().some(s => s && shortSet(s))) return '';
+      const u = prev.other && prev.uses.find(Boolean);
+      return `<p class="text-[13px] text-gray-400">En gris, bajo el objetivo: ${u ? `la última vez, el ${dayText(u.date)}, en ${esc(tagOf(u.meso, u.session))}` : currentMeso === HYX ? 'la última vez' : `lo que hiciste en la semana ${currentWeek - 1}`}.</p>`;
+    }
     function wodInputs(ex, key) {
       const log = logOf(ex);
       const input = (f, label, hint) => `<label class="block text-[13px] text-gray-300">${label}<input type="text" placeholder="${hint}" value="${esc(log[f])}" oninput="updateLog('${key}', '${f}', this.value)" class="${FIELD} px-3 mt-1" /></label>`;
@@ -4455,7 +4525,7 @@ input[type=number]::-webkit-inner-spin-button{
       const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
       const month = appState.completed.filter(c => c.date.startsWith(prefix)), prev = new Date(calYear, calMonth - 1, 1), before = appState.completed.filter(c => c.date.startsWith(localDate(prev).slice(0, 7))).length, more = month.length - before;
       document.getElementById('calendar-count').textContent = month.length ? `${month.length} ${month.length === 1 ? 'entreno' : 'entrenos'}${before && more > 0 ? `, ${more} más que en ${monthNames[prev.getMonth()].toLowerCase()}` : ''}` : 'Sin entrenos este mes';
-      document.getElementById('calendar-legend').innerHTML = [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power'], ['hyrox', 'Hyrox']].map(([t, name]) => `<div class="min-w-0"><div class="h-2 rounded-full" style="background:rgb(var(--c-${plateOf(t)}))"></div><p class="font-black text-2xl text-white mt-1">${month.filter(c => itemType(c) === t).length}</p><p class="text-sm text-gray-300">${name}</p></div>`).join('');
+      document.getElementById('calendar-legend').innerHTML = [['bodybuilding', 'Fuerza'], ['conditioning', 'Resistencia'], ['power', 'Power'], ['hyrox', 'Hyrox']].map(([t, name]) => `<div class="min-w-0"><div class="flex items-center gap-2"><img src="texturas/disco-${plateOf(t)}.webp" alt="" width="28" height="28" /><p class="font-black text-2xl text-white">${month.filter(c => itemType(c) === t).length}</p></div><p class="text-sm text-gray-300 mt-0.5">${name}</p></div>`).join('');
 
       let cells = '';
       for (let i = 0; i < startDayIdx; i++) {
@@ -4466,9 +4536,9 @@ input[type=number]::-webkit-inner-spin-button{
         const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const dayWorkouts = appState.completed.filter(c => c.date === dateStr);
         // Un disco por día; con dos tipos de entreno, el segundo va en el centro
-        const types = [...new Set(dayWorkouts.flatMap(w => [itemType(w), ...(itemType(w) !== 'hyrox' && itemMarks(w).length ? ['hyrox'] : [])]))].map(plateOf), [outer, inner] = types, top = inner || outer;
-        cells += `<button data-day="${dateStr}" data-plates="${types.join(' ')}" onclick="showDayDetail('${dateStr}')" aria-label="${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long' })}${dayWorkouts.length ? `: ${dayWorkouts.map(w => esc(w.title || getMeta(w.meso || 'M5', w.session).name)).join(', ')}` : ''}" ${dateStr === todayStr ? 'aria-current="date"' : ''} class="relative w-full max-w-[52px] aspect-square flex items-center justify-center text-base font-bold ${outer ? '' : 'text-gray-300'}" ${outer ? `style="color:rgb(var(--c-on${top}))"` : ''}>
-            <svg viewBox="0 0 46 46" class="absolute inset-0 w-full h-full" aria-hidden="true">${outer ? `<circle cx="23" cy="23" r="20" fill="rgb(var(--c-${outer}))"/>${inner ? `<circle cx="23" cy="23" r="14" fill="rgb(var(--c-${inner}))" stroke="rgb(var(--c-bg))" stroke-width="1.5"/>` : `<circle cx="23" cy="23" r="16" fill="none" stroke="rgb(var(--c-on${outer}) / 0.45)" stroke-width="1.4"/>`}` : ''}${dateStr === todayStr ? '<circle cx="23" cy="23" r="21.500" fill="none" stroke="rgb(var(--c-ok))" stroke-width="2.500"/>' : ''}</svg><span class="relative">${d}</span></button>`;
+        const types = [...new Set(dayWorkouts.flatMap(w => [itemType(w), ...(itemType(w) !== 'hyrox' && itemMarks(w).length ? ['hyrox'] : [])]))].map(plateOf), [outer, inner] = types, top = inner || outer, disc = (c, x, w) => `<image href="texturas/disco-${c}.webp" x="${x}" y="${x}" width="${w}" height="${w}"/>`;
+        cells += `<button data-day="${dateStr}" data-plates="${types.join(' ')}" onclick="showDayDetail('${dateStr}')" aria-label="${dayText(dateStr, { weekday: 'long', day: 'numeric', month: 'long' })}${dayWorkouts.length ? `: ${dayWorkouts.map(w => esc(w.title || getMeta(w.meso || 'M5', w.session).name)).join(', ')}` : ''}" ${dateStr === todayStr ? 'aria-current="date"' : ''} class="relative w-full max-w-[52px] aspect-square flex items-center justify-center text-base font-bold ${outer ? '' : 'text-gray-300'}" ${outer ? `style="color:${top === 'orange' || top === 'purple' ? '#121A2B' : '#fff'}"` : ''}>
+            <svg viewBox="0 0 46 46" class="absolute inset-0 w-full h-full" aria-hidden="true">${outer ? `${disc(outer, 2.5, 41)}${inner ? disc(inner, 8, 30) : ''}` : ''}${dateStr === todayStr ? '<circle cx="23" cy="23" r="21.500" fill="none" stroke="rgb(var(--c-ok))" stroke-width="2.500"/>' : ''}</svg><span class="relative">${d}</span></button>`;
       }
       grid.innerHTML = cells;
     }
@@ -5028,8 +5098,9 @@ input[type=number]::-webkit-inner-spin-button{
       const inDay = new Set(draft.days[bDay].ex.map(e => e.name));
       document.getElementById('b-list').innerHTML = (found.fixed ? `<p class="text-sm text-gray-200 pb-1">Mostrando resultados de «${esc(found.fixed)}».</p>` : '') + (byMuscle.length ? `<p class="text-sm text-gray-200 pb-1">${shown.length} ${shown.length === 1 ? 'ejercicio' : 'ejercicios'} de ${muscles.join(' y ')}, de más a menos trabajo.</p>` : '') + (shown.map((d, i) => {
         const sub = d.sub ? d.sub : d.group === 'Hyrox' ? [d.kind === 'wod' ? '8 carreras y 8 pruebas' : d.dist, d.note].filter(Boolean).join(' · ') : d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : d.kind === 'sets' ? [...defMuscles(d).rows.slice(0, 2).map(r => r.name), MATERIAL[d.mv[0]]].filter(Boolean).join(' · ') : d.kind === 'laps' ? d.dist : defSummary(d);
+        const last = d.kind === 'sets' && !d.time && !d.parts ? lastText(d.name) : '';
         return `<div class="flex items-center gap-1.5"><button onclick="addItem(${i})" class="flex-1 min-w-0 min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
-          <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 ${d.sub || d.group === 'Hyrox' ? '' : 'truncate'}">${esc(sub)}</span></span>
+          <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 ${d.sub || d.group === 'Hyrox' ? '' : 'truncate'}">${esc(sub)}</span>${last ? `<span class="block text-[13px] font-semibold text-ok">${last}</span>` : ''}</span>
           <span class="shrink-0 text-sm font-bold ${inDay.has(d.name) ? 'text-ok' : 'text-gray-200'}">${draft.swap ? 'Elegir' : inDay.has(d.name) ? '✓ Quitar' : 'Añadir'}</span></button>${!draft.swap && inDay.has(d.name) ? bIcon(`addItem(${i}, true)`, `Añadir ${esc(d.name)} otra vez`, 'M12 5v14M5 12h14') : ''}${d.mine ? bIcon(`forgetItem(${i})`, `Borrar ${esc(d.name)} de mis ejercicios`, 'M6 6l12 12M18 6L6 18') : ''}</div>`;
       }).join('') || '<p class="text-base text-gray-300 py-4">No está en la lista. Puedes crearlo con el botón de arriba.</p>');
       document.getElementById('b-done').textContent = draft.swap ? 'Cancelar' : bAdded ? `Hecho (${bAdded})` : 'Hecho';
@@ -5259,11 +5330,23 @@ input[type=number]::-webkit-inner-spin-button{
     // INICIO
     // =========================================================================
     const CARD = 'bg-card rounded-2xl p-4';
+    const PHOTOS = {
+      bodybuilding: ['fuerza', 'Manos con magnesio a punto de agarrar una barra cargada'], conditioning: ['resistencia', 'Persona de espaldas remando'],
+      power: ['power', 'Mano levantando una kettlebell amarilla'], hyrox: ['hyrox', 'Persona empujando un trineo cargado'],
+      final: ['final', 'Barra cargada con discos de colores'], empty: ['vacio', 'Barra vacía en un rack']
+    };
+    const photo = key => `<img src="fotos/${PHOTOS[key][0]}.webp" alt="${PHOTOS[key][1]}" width="900" height="1125" decoding="async" />`;
+    // Foto con el título en la zona oscura de arriba y el botón abajo. title y sub ya van escapados
+    function heroHtml(key, title, sub, action, place = 'home-hero') {
+      return `<div class="hero ${place}">${photo(key)}
+        <div class="hero-top ${place.startsWith('home-hero') ? 'px-3 sm:px-4' : 'px-4'} pb-6" style="padding-top:calc(${place.startsWith('home-hero') ? '3rem' : '0.75rem'} + env(safe-area-inset-top))"><h2 class="line-clamp-2 font-cond font-bold !leading-[1.12] ${title.length > 22 ? '!text-[34px]' : '!text-[46px]'}">${title}</h2><p class="text-base mt-1" style="color:#D5DCE8">${sub}</p></div>
+        <div class="hero-act px-3 sm:px-4 pb-4">${action}</div></div>`;
+    }
     function renderHome() {
       const now = new Date(), today = localDate(), monday = mondayOf(now), days = Array.from({ length: 7 }, (_, i) => localDate(addDays(monday, i)));
       const all = allWorkouts(), week = all.filter(x => x.date >= days[0] && x.date <= days[6]);
       const lastWeek = all.filter(x => x.date >= localDate(addDays(monday, -7)) && x.date < days[0]);
-      const meta = getMeta(currentMeso, currentSession), exercises = sessionExercises(), muscles = sessionMuscles(exercises);
+      const meta = getMeta(currentMeso, currentSession), exercises = sessionExercises();
       const savedToday = appState.completed.some(c => c.date === today && (c.meso || 'M5') === currentMeso && c.week === currentWeek && c.session === currentSession);
       let next = savedToday ? advance({ meso: currentMeso, week: currentWeek, session: currentSession }) : null;
       if (next && !isActive(next.meso)) next = null;
@@ -5272,18 +5355,13 @@ input[type=number]::-webkit-inner-spin-button{
       const totals = {};
       week.forEach(x => x.rows.forEach(s => addMuscles(totals, s.muscles, 1)));
       const top = toPercent(totals).slice(0, 4), body = bodyLog(), weight = [...body].reverse().find(b => b.kg);
-      const names = muscles.rows.length ? muscles.rows.slice(0, 3).map(r => `${r.name} ${r.pct} %`) : muscles.wod.slice(0, 3);
-      const planCard = noPlan() ? noPlanHtml() : `
-        <div class="space-y-3">
-          <div><p class="text-base text-gray-300">${savedToday ? 'Lo último' : started ? 'A medias' : 'Lo siguiente'} en ${esc(PROGRAMS[currentMeso].label)}${isLoose(currentMeso) ? '' : `, semana ${currentWeek}`}</p>
-          <h2 class="text-2xl font-black text-white leading-tight">${isLoose(currentMeso) ? '' : `${meta.code} · `}${esc(meta.name)}</h2>
-          <p class="text-base text-gray-200 mt-1">${names.join(', ')}</p></div>
-          ${savedToday ? `<p class="text-base font-bold text-ok">✓ Entreno de hoy guardado</p>
-            ${next ? `<button onclick="goToSession('${next.meso}', ${next.week}, '${next.session}')" class="${ACTION} w-full h-12 text-base">Ver la siguiente: ${getMeta(next.meso, next.session).code} · ${esc(getMeta(next.meso, next.session).name)}</button>` : ''}`
-            : `<button onclick="openGuide()" class="${BIG} !h-[60px] !text-xl">${started ? `Continuar (${done} de ${exercises.length})` : 'Empezar entreno'}</button>`}
-          <button onclick="openGenerator('genSession')" class="${ACTION} w-full">Generar una sesión suelta</button>
-        </div>`;
-      document.getElementById('tab-home').innerHTML = `${backupReminder()}${weekBar(week)}${planCard}
+      const off = noPlan(), type = meta.type, code = isLoose(currentMeso) ? '' : `${esc(PROGRAMS[currentMeso].label)}, semana ${currentWeek}`;
+      const sub = savedToday ? '✓ Entreno de hoy guardado' : [code, started ? `Llevas ${done} de ${exercises.length}` : `${exercises.length} ${exercises.length === 1 ? 'ejercicio' : 'ejercicios'}`].filter(Boolean).join('. ');
+      const planCard = off ? noPlanHtml(true) : heroHtml(savedToday ? 'final' : PHOTOS[type] ? type : 'bodybuilding', esc(meta.name), sub, savedToday
+        ? next ? `<button onclick="goToSession('${next.meso}', ${next.week}, '${next.session}')" class="${BIG} !h-[60px]"><span class="block truncate">Siguiente: ${getMeta(next.meso, next.session).code}, ${esc(getMeta(next.meso, next.session).name)}</span></button>` : ''
+        : `<button onclick="openGuide()" class="${BIG} !h-[60px] !text-xl">${started ? `Continuar (${done} de ${exercises.length})` : 'Empezar entreno'}</button>`);
+      document.getElementById('tab-home').innerHTML = `${planCard}${off && !week.length ? '' : weekBar(week)}${backupReminder()}
+        ${off ? '' : `<button onclick="openGenerator('genSession')" class="${ACTION} w-full h-12 text-base">Generar una sesión suelta</button>`}
         <div class="grid grid-cols-2 gap-5 border-y-2 border-white/15 py-4">
           <button onclick="showTab('stats')" class="text-left flex flex-col justify-start"><span class="block text-3xl font-black text-white">${weekStreak()}</span><span class="block text-sm text-gray-300 mt-1">${weekStreak() === 1 ? 'semana seguida' : 'semanas seguidas'}</span></button>
           <button onclick="showTab('stats')" class="text-left min-w-0 flex flex-col justify-start"><span class="block text-3xl font-black text-white whitespace-nowrap">${fmt(vol)}<span class="text-xl"> kg</span></span><span class="block text-sm text-gray-300 mt-1">levantados esta semana${before ? `. La anterior: ${fmt(before)}` : ''}</span></button>
@@ -5478,7 +5556,7 @@ input[type=number]::-webkit-inner-spin-button{
     function showTab(target) {
       if (guideOn) closeGuide();
       activeTab = target;
-      document.getElementById('head-text').textContent = target === 'home' ? dayText(localDate(), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, m => m.toUpperCase()) : 'Vivagym Program';
+      document.querySelector('header').classList.toggle('on-photo', target === 'home');
       document.querySelectorAll('.tab-btn').forEach(b => {
         const on = b.dataset.tab === target;
         b.classList.toggle('text-ok', on);
@@ -6254,12 +6332,11 @@ input[type=number]::-webkit-inner-spin-button{
       appState.ui = { meso, week: currentWeek, session: currentSession };
     }
     const noPlan = () => !appState.retro && !isActive(currentMeso);
-    function noPlanHtml() {
-      return `<div class="${CARD} space-y-3"><h2 class="text-2xl font-black text-white">No tienes ninguna programación activa</h2>
-        <p class="text-base text-gray-200">Crea tu propio plan o activa una programación desde tu perfil. Solo verás las que tú elijas.</p>
-        <button onclick="openBuilder()" class="${BIG}">Crear un plan</button>
-        <button onclick="openProfile('plans')" class="${ACTION} w-full h-12 text-base">Activar desde mi perfil</button>
-        <div class="border-t border-white/10 pt-3"><p class="text-sm text-gray-200 mb-2">¿Solo quieres entrenar hoy?</p><div class="grid grid-cols-2 gap-2"><button onclick="openFree()" class="${ACTION}">Entreno libre</button><button onclick="openGenerator('genSession')" class="${ACTION}">Generar sesión</button></div></div></div>`;
+    function noPlanHtml(home) {
+      const body = `<button onclick="openBuilder()" class="${BIG} !h-[60px] !text-xl">Crear un plan</button>
+        <button onclick="openProfile('plans')" class="${ACTION} w-full h-12 text-base">Activar una programación</button>
+        <p class="text-base text-gray-300 pt-2">¿Solo quieres entrenar hoy?</p><div class="grid grid-cols-2 gap-2 !mt-2"><button onclick="openFree()" class="${ACTION} h-12 text-base">Entreno libre</button><button onclick="openGenerator('genSession')" class="${ACTION} h-12 text-base">Generar sesión</button></div>`;
+      return `${heroHtml('empty', home ? 'Barra vacía' : 'Elige un plan', 'No tienes ninguna programación activa.', '', home ? 'home-hero !h-[min(105vw,44vh,520px)]' : 'rounded-2xl h-[min(70vw,34vh,360px)]')}<div class="space-y-2.5 mt-4">${body}</div>`;
     }
     function openFree() { freeDay(); builderEl.classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
     function plansHtml() {
@@ -6566,7 +6643,7 @@ input[type=number]::-webkit-inner-spin-button{
       const keep = guideEl.scrollTop;
       let body = '', main = '';
       if (step) {
-        const { pi, i, row } = step, timed = isTimed(ex), total = rowCount(ex, pi), before = row.before || {}, W = `Semana ${currentWeek - 1}`;
+        const { pi, i, row } = step, timed = isTimed(ex), total = rowCount(ex, pi), before = row.before || {}, W = ((previousParts(ex) || {}).from || [])[pi] || 'Antes';
         const field = (f, label, hint, d) => {
           const v = comma(row.set[f] || row[f]);
           return `<div class="min-w-0">
@@ -6663,19 +6740,18 @@ input[type=number]::-webkit-inner-spin-button{
     }
 
     function renderGuideEnd(exercises, done) {
-      const all = done === exercises.length, rows = workoutRows({ meso: currentMeso, week: currentWeek, session: currentSession, date: localDate(), type: getMeta(currentMeso, currentSession).type, data: snapshotSession(currentMeso, currentWeek, currentSession) }), vol = volumeOf(rows), color = plateOf(getMeta(currentMeso, currentSession).type);
+      const all = done === exercises.length, rows = workoutRows({ meso: currentMeso, week: currentWeek, session: currentSession, date: localDate(), type: getMeta(currentMeso, currentSession).type, data: snapshotSession(currentMeso, currentWeek, currentSession) }), vol = volumeOf(rows);
       const stat = (v, t) => `<div class="flex items-baseline justify-between gap-3 py-3"><span class="text-base text-gray-300">${t}</span><span class="font-cond font-bold text-[34px] leading-none text-white">${v}</span></div>`;
-      guideEl.innerHTML = `<div class="min-h-full max-w-2xl mx-auto px-4 flex flex-col" style="padding-top:env(safe-area-inset-top);padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))">
-        <div class="flex items-center justify-between h-12 -mx-2"><button onclick="closeGuide('home')" class="h-11 px-2 text-base font-bold text-white">Salir</button><button onclick="closeGuide('workouts')" class="h-11 px-2 text-base font-bold text-white">Ver lista</button></div>
-        <div class="flex-1 flex flex-col justify-center py-6">
-          <svg viewBox="0 0 120 120" class="w-32 h-32" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="rgb(var(--c-${color}))"/><circle cx="60" cy="60" r="46" fill="none" stroke="rgb(var(--c-on${color}) / 0.5)" stroke-width="3"/><circle cx="60" cy="60" r="11" fill="rgb(var(--c-bg))"/></svg>
-          <h1 class="font-cond font-bold text-[44px] leading-none text-white mt-5">${all ? 'Sesión hecha' : 'Terminar aquí'}</h1>
-          <p class="text-base text-gray-200 mt-2">${all ? 'Guárdala y carga su disco en la barra de la semana.' : `Llevas ${done} de ${exercises.length} ejercicios. Puedes guardar lo que has hecho o seguir.`}</p>
-          <div class="mt-5 divide-y divide-white/15 border-y border-white/15">${stat(`${done} de ${exercises.length}`, 'Ejercicios')}${rows.length ? stat(rows.length, 'Series') : ''}${vol ? stat(`${fmt(vol)} kg`, 'Peso movido') : ''}</div>
-        </div>
-        <button onclick="document.getElementById('mark-complete-btn').click()" class="${BIG} !h-[60px] !text-xl">Guardar entreno</button>
+      guideEl.innerHTML = `<div class="min-h-full max-w-2xl mx-auto flex flex-col">
+        <div class="hero" style="height:min(110vw, 50vh, 560px)">${photo(all ? 'final' : PHOTOS[getMeta(currentMeso, currentSession).type] ? getMeta(currentMeso, currentSession).type : 'bodybuilding')}
+          <div class="hero-top px-4 pb-6" style="padding-top:env(safe-area-inset-top)"><div class="flex items-center justify-between h-12 -mx-2"><button onclick="closeGuide('home')" class="h-11 px-2 text-base font-bold">Salir</button><button onclick="closeGuide('workouts')" class="h-11 px-2 text-base font-bold">Ver lista</button></div>
+          <h1 class="font-cond font-bold text-[46px] leading-none">${all ? 'Sesión hecha' : 'Terminar aquí'}</h1>
+          <p class="text-base mt-1" style="color:#D5DCE8">${all ? 'Guárdala y carga su disco en la semana.' : `Llevas ${done} de ${exercises.length} ejercicios. Guarda lo hecho o sigue.`}</p></div></div>
+        <div class="flex-1 px-4 pt-2 flex flex-col" style="padding-bottom:calc(0.75rem + env(safe-area-inset-bottom))">
+          <div class="divide-y divide-white/15 mb-4">${stat(`${done} de ${exercises.length}`, 'Ejercicios')}${rows.length ? stat(rows.length, 'Series') : ''}${vol ? stat(`${fmt(vol)} kg`, 'Peso movido') : ''}</div>
+        <button onclick="document.getElementById('mark-complete-btn').click()" class="${BIG} !h-[60px] !text-xl shrink-0 mt-auto">Guardar entreno</button>
         <button onclick="guideGo(${all ? exercises.length - 1 : firstPending()})" class="h-12 mt-1 text-base font-bold text-white underline underline-offset-4">${all ? 'Revisar el último ejercicio' : 'Seguir entrenando'}</button>
-      </div>`;
+      </div></div>`;
     }
     function guideSaved() {
       if (!guideOn) return;
@@ -6695,11 +6771,11 @@ input[type=number]::-webkit-inner-spin-button{
       const text = goal && left ? `${n ? '' : 'Cada entreno guardado carga un disco. '}${left === 1 ? 'Te falta uno' : `Te faltan ${countWord(left)}`} para cargar la semana` : n ? `${n} ${n === 1 ? 'entreno' : 'entrenos'} esta semana` : 'Cada entreno que guardes esta semana carga un disco';
       const fresh = freshPlate ? week.reduce((a, x) => !a || x.item.ts > a.item.ts ? x : a, null) : null;
       freshPlate = false;
-      return `<div><h2 class="!text-[42px] !leading-none font-black text-white">${title}</h2><p class="text-base text-gray-300 mt-1.5">${text}.</p>
-        <div class="relative -mx-3 sm:mx-0 mt-5">
-          <div class="absolute left-0 h-3 w-14 bg-steel" style="top:86px" aria-hidden="true"></div><div class="absolute left-[52px] w-3.5 h-10 rounded bg-steel" style="top:72px" aria-hidden="true"></div><div class="absolute left-[66px] right-3 h-[22px] rounded-r bg-steel" style="top:81px" aria-hidden="true"></div>
-          <div class="relative flex gap-1.5 pl-[70px] pr-7">
-            ${week.map(x => { const type = itemType(x.item), c = plateOf(type); return `<button onclick="openDay('${x.date}')" aria-label="${dayText(x.date, { weekday: 'long', day: 'numeric' })}: ${esc(x.item.title || getMeta(x.item.meso || 'M5', x.item.session).name)}" class="flex-1 min-w-0 max-w-[46px] ${x === fresh ? 'plate-in' : ''}"><span class="flex items-center" style="height:184px"><span class="block w-full rounded-lg overflow-hidden" style="height:${PLATE_H[type] || 182}px;background:rgb(var(--c-${c}));box-shadow:0 0 0 2px rgb(var(--c-bg))"><span class="block h-full w-[18%]" style="background:rgb(var(--c-on${c}) / 0.3)"></span></span></span><span class="block text-center text-[13px] font-semibold text-white mt-2">${dayText(x.date, { weekday: 'short' }).slice(0, 3).replace(/^./, m => m.toUpperCase())}</span></button>`; }).join('')}
+      return `<div><h2 class="!text-[34px] !leading-none font-black text-white">${title}</h2><p class="text-base text-gray-300 mt-1.5">${text}.</p>
+        <div class="relative -mx-3 sm:mx-0 mt-4">
+          <div class="absolute left-0 h-3 w-14" style="top:86px;background:url(texturas/eje.webp) 0 0/56px 12px" aria-hidden="true"></div><div class="absolute left-[66px] right-3 h-[22px]" style="top:81px;background:url(texturas/manga.webp) 0 0/100% 100%" aria-hidden="true"></div><div class="absolute left-[52px] w-3.5 h-10" style="top:72px;background:url(texturas/tope.webp) 0 0/100% 100%" aria-hidden="true"></div>
+          <div class="relative flex gap-1.5 pl-[70px] pr-7 min-h-[184px]">
+            ${week.map(x => { const type = itemType(x.item), c = plateOf(type); return `<button onclick="openDay('${x.date}')" aria-label="${dayText(x.date, { weekday: 'long', day: 'numeric' })}: ${esc(x.item.title || getMeta(x.item.meso || 'M5', x.item.session).name)}" class="flex-1 min-w-0 max-w-[46px] ${x === fresh ? 'plate-in' : ''}"><span class="flex items-center" style="height:184px"><span class="block w-full" style="height:${PLATE_H[type] || 182}px;background:url(texturas/canto-${c}.webp) 0 0/100% 100%;filter:drop-shadow(3px 2px 3px rgb(0 0 0 / 0.45))"></span></span><span class="block text-center text-[13px] font-semibold text-white mt-2">${dayText(x.date, { weekday: 'short' }).slice(0, 3).replace(/^./, m => m.toUpperCase())}</span></button>`; }).join('')}
             ${Array.from({ length: left }, () => '<span class="flex-1 min-w-0 max-w-[46px]" aria-hidden="true"><span class="flex items-center" style="height:184px"><span class="block w-full rounded-lg border-2 border-dashed border-gray-400/60" style="height:182px"></span></span></span>').join('')}
           </div></div></div>`;
     }

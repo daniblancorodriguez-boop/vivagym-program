@@ -1,4 +1,4 @@
-# Vivagym Program
+# Viva Program
 
 Diario de entrenamiento para el móvil: Mesociclo 4, Mesociclo 5, Hybrid y las programaciones que crees tú.
 
