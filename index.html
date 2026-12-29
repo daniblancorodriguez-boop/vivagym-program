@@ -672,6 +672,10 @@ video {
   left: 50%;
 }
 
+.left-4 {
+  left: 1rem;
+}
+
 .left-\[52px\] {
   left: 52px;
 }
@@ -710,6 +714,10 @@ video {
 
 .top-4 {
   top: 1rem;
+}
+
+.top-\[3\.4rem\] {
+  top: 3.4rem;
 }
 
 .z-10 {
@@ -760,6 +768,10 @@ video {
 
 .\!mt-2 {
   margin-top: 0.5rem !important;
+}
+
+.-ml-1 {
+  margin-left: -0.25rem;
 }
 
 .-ml-2 {
@@ -1192,6 +1204,10 @@ video {
 
 .flex-wrap {
   flex-wrap: wrap;
+}
+
+.items-start {
+  align-items: flex-start;
 }
 
 .items-center {
@@ -1728,6 +1744,10 @@ video {
 
 .pr-2\.5 {
   padding-right: 0.625rem;
+}
+
+.pr-3 {
+  padding-right: 0.75rem;
 }
 
 .pr-7 {
@@ -4933,7 +4953,7 @@ input[type=number]::-webkit-inner-spin-button{
       if (draft && draft.oneDay) draft = null;
       stopPreview();
       builderEl.classList.add('hidden');
-      document.body.style.overflow = '';
+      document.body.style.overflow = guideOn ? 'hidden' : '';
     }
     function cancelBuilder() { bAsk = 'cancel'; renderBuilder(); builderEl.scrollTop = 0; }
     function discardDraft() { dropDraft(); closeBuilder(); }
@@ -5065,7 +5085,7 @@ input[type=number]::-webkit-inner-spin-button{
     const pickerItems = () => [...appState.library.map(d => Object.assign({}, d, { group: GROUP_OF[d.mv[0]] || '', mine: true })), ...baseLibrary()];
     function openPicker() { bView = 'picker'; bAdded = 0; bSearch = ''; if (!draft.swap) { bFilter = 'Todos'; bMat = ''; } renderBuilder(true); }
     function pickerHtml() {
-      const tabs = ['Todos', ...(appState.library.length ? ['Míos'] : []), ...MUSCLE_LIST, 'Hyrox', 'WOD'];
+      const tabs = [...(draft.target ? ['Compatibles'] : []), 'Todos', ...(appState.library.length ? ['Míos'] : []), ...MUSCLE_LIST, 'Hyrox', 'WOD'];
       if (!tabs.includes(bFilter)) bFilter = 'Todos';
       return bHead('', draft.swap ? 'Cambiar por' : draft.oneDay ? 'Ejercicios' : `Añadir a D${bDay + 1}`, `<button id="b-done" onclick="pickerDone()" class="${B_MAIN}">${draft.swap ? 'Cancelar' : 'Hecho'}</button>`) + `
         <div class="max-w-2xl mx-auto px-3 py-4 space-y-3" style="padding-bottom:calc(3rem + env(safe-area-inset-bottom))">
@@ -5103,10 +5123,10 @@ input[type=number]::-webkit-inner-spin-button{
       document.getElementById('b-list').innerHTML = (found.fixed ? `<p class="text-sm text-gray-200 pb-1">Mostrando resultados de «${esc(found.fixed)}».</p>` : '') + (byMuscle.length ? `<p class="text-sm text-gray-200 pb-1">${shown.length} ${shown.length === 1 ? 'ejercicio' : 'ejercicios'} de ${muscles.join(' y ')}, de más a menos trabajo.</p>` : '') + (shown.map((d, i) => {
         const sub = d.sub ? d.sub : d.group === 'Hyrox' ? [d.kind === 'wod' ? '8 carreras y 8 pruebas' : d.dist, d.note].filter(Boolean).join(' · ') : d.mv.length === 1 && MOVES[d.mv[0]] && MOVES[d.mv[0]].n !== d.name ? MOVES[d.mv[0]].n : d.kind === 'sets' ? [...defMuscles(d).rows.slice(0, 2).map(r => r.name), MATERIAL[d.mv[0]]].filter(Boolean).join(' · ') : d.kind === 'laps' ? d.dist : defSummary(d);
         const last = d.kind === 'sets' && !d.time && !d.parts ? lastText(d.name) : '';
-        return `<div class="flex items-center gap-1.5"><button onclick="addItem(${i})" class="flex-1 min-w-0 min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
+        return `${d.head ? `<h3 class="!text-xl text-white pt-3">${esc(d.head)}</h3>` : ''}<div class="flex items-center gap-1.5"><button onclick="addItem(${i})" class="flex-1 min-w-0 min-h-[3.5rem] text-left bg-card border border-white/10 rounded-xl px-3 py-2 flex items-center gap-3">
           <span class="flex-1 min-w-0"><span class="block text-base font-semibold text-white leading-snug">${esc(d.name)}</span><span class="block text-[13px] text-gray-300 ${d.sub || d.group === 'Hyrox' ? '' : 'truncate'}">${esc(sub)}</span>${last ? `<span class="block text-[13px] font-semibold text-ok">${last}</span>` : ''}</span>
           <span class="shrink-0 text-sm font-bold ${inDay.has(d.name) ? 'text-ok' : 'text-gray-200'}">${draft.swap ? 'Elegir' : inDay.has(d.name) ? '✓ Quitar' : 'Añadir'}</span></button>${!draft.swap && inDay.has(d.name) ? bIcon(`addItem(${i}, true)`, `Añadir ${esc(d.name)} otra vez`, 'M12 5v14M5 12h14') : ''}${d.mine ? bIcon(`forgetItem(${i})`, `Borrar ${esc(d.name)} de mis ejercicios`, 'M6 6l12 12M18 6L6 18') : ''}</div>`;
-      }).join('') || '<p class="text-base text-gray-300 py-4">No está en la lista. Puedes crearlo con el botón de arriba.</p>');
+      }).join('') || `<p class="text-base text-gray-300 py-4">${bFilter === 'Compatibles' && !bSearch ? 'No hay ninguno parecido con ese material. Prueba con otro o mira en «Todos».' : 'No está en la lista. Puedes crearlo con el botón de arriba.'}</p>`);
       document.getElementById('b-done').textContent = draft.swap ? 'Cancelar' : bAdded ? `Hecho (${bAdded})` : 'Hecho';
     }
     function addItem(i, again) {
@@ -6410,7 +6430,9 @@ input[type=number]::-webkit-inner-spin-button{
     function openSwap(idx) {
       const ex = sessionExercises()[idx], main = (musclesOf(ex).main || [])[0];
       draft = { id: '', name: '', weeks: 0, archived: false, n: 1, oneDay: true, swap: ex.swapOf || ex.id, skip: ex.name, days: [blankDay(0)] };
-      bDay = 0; bMat = ''; bFilter = main && ex.mode === 'bodybuilding' ? main : 'Todos';
+      bDay = 0; bMat = ''; draft.target = profileOf(ex);
+      bFilter = 'Todos';
+      bFilter = compatibles(pickerItems().filter(d => d.name !== draft.skip)).length ? 'Compatibles' : main && ex.mode === 'bodybuilding' ? main : 'Todos';
       openPicker();
       builderEl.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
@@ -6514,7 +6536,7 @@ input[type=number]::-webkit-inner-spin-button{
     }
     function findExercises(text) {
       const all = pickerItems(), muscle = MUSCLE_LIST.includes(bFilter) ? bFilter : '';
-      const pool = all.filter(d => !(draft && draft.skip === d.name) && (muscle || bFilter === 'Todos' || (bFilter === 'Míos' ? d.mine : d.group === bFilter)) && (!bMat || (d.mv.length && d.mv.some(m => MATERIAL[m] === bMat))));
+      const pool = all.filter(d => !(draft && draft.skip === d.name) && (muscle || bFilter === 'Todos' || bFilter === 'Compatibles' || (bFilter === 'Míos' ? d.mine : d.group === bFilter)) && (!bMat || (d.mv.length && d.mv.some(m => MATERIAL[m] === bMat))));
       const run = words => {
         const asked = [...new Set([muscle, ...words.map(muscleOfWord)].filter(Boolean))], rest = words.filter(w => !muscleOfWord(w));
         const by = asked.length ? searchByMuscle(pool, asked, rest) : [];
@@ -6522,6 +6544,12 @@ input[type=number]::-webkit-inner-spin-button{
         return { list: muscle ? [] : rank(pool.filter(d => matches(d, words)), words), muscles: [] };
       };
       const words = queryWords(text);
+      if (draft && draft.target && !words.length && ['Compatibles', 'Todos'].includes(bFilter)) {
+        const top = compatibles(pool), names = new Set(top.map(d => d.name));
+        if (bFilter === 'Compatibles') return { list: top, muscles: [] };
+        const rest = rank(pool.filter(d => !names.has(d.name)), []);
+        return { list: [...top, ...rest.map((d, i) => i || !top.length ? d : Object.assign({}, d, { head: 'Los demás' }))], muscles: [] };
+      }
       let out = run(words);
       if (!out.list.length && words.length) {
         const fixed = words.map(w => muscleOfWord(w) ? w : correct(w));
@@ -6704,8 +6732,9 @@ input[type=number]::-webkit-inner-spin-button{
       }
       guideEl.innerHTML = `<div id="ex-${idx}" class="min-h-full flex flex-col max-w-2xl mx-auto">
         <header class="px-4 pb-4" style="background:rgb(${bg});color:rgb(${fg});padding-top:env(safe-area-inset-top)">
-          ${guideNav(fg, exercises)}
+          <div class="relative -mx-4 px-4">${guideNav(fg, exercises)}
           ${move ? `<button onclick="openInfoModal(${idx})" aria-label="Ver la técnica de ${esc(ex.name)}" class="relative block w-full mt-2"><canvas id="guide-canvas" class="block w-full" style="height:clamp(72px, calc(40vh - 144px), 210px)"></canvas><span class="absolute right-0 top-1 text-sm font-bold underline underline-offset-4">Técnica</span></button>` : ''}
+          ${ex.extra ? '' : `<button onclick="openSwap(${idx})" aria-label="Cambiar ${esc(ex.name)} por otro" class="${move ? 'absolute left-4 top-[3.4rem]' : '-ml-1 px-1 mt-1'} h-11 flex items-start pt-2.5 pr-3 text-sm font-bold underline underline-offset-4">Cambiar</button>`}</div>
           <h1 class="g-title font-cond font-bold leading-[1.02] ${ex.name.length > 44 ? 'text-[26px]' : 'text-[34px]'} mt-2">${esc(ex.name)}</h1>
           <p class="text-base leading-snug mt-1">${esc(niceRx(ex.rx))}</p>
           ${ex.def && ex.def.note ? `<p class="text-sm leading-snug mt-1.5">${esc(ex.def.note)}</p>` : ''}
@@ -7022,6 +7051,40 @@ input[type=number]::-webkit-inner-spin-button{
       draft = Object.assign(copy, { n: Math.min(MAX_DAYS, days.length) });
       bView = 'program'; bDay = 0; bAsk = '';
       renderBuilder(true);
+    }
+
+    // =========================================================================
+    // CAMBIAR POR OTRO: primero los que hacen el mismo movimiento, luego los que trabajan lo mismo
+    // =========================================================================
+    const FAMILY = {};
+    Object.entries({
+      squat: 'backSquat gobletSquat dbSquat hackSquat legPress', single: 'bulgarian bulgarianPause boxSingle lungeBarbell lungeDeficit lungeOverhead stepUp pistol sandbagLunge', quad: 'sissy legExt legExtIso',
+      hinge: 'deadlift rackPull goodmorning dbRdl assistedRdl', ham: 'legCurl lyingCurl', low: 'backExt oneLegHyper', press: 'benchPress dbBench dbBenchPause smithBench inclineBar inclineDb chestPress chestPressNeutral pushup dbPushup', fly: 'chestFly crossover', dip: 'dips benchDips',
+      overhead: 'seatedPressBar seatedPressDb militarBar militarDb standPressDb strictPress pikePushup pushPress pushPressDb', side: 'lateralRaise lateralRaiseDb', rear: 'facePull facePullKneel rearFly',
+      pulldown: 'latPulldown latWide latClose latOne pullup kipPullup chinup neutralPullup', row: 'pendlay barbellRow cableRow proneCableRow rowMachine sealRow dbRowOne', calf: 'calfRaise seatedCalf', olympic: 'powerClean hangClean hangCleanJerk dbCleanJerk kbSnatch dbSnatch swing', thrust: 'thruster cluster wallBall'
+    }).forEach(([k, ids]) => ids.split(' ').forEach(id => { FAMILY[id] = k; }));
+    // Peso de cada músculo en un ejercicio, sobre 1
+    function profileOf(ex) {
+      const totals = {}, mv = movesOf(ex);
+      if (ex.mode !== 'bodybuilding') mv.forEach(m => addMuscles(totals, MUSCLES[m] || { main: [], second: [] }, 1));
+      else getSetPlan(ex).forEach((p, i) => addMuscles(totals, musclesOf(ex, i), p.rows.length));
+      const sum = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
+      Object.keys(totals).forEach(k => { totals[k] /= sum; });
+      return { kind: ex.laps ? 'laps' : ex.mode === 'bodybuilding' ? 'sets' : 'wod', share: totals, family: new Set(mv.map(m => FAMILY[m]).filter(Boolean)), parts: ex.mode === 'bodybuilding' && !ex.laps && getSetPlan(ex).length > 1, free: MATERIAL[mv[0]] === 'Sin material' };
+    }
+    function compatibles(pool) {
+      const t = draft.target, list = pool.map(d => {
+        const p = profileOf(toExercise(d, '')), near = Object.keys(t.share).reduce((a, k) => a + Math.min(t.share[k], p.share[k] || 0), 0), same = [...p.family].some(f => t.family.has(f));
+        return { d, near, same: t.kind === 'sets' && same && near >= 0.3, ok: p.kind === t.kind, off: (p.parts !== t.parts) * 2 + (p.free && !t.free),  used: d.kind === 'sets' && !!lastUses(useKeyOf(d.name, d.time)).length };
+      }).filter(x => x.ok && (x.same || x.near >= (t.kind === 'wod' ? 0.35 : 0.5))).sort((a, b) => b.same - a.same || a.off - b.off || b.near - a.near || b.used - a.used || a.d.name.localeCompare(b.d.name, 'es'));
+      const main = Object.entries(t.share).sort((a, b) => b[1] - a[1]).filter((x, i, all) => x[1] >= all[0][1] * 0.99).slice(0, 2).map(x => x[0].toLowerCase()).join(' y '), some = list.some(x => x.same);
+      let last = null;
+      return list.map(x => {
+        const head = x.same !== last ? (x.same ? 'Mismo movimiento' : some ? `También trabajan ${main}` : `Trabajan ${main}`) : '';
+        last = x.same;
+        const rows = x.d.kind === 'sets' ? defMuscles(x.d).rows.slice(0, 3).map(r => `${r.name} ${r.pct}\u00a0%`) : [];
+        return Object.assign({}, x.d, { head, sub: x.d.kind === 'sets' ? [MATERIAL[x.d.mv[0]], ...rows].filter(Boolean).join(' · ') : '' });
+      });
     }
 
     // =========================================================================
