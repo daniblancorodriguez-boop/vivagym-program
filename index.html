@@ -6347,7 +6347,7 @@ input[type=number]::-webkit-inner-spin-button{
     let pSection = 'plans';
     const BUILTIN = { M4: '4 semanas, 5 sesiones por semana', M5: '4 semanas, 5 sesiones por semana', HY: '6 días: 4 de fuerza y 2 de resistencia' };
     const planList = () => [...Object.keys(BUILTIN), ...appState.programs.filter(p => !p.archived && !isLoose(p.id)).map(p => p.id)];
-    function openProfile(section) { pSection = section; showTab('body'); }
+    function openProfile(section) { pSection = section; delPlan = { id: '', step: 0 }; showTab('body'); }
     function togglePlan(id) {
       if (retroBusy()) return;
       const on = !isActive(id);
@@ -6393,12 +6393,48 @@ input[type=number]::-webkit-inner-spin-button{
       renderBody();
       showToast(`${copy.name} creada`, { label: 'Editar', fn: () => openBuilder(copy.id) });
     }
+    const ICON_TRASH = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5';
+    // Eliminar pide confirmación dos veces; el botón que borra cambia de lado para que un doble toque no baste
+    let delPlan = { id: '', step: 0 };
+    function askDelete(id, step) {
+      if (step && retroBusy()) return;
+      delPlan = { id: step ? id : '', step };
+      renderBody();
+      const box = document.getElementById('del-ask');
+      if (box) { box.scrollIntoView({ block: 'center' }); box.focus({ preventScroll: true }); }
+    }
+    function deleteAsk(id) {
+      const name = esc(PROGRAMS[id].label), n = appState.completed.filter(c => c.meso === id).length, two = delPlan.step === 2;
+      const no = `<button onclick="askDelete('', 0)" class="${ACTION} h-12 text-base">${two ? 'No, conservar' : 'Cancelar'}</button>`, yes = `<button onclick="${two ? `removePlan('${id}')` : `askDelete('${id}', 2)`}" class="h-12 px-3 rounded-xl bg-red-600 text-base font-bold" style="color:#fff">${two ? 'Sí, eliminar' : 'Eliminar'}</button>`;
+      return `<div id="del-ask" tabindex="-1" role="alertdialog" aria-label="Eliminar ${name}" class="mt-2 bg-bg rounded-xl p-4 space-y-3 focus:outline-none"><p class="text-base font-bold text-white">${two ? '¿Seguro del todo?' : `¿Eliminar «${name}»?`}</p><p class="text-sm text-gray-200">${two ? `«${name}» desaparecerá de tus programaciones.` : n ? `Los ${n === 1 ? 'datos del entreno que guardaste' : `${n} entrenos que guardaste`} con ella seguirán en el calendario y en Datos.` : 'No tienes entrenos guardados con ella.'}</p><div class="grid grid-cols-2 gap-2">${two ? yes + no : no + yes}</div></div>`;
+    }
+    function removePlan(id) {
+      const p = appState.programs.find(x => x.id === id), place = { meso: currentMeso, week: currentWeek, session: currentSession }, saved = readDraft();
+      delPlan = { id: '', step: 0 };
+      if (!p) { renderBody(); return; }
+      Object.assign(p, { archived: true, at: Date.now() });
+      if (saved && saved.id === id) dropDraft();
+      installPrograms();
+      if (currentMeso === id) moveToActive();
+      changeView();
+      saveState();
+      renderBody();
+      showToast(`${p.name} eliminada`, { label: 'Deshacer', fn: () => {
+        const back = appState.programs.find(x => x.id === id);
+        if (!back) return;
+        Object.assign(back, { archived: false, at: Date.now() });
+        installPrograms();
+        if (place.meso === id && !appState.retro) goToSession(place.meso, place.week, place.session);
+        saveState();
+        openProfile('plans');
+      } });
+    }
     function plansHtml() {
       return `<div class="${CARD}"><h2 class="text-lg font-black text-white">Mis programaciones</h2><p class="text-sm text-gray-300">Activa las que quieras ver en Entreno. Las ocultas conservan sus datos.</p>
         <div class="mt-2 divide-y divide-white/10">${planList().map(id => {
           const on = isActive(id), own = !BUILTIN[id], p = own && appState.programs.find(x => x.id === id), text = own ? `${p.days.length} ${p.days.length === 1 ? 'día' : 'días'} · creada por ti` : BUILTIN[id];
           return `<div class="py-3"><button role="switch" aria-checked="${on}" onclick="togglePlan('${id}')" class="w-full min-h-[2.75rem] flex items-center justify-between gap-3 text-left"><span class="min-w-0"><span class="block text-base font-bold text-white">${esc(PROGRAMS[id].label)}</span><span class="block text-[13px] text-gray-300">${text}</span></span><span class="shrink-0 w-14 h-8 rounded-full p-1 border ${on ? 'bg-act border-act' : 'bg-white/10 border-white/40'}"><span class="block w-5 h-5 rounded-full ${on ? 'bg-gray-950 ml-auto' : 'bg-white/60'}" style="margin-top:1px"></span></span></button>
-            <div class="flex gap-2 mt-1.5">${planIcon(own ? `openBuilder('${id}')` : `openCopy('${id}', 1, true)`, `Editar ${esc(PROGRAMS[id].label)}`, ICON_EDIT)}${planIcon(own ? `duplicatePlan('${id}')` : `openCopy('${id}')`, `Copiar ${esc(PROGRAMS[id].label)}`, ICON_COPY)}${planIcon(`openShare('${id}')`, `Compartir ${esc(PROGRAMS[id].label)}`, ICON_SHARE)}</div></div>`;
+            <div class="flex gap-2 mt-1.5">${planIcon(own ? `openBuilder('${id}')` : `openCopy('${id}', 1, true)`, `Editar ${esc(PROGRAMS[id].label)}`, ICON_EDIT)}${planIcon(own ? `duplicatePlan('${id}')` : `openCopy('${id}')`, `Copiar ${esc(PROGRAMS[id].label)}`, ICON_COPY)}${planIcon(`openShare('${id}')`, `Compartir ${esc(PROGRAMS[id].label)}`, ICON_SHARE)}${own ? planIcon(`askDelete('${id}', 1)`, `Eliminar ${esc(PROGRAMS[id].label)}`, ICON_TRASH).replace('text-white', 'text-red-400 ml-auto') : ''}</div>${own && delPlan.id === id ? deleteAsk(id) : ''}</div>`;
         }).join('')}</div>
         <button onclick="openBuilder()" class="${BIG} mt-3">Crear un plan</button><button onclick="openGenerator('paste')" class="${ACTION} w-full mt-2">Añadir con un enlace</button></div>`;
     }
